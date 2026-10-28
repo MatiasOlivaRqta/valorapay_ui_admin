@@ -1,0 +1,64 @@
+import "server-only";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string,
+    readonly errors?: Record<string, string[]>,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export async function apiRequest<T>(
+  path: string,
+  init?: { method?: "GET" | "POST"; body?: unknown; token?: string },
+): Promise<T> {
+  const API_URL = process.env.API_URL;
+
+  if (!API_URL) {
+    throw new Error("API_URL environment variable is required.");
+  }
+
+  const response = await fetch(`${API_URL}/api/v1${path}`, {
+    method: init?.method ?? "GET",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...(init?.token !== undefined
+        ? { Authorization: `Bearer ${init.token}` }
+        : {}),
+    },
+    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+  });
+  let envelope: {
+    message: string;
+    data: unknown;
+    errors?: Record<string, string[]>;
+    code?: string;
+  };
+
+  try {
+    envelope = await response.json();
+  } catch {
+    throw new ApiError(
+      "Unexpected response from the API.",
+      response.status,
+      "UNKNOWN_ERROR",
+    );
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      envelope.message,
+      response.status,
+      envelope.code ?? "UNKNOWN_ERROR",
+      envelope.errors,
+    );
+  }
+
+  return envelope.data as T;
+}
