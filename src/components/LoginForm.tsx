@@ -89,7 +89,7 @@ export function LoginForm({ action }: LoginFormProps) {
       {state.formError && (
         <p
           role="alert"
-          className="rounded-md border border-destructive bg-destructive/1 px-4 py-3 text-sm text-destructive"
+          className="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {state.formError}
         </p>

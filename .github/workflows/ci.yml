@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  front-admin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front-admin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: front-admin
+      - name: Validate back repository configuration
+        if: vars.BACK_REPOSITORY == ''
+        run: |
+          echo "::error::Set the BACK_REPOSITORY repository variable (owner/repo of the back)."
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.BACK_REPOSITORY }}
+          path: back
+          # Read-only Contents PAT for the private back repo; github.token works once it is public.
+          token: ${{ secrets.BACK_REPO_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: front-admin/package-lock.json
+      - run: npm ci
+      - run: |
+          npm run types:api
+          git diff --exit-code -- src/types/api.ts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm audit --audit-level=high

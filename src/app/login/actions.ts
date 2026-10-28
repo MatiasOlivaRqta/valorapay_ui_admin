@@ -17,14 +17,17 @@ export async function logInAction(
 
   try {
     const accessToken = await logIn(email, password);
-    await setAdminSession(accessToken.token);
+    await setAdminSession(accessToken.token, new Date(accessToken.expires_at));
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "INVALID_CREDENTIALS") {
         return { email, formError: "Invalid credentials." };
       }
 
-      if (error.code === "VALIDATION_ERROR") {
+      if (
+        error.code === "VALIDATION_ERROR" &&
+        (error.errors?.email || error.errors?.password)
+      ) {
         return {
           email,
           fieldErrors: {

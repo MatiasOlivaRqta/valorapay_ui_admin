@@ -1,5 +1,7 @@
 import "server-only";
 
+const REQUEST_TIMEOUT_MS = 10_000;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -33,6 +35,7 @@ export async function apiRequest<T>(
     },
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   let envelope: {
     message: string;

@@ -51,6 +51,19 @@ const eslintConfig = defineConfig([
         "error",
         { name: "fetch", message: "API requests must go through src/services/." },
       ],
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "globalThis",
+          property: "fetch",
+          message: "API requests must go through src/services/.",
+        },
+        {
+          object: "window",
+          property: "fetch",
+          message: "API requests must go through src/services/.",
+        },
+      ],
     },
   },
   // Override default ignores of eslint-config-next.
