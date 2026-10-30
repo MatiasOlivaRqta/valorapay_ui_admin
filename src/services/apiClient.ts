@@ -1,5 +1,7 @@
 import "server-only";
 
+import { headers } from "next/headers";
+
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export class ApiError extends Error {
@@ -24,11 +26,18 @@ export async function apiRequest<T>(
     throw new Error("API_URL environment variable is required.");
   }
 
+  const forwardedIp = (await headers())
+    .get("x-forwarded-for")
+    ?.split(",")
+    .pop()
+    ?.trim();
+
   const response = await fetch(`${API_URL}/api/v1${path}`, {
     method: init?.method ?? "GET",
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
+      ...(forwardedIp ? { "X-Forwarded-For": forwardedIp } : {}),
       ...(init?.token !== undefined
         ? { Authorization: `Bearer ${init.token}` }
         : {}),
