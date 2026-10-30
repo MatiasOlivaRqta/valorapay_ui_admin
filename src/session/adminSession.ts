@@ -23,3 +23,8 @@ export async function setAdminSession(
     expires: expiresAt,
   });
 }
+
+export async function clearAdminSession(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete({ name: ADMIN_SESSION_COOKIE, path: ADMIN_SESSION_PATH });
+}

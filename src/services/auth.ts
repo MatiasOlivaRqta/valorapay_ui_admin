@@ -20,3 +20,7 @@ export function getCurrentAdmin(
     token,
   });
 }
+
+export function logOut(token: string): Promise<null> {
+  return apiRequest<null>("/admin/auth/logout", { method: "POST", token });
+}

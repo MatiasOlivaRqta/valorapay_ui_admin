@@ -5,6 +5,7 @@ import { ApiError } from "@/services/apiClient";
 import { getCurrentAdmin } from "@/services/auth";
 import { readAdminSession } from "@/session/adminSession";
 import type { components } from "@/types/api";
+import { logOutAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Overview",
@@ -31,7 +32,7 @@ export default async function PanelPage() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <PanelHeader email={admin.email} />
+      <PanelHeader email={admin.email} logOutAction={logOutAction} />
       <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">
           Overview
