@@ -69,7 +69,10 @@ export interface components {
         };
         /** LogInRequest */
         LogInRequest: {
-            /** Format: email */
+            /**
+             * Format: email
+             * @description Validated with PHP's FILTER_VALIDATE_EMAIL, stricter than RFC 5322 (e.g. rejects a@localhost).
+             */
             email: string;
             password: string;
         };
