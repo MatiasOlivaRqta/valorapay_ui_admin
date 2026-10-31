@@ -178,6 +178,20 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many login attempts. Try again later. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TOO_MANY_LOGIN_ATTEMPTS";
+                    };
+                };
+            };
         };
     };
     "infrastructure.logOut": {

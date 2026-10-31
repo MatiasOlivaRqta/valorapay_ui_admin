@@ -24,6 +24,10 @@ export async function logInAction(
         return { email, formError: "Invalid credentials." };
       }
 
+      if (error.code === "TOO_MANY_LOGIN_ATTEMPTS") {
+        return { email, formError: "Too many failed attempts. Try again later." };
+      }
+
       if (
         error.code === "VALIDATION_ERROR" &&
         (error.errors?.email || error.errors?.password)
