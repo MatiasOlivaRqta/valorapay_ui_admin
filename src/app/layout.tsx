@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant, Inter } from "next/font/google";
+import { connection } from "next/server";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,7 +24,13 @@ export const metadata: Metadata = {
   description: "Administration for the ValorePay operations team.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// cacheComponents requires instant = false for a root layout rendered per request.
+export const instant = false;
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // CSP nonces only apply to pages rendered per request.
+  await connection();
+
   return (
     <html
       lang="en"

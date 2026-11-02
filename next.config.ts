@@ -15,11 +15,6 @@ const nextConfig: NextConfig = {
             value: "strict-origin-when-cross-origin",
           },
           { key: "X-Frame-Options", value: "DENY" },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
-          },
         ],
       },
     ];
