@@ -23,7 +23,8 @@ export function proxy(request: NextRequest) {
 
   const response =
     !request.cookies.has(ADMIN_SESSION_COOKIE) &&
-    request.nextUrl.pathname !== "/login"
+    request.nextUrl.pathname !== "/login" &&
+    !request.nextUrl.pathname.startsWith("/login/")
       ? NextResponse.redirect(new URL("/login", request.url))
       : NextResponse.next({ request: { headers } });
 

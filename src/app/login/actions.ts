@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import type { LoginFormState } from "@/components/LoginForm";
 import { ApiError } from "@/services/apiClient";
 import { logIn } from "@/services/auth";
-import { setAdminSession } from "@/session/adminSession";
+import { setTwoFactorSession } from "@/session/twoFactorSession";
 
 export async function logInAction(
   _prevState: LoginFormState,
@@ -15,9 +15,12 @@ export async function logInAction(
   const email = typeof emailInput === "string" ? emailInput : "";
   const password = typeof passwordInput === "string" ? passwordInput : "";
 
+  let destination: string;
+
   try {
-    const accessToken = await logIn(email, password);
-    await setAdminSession(accessToken.token, new Date(accessToken.expires_at));
+    const result = await logIn(email, password);
+    await setTwoFactorSession(result.token, new Date(result.expires_at));
+    destination = result.two_factor === "setup" ? "/login/setup" : "/login/verify";
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "INVALID_CREDENTIALS") {
@@ -48,5 +51,5 @@ export async function logInAction(
     };
   }
 
-  redirect("/");
+  redirect(destination);
 }

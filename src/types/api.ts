@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/auth/two-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["twoFactor.verifyTwoFactorChallenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -112,9 +128,20 @@ export interface components {
             email: string;
             password: string;
         };
+        /** LogInResource */
+        LogInResource: {
+            /** @enum {string} */
+            two_factor: "setup" | "challenge";
+            token: string;
+            expires_at: string;
+        };
         /** TwoFactorQrCodeResource */
         TwoFactorQrCodeResource: {
             qr_code: string;
+        };
+        /** VerifyTwoFactorChallengeRequest */
+        VerifyTwoFactorChallengeRequest: {
+            code: string;
         };
     };
     responses: never;
@@ -146,7 +173,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Two-factor authentication enabled.";
-                        data: null;
+                        data: components["schemas"]["AccessTokenResource"];
                     };
                 };
             };
@@ -291,8 +318,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @constant */
-                        message: "Logged in.";
-                        data: components["schemas"]["AccessTokenResource"];
+                        message: "Two-factor authentication required.";
+                        data: components["schemas"]["LogInResource"];
                     };
                 };
             };
@@ -454,6 +481,101 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "TWO_FACTOR_ALREADY_ENABLED";
+                    };
+                };
+            };
+        };
+    };
+    "twoFactor.verifyTwoFactorChallenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyTwoFactorChallengeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Logged in.";
+                        data: components["schemas"]["AccessTokenResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Two-factor authentication is not enabled. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TWO_FACTOR_NOT_ENABLED";
+                    };
+                };
+            };
+            /**
+             * @description Invalid two-factor code.
+             *
+             *     The given data was invalid.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "INVALID_TWO_FACTOR_CODE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
                     };
                 };
             };
