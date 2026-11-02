@@ -6,10 +6,20 @@ import { apiRequest } from "./apiClient";
 export function logIn(
   email: string,
   password: string,
-): Promise<components["schemas"]["AccessTokenResource"]> {
-  return apiRequest<components["schemas"]["AccessTokenResource"]>(
+): Promise<components["schemas"]["LogInResource"]> {
+  return apiRequest<components["schemas"]["LogInResource"]>(
     "/admin/auth/login",
     { method: "POST", body: { email, password } },
+  );
+}
+
+export function verifyTwoFactorChallenge(
+  token: string,
+  code: string,
+): Promise<components["schemas"]["AccessTokenResource"]> {
+  return apiRequest<components["schemas"]["AccessTokenResource"]>(
+    "/admin/auth/two-factor",
+    { method: "POST", token, body: { code } },
   );
 }
 
