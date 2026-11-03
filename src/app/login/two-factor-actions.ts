@@ -34,6 +34,11 @@ async function submitTwoFactorCode(
     await clearTwoFactorSession();
   } catch (error) {
     if (error instanceof ApiError) {
+      if (error.code === "TOO_MANY_TWO_FACTOR_ATTEMPTS") {
+        await clearTwoFactorSession();
+        redirect("/login?reason=two-factor-locked");
+      }
+
       if (error.code === "INVALID_TWO_FACTOR_CODE") {
         return { formError: "The code is not valid. Try again with a new code." };
       }

@@ -12,6 +12,7 @@ export type LoginFormState = {
 };
 
 type LoginFormProps = {
+  notice?: string;
   action: (
     prevState: LoginFormState,
     formData: FormData,
@@ -22,7 +23,7 @@ const INITIAL_STATE: LoginFormState = { email: "" };
 const INPUT_CLASS_NAME =
   "h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive";
 
-export function LoginForm({ action }: LoginFormProps) {
+export function LoginForm({ action, notice }: LoginFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const emailError = state.fieldErrors?.email?.join(" ");
   const passwordError = state.fieldErrors?.password?.join(" ");
@@ -86,12 +87,12 @@ export function LoginForm({ action }: LoginFormProps) {
         )}
       </div>
 
-      {state.formError && (
+      {(state.formError ?? notice) && (
         <p
           role="alert"
           className="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
-          {state.formError}
+          {state.formError ?? notice}
         </p>
       )}
 

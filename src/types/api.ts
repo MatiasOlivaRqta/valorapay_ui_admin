@@ -579,6 +579,20 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many wrong codes. Try again later. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TOO_MANY_TWO_FACTOR_ATTEMPTS";
+                    };
+                };
+            };
         };
     };
 }
