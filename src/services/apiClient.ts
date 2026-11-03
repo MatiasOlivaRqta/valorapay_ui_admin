@@ -21,6 +21,7 @@ export async function apiRequest<T>(
   init?: { method?: "GET" | "POST"; body?: unknown; token?: string },
 ): Promise<T> {
   const API_URL = process.env.API_URL;
+  const PROXY_SECRET = process.env.PROXY_SECRET;
 
   if (!API_URL) {
     throw new Error("API_URL environment variable is required.");
@@ -38,6 +39,7 @@ export async function apiRequest<T>(
       Accept: "application/json",
       "Content-Type": "application/json",
       ...(forwardedIp ? { "X-Forwarded-For": forwardedIp } : {}),
+      ...(PROXY_SECRET ? { "X-Proxy-Secret": PROXY_SECRET } : {}),
       ...(init?.token !== undefined
         ? { Authorization: `Bearer ${init.token}` }
         : {}),

@@ -29,8 +29,10 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Set server-only environment variables (never `NEXT_PUBLIC_*`):
+- `API_URL`: base URL of the back.
+- `PROXY_SECRET`: same value as the back's `PROXY_SECRET`; the back only trusts the forwarded client IP when it matches.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The first server receiving the browser's connection must overwrite (not append to) `X-Forwarded-For` with the client IP, and Next must only be reachable through it. On Vercel, nothing extra is needed: its edge overwrites `X-Forwarded-For`. On a VPS, put Caddy (`header_up X-Forwarded-For {remote_host}`) or nginx (`proxy_set_header X-Forwarded-For $remote_addr;`) in front.
