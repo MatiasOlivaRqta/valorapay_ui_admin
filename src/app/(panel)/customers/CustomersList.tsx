@@ -1,0 +1,27 @@
+import { withAdminSession } from "@/app/requireAdminSession";
+import { CustomersTable } from "@/components/CustomersTable";
+import { Pagination } from "@/components/Pagination";
+import { listCustomers } from "@/services/customers";
+
+type CustomersListProps = {
+  searchParams: Promise<{ page?: string | string[] }>;
+};
+
+export async function CustomersList({ searchParams }: CustomersListProps) {
+  const customers = await withAdminSession(async (token) => {
+    const { page: pageParam } = await searchParams;
+    const parsedPage = typeof pageParam === "string" && /^\d+$/.test(pageParam)
+      ? Number(pageParam)
+      : 1;
+    const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+    return listCustomers(token, page);
+  });
+
+  return (
+    <>
+      <CustomersTable customers={customers.data} total={customers.meta.total} />
+      <Pagination current_page={customers.meta.current_page} last_page={customers.meta.last_page} />
+    </>
+  );
+}

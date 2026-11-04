@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { withAdminSession } from "@/app/requireAdminSession";
 import { PanelHeader } from "@/components/PanelHeader";
-import { ApiError } from "@/services/apiClient";
 import { getCurrentAdmin } from "@/services/auth";
-import { readAdminSession } from "@/session/adminSession";
-import type { components } from "@/types/api";
 import { logOutAction } from "./actions";
 
 export const metadata: Metadata = {
@@ -12,23 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PanelPage() {
-  const token = await readAdminSession();
-
-  if (!token) {
-    redirect("/login");
-  }
-
-  let admin: components["schemas"]["AdminResource"];
-
-  try {
-    admin = await getCurrentAdmin(token);
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "UNAUTHENTICATED") {
-      redirect("/login");
-    }
-
-    throw error;
-  }
+  const admin = await withAdminSession(getCurrentAdmin);
 
   return (
     <div className="min-h-dvh bg-background">
