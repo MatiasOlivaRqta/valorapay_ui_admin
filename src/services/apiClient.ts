@@ -4,6 +4,22 @@ import { headers } from "next/headers";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
+type ApiRequestInit = {
+  method?: "GET" | "POST";
+  body?: unknown;
+  token?: string;
+};
+
+type PaginatedResponse<T> = {
+  data: T[];
+  meta: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    last_page: number;
+  };
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -18,7 +34,23 @@ export class ApiError extends Error {
 
 export async function apiRequest<T>(
   path: string,
-  init?: { method?: "GET" | "POST"; body?: unknown; token?: string },
+  init?: ApiRequestInit,
+): Promise<T> {
+  const envelope = await requestEnvelope<{ data: T }>(path, init);
+  return envelope.data;
+}
+
+export async function apiPaginatedRequest<T>(
+  path: string,
+  init?: ApiRequestInit,
+): Promise<PaginatedResponse<T>> {
+  const envelope = await requestEnvelope<PaginatedResponse<T>>(path, init);
+  return { data: envelope.data, meta: envelope.meta };
+}
+
+async function requestEnvelope<T>(
+  path: string,
+  init?: ApiRequestInit,
 ): Promise<T> {
   const API_URL = process.env.API_URL;
   const PROXY_SECRET = process.env.PROXY_SECRET;
@@ -74,5 +106,5 @@ export async function apiRequest<T>(
     );
   }
 
-  return envelope.data as T;
+  return envelope as T;
 }
