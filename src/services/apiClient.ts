@@ -34,7 +34,7 @@ export class ApiError extends Error {
 
 export async function apiRequest<T>(
   path: string,
-  init?: { method?: "GET" | "POST"; body?: unknown; token?: string },
+  init?: ApiRequestInit,
 ): Promise<T> {
   const envelope = await requestEnvelope<{ data: T }>(path, init);
   return envelope.data;
