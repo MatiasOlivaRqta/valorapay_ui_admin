@@ -15,8 +15,8 @@ export function startTwoFactorLinking(
 export function confirmTwoFactorLinking(
   token: string,
   code: string,
-): Promise<components["schemas"]["AccessTokenResource"]> {
-  return apiRequest<components["schemas"]["AccessTokenResource"]>(
+): Promise<components["schemas"]["TwoFactorLinkedResource"]> {
+  return apiRequest<components["schemas"]["TwoFactorLinkedResource"]>(
     "/admin/two-factor/confirm",
     { method: "POST", token, body: { code } },
   );

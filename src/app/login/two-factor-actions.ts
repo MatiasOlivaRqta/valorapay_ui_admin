@@ -17,7 +17,10 @@ async function submitTwoFactorCode(
   verify: (
     token: string,
     code: string,
-  ) => Promise<components["schemas"]["AccessTokenResource"]>,
+  ) => Promise<
+    | components["schemas"]["AccessTokenResource"]
+    | components["schemas"]["TwoFactorLinkedResource"]
+  >,
 ): Promise<TwoFactorCodeFormState> {
   const token = await readTwoFactorSession();
 
@@ -28,10 +31,15 @@ async function submitTwoFactorCode(
   const codeInput = formData.get("code");
   const code = typeof codeInput === "string" ? codeInput : "";
 
+  let recoveryCodes: string[] | undefined;
+
   try {
     const accessToken = await verify(token, code);
     await setAdminSession(accessToken.token, new Date(accessToken.expires_at));
     await clearTwoFactorSession();
+    if ("recovery_codes" in accessToken) {
+      recoveryCodes = accessToken.recovery_codes;
+    }
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "TOO_MANY_TWO_FACTOR_ATTEMPTS") {
@@ -61,6 +69,10 @@ async function submitTwoFactorCode(
     }
 
     return { formError: "Something went wrong. Please try again." };
+  }
+
+  if (recoveryCodes) {
+    return { recoveryCodes };
   }
 
   redirect("/");

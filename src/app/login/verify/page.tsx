@@ -19,10 +19,13 @@ export default async function TwoFactorVerifyPage() {
   return (
     <AuthLayout
       title="Two-factor authentication"
-      description="Enter the 6-digit code from your authenticator app."
+      description="Enter the 6-digit code from your authenticator app, or use a recovery code."
       titleId="two-factor-verify-title"
     >
-      <TwoFactorCodeForm action={verifyTwoFactorChallengeAction} />
+      <TwoFactorCodeForm
+        action={verifyTwoFactorChallengeAction}
+        allowRecoveryCode
+      />
     </AuthLayout>
   );
 }

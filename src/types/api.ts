@@ -135,6 +135,12 @@ export interface components {
             token: string;
             expires_at: string;
         };
+        /** TwoFactorLinkedResource */
+        TwoFactorLinkedResource: {
+            token: string;
+            expires_at: string;
+            recovery_codes: string[];
+        };
         /** TwoFactorQrCodeResource */
         TwoFactorQrCodeResource: {
             qr_code: string;
@@ -173,7 +179,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Two-factor authentication enabled.";
-                        data: components["schemas"]["AccessTokenResource"];
+                        data: components["schemas"]["TwoFactorLinkedResource"];
                     };
                 };
             };
