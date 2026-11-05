@@ -40,5 +40,6 @@ jobs:
           git diff --exit-code -- src/types/api.ts
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test
       - run: npm run build
       - run: npm audit --audit-level=high
