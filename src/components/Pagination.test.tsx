@@ -23,3 +23,27 @@ describe("Pagination", () => {
     expect(screen.queryByRole("link", { name: "Next" })).not.toBeInTheDocument();
   });
 });
+
+describe("Pagination with a search", () => {
+  it("keeps the search in its links", () => {
+    render(<Pagination current_page={2} last_page={3} search="ana maría" />);
+
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
+      "href",
+      "/customers?search=ana+mar%C3%ADa&page=1",
+    );
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
+      "href",
+      "/customers?search=ana+mar%C3%ADa&page=3",
+    );
+  });
+});
+
+describe("Pagination without a search", () => {
+  it("links only by page", () => {
+    render(<Pagination current_page={2} last_page={3} />);
+
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute("href", "/customers?page=1");
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/customers?page=3");
+  });
+});

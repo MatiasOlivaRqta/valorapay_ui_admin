@@ -29,3 +29,13 @@ describe("CustomersTable", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });
+
+describe("CustomersTable with a search", () => {
+  it("shows the no-results message with the searched text", () => {
+    render(<CustomersTable customers={[]} total={0} search="zzz" />);
+
+    expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
+    expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+});

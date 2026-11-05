@@ -3,9 +3,10 @@ import type { components } from "@/types/api";
 type CustomersTableProps = {
   customers: components["schemas"]["CustomerResource"][];
   total: number;
+  search?: string;
 };
 
-export function CustomersTable({ customers, total }: CustomersTableProps) {
+export function CustomersTable({ customers, total, search }: CustomersTableProps) {
   return (
     <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
       <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">
@@ -13,7 +14,7 @@ export function CustomersTable({ customers, total }: CustomersTableProps) {
       </p>
       {customers.length === 0 ? (
         <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-          No customers yet.
+          {search ? `No customers match "${search}".` : "No customers yet."}
         </p>
       ) : (
         <div className="overflow-x-auto">

@@ -333,6 +333,7 @@ export interface operations {
             query?: {
                 page?: number;
                 per_page?: number;
+                search?: string | null;
             };
             header?: never;
             path?: never;

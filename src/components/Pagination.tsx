@@ -4,7 +4,7 @@ import type { paths } from "@/types/api";
 type PaginationProps = Pick<
   paths["/admin/customers"]["get"]["responses"][200]["content"]["application/json"]["meta"],
   "current_page" | "last_page"
->;
+> & { search?: string };
 
 const linkClassName =
   "rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
@@ -12,9 +12,16 @@ const linkClassName =
 const disabledClassName =
   "rounded-md border border-border px-3 py-2 text-sm font-medium text-muted-foreground opacity-50";
 
-export function Pagination({ current_page, last_page }: PaginationProps) {
+export function Pagination({ current_page, last_page, search }: PaginationProps) {
   if (last_page <= 1) {
     return null;
+  }
+
+  function pageHref(page: number) {
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    params.set("page", String(page));
+    return `/customers?${params.toString()}`;
   }
 
   return (
@@ -26,12 +33,12 @@ export function Pagination({ current_page, last_page }: PaginationProps) {
         {current_page <= 1 ? (
           <span aria-disabled="true" className={disabledClassName}>Previous</span>
         ) : (
-          <Link href={`/customers?page=${current_page - 1}`} className={linkClassName}>Previous</Link>
+          <Link href={pageHref(current_page - 1)} className={linkClassName}>Previous</Link>
         )}
         {current_page >= last_page ? (
           <span aria-disabled="true" className={disabledClassName}>Next</span>
         ) : (
-          <Link href={`/customers?page=${current_page + 1}`} className={linkClassName}>Next</Link>
+          <Link href={pageHref(current_page + 1)} className={linkClassName}>Next</Link>
         )}
       </div>
     </nav>

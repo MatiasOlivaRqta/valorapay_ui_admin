@@ -25,3 +25,55 @@ test("an out-of-range page ends up on the last page", async ({ page }) => {
   await expect(page).toHaveURL(/\/customers\?page=3$/);
   await expect(page.getByText("Page 3 of 3")).toBeVisible();
 });
+
+test("searching finds a customer from another page and shows the total", async ({ page }) => {
+  await page.goto("/customers");
+
+  await page.getByRole("searchbox", { name: "Search customers" }).fill("alex.garcia");
+
+  await expect(page).toHaveURL(/\/customers\?search=alex\.garcia$/);
+  await expect(page.getByText("1 customers")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Alex Garcia" })).toBeVisible();
+});
+
+test("paginating keeps the search", async ({ page }) => {
+  await page.goto("/customers?search=valorepay.test");
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+
+  await page.getByRole("link", { name: "Next" }).click();
+
+  await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&page=2$/);
+  await expect(page.getByText("Page 2 of 3")).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Search customers" })).toHaveValue("valorepay.test");
+});
+
+test("a search with no matches shows a message and clearing it brings back the full list", async ({ page }) => {
+  await page.goto("/customers");
+  const search = page.getByRole("searchbox", { name: "Search customers" });
+
+  await search.fill("no-such-customer");
+  await expect(page.getByText('No customers match "no-such-customer".')).toBeVisible();
+
+  await search.fill("");
+  await expect(page).toHaveURL(/\/customers$/);
+  await expect(page.getByText("45 customers")).toBeVisible();
+});
+
+test("the search field keeps focus while typing", async ({ page }) => {
+  await page.goto("/customers");
+  const search = page.getByRole("searchbox", { name: "Search customers" });
+
+  await search.click();
+  await search.pressSequentially("alex", { delay: 400 });
+
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("alex");
+  await expect(page).toHaveURL(/\/customers\?search=alex$/);
+});
+
+test("an out-of-range page with a search ends up on the last page and keeps the search", async ({ page }) => {
+  await page.goto("/customers?search=valorepay.test&page=99");
+
+  await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&page=3$/);
+  await expect(page.getByText("Page 3 of 3")).toBeVisible();
+});

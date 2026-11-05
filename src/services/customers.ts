@@ -9,9 +9,13 @@ type CustomersResponse =
 export function listCustomers(
   token: string,
   page: number,
+  search?: string,
 ): Promise<Pick<CustomersResponse, "data" | "meta">> {
+  const params = new URLSearchParams({ page: String(page) });
+  if (search) params.set("search", search);
+
   return apiPaginatedRequest<components["schemas"]["CustomerResource"]>(
-    `/admin/customers?page=${page}`,
+    `/admin/customers?${params.toString()}`,
     { token },
   );
 }
