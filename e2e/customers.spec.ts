@@ -77,3 +77,15 @@ test("an out-of-range page with a search ends up on the last page and keeps the 
   await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&page=3$/);
   await expect(page.getByText("Page 3 of 3")).toBeVisible();
 });
+
+test("the Customers link clears the search field", async ({ page }) => {
+  await page.goto("/customers?search=alex");
+  const search = page.getByRole("searchbox", { name: "Search customers" });
+  await expect(search).toHaveValue("alex");
+
+  await page.getByRole("link", { name: "Customers" }).click();
+
+  await expect(page).toHaveURL(/\/customers$/);
+  await expect(page.getByText("45 customers")).toBeVisible();
+  await expect(search).toHaveValue("");
+});

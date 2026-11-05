@@ -70,4 +70,28 @@ describe("CustomerSearch", () => {
 
     expect(replace).toHaveBeenCalledWith("/customers");
   });
+
+  it("shows the search of the URL when it changes", () => {
+    currentParams.value = "search=ana";
+    const { rerender } = render(<CustomerSearch />);
+
+    currentParams.value = "";
+    rerender(<CustomerSearch />);
+
+    expect(screen.getByRole("searchbox", { name: "Search customers" })).toHaveValue("");
+  });
+
+  it("keeps the typed text when the URL changes during the debounce", () => {
+    const { rerender } = render(<CustomerSearch />);
+
+    type("ale");
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    type("alex");
+    currentParams.value = "search=ale";
+    rerender(<CustomerSearch />);
+
+    expect(screen.getByRole("searchbox", { name: "Search customers" })).toHaveValue("alex");
+  });
 });

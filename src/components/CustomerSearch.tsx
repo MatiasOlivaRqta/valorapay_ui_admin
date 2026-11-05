@@ -6,10 +6,20 @@ import { useRouter, useSearchParams } from "next/navigation";
 export function CustomerSearch() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+  const urlSearch = searchParams.get("search") ?? "";
+  const [search, setSearch] = useState(urlSearch);
+  const [previousUrlSearch, setPreviousUrlSearch] = useState(urlSearch);
+  const [isDebouncePending, setIsDebouncePending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  if (previousUrlSearch !== urlSearch) {
+    setPreviousUrlSearch(urlSearch);
+    if (!isDebouncePending) {
+      setSearch(urlSearch);
+    }
+  }
 
   return (
     <input
@@ -21,7 +31,10 @@ export function CustomerSearch() {
         const text = event.target.value;
         setSearch(text);
         clearTimeout(timer.current);
+        setIsDebouncePending(true);
         timer.current = setTimeout(() => {
+          timer.current = undefined;
+          setIsDebouncePending(false);
           const params = new URLSearchParams({ search: text });
           router.replace(text === "" ? "/customers" : `/customers?${params.toString()}`);
         }, 300);
