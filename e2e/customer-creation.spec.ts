@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+
+test("admin creates a customer and sees it in the list with the link pending", async ({ page }) => {
+  await page.goto("/customers");
+
+  await page.getByRole("link", { name: "New customer" }).click();
+  await expect(page).toHaveURL(/\/customers\/new$/);
+
+  await page.getByLabel("Type").selectOption("B");
+  await page.getByLabel("Email").fill("acme@valorepay.test");
+  await page.getByLabel("Nick").fill("Acme");
+  await page.getByRole("button", { name: "Create customer" }).click();
+
+  await expect(page).toHaveURL(/\/customers\?link=pending$/);
+  await expect(page.getByText("The customer was created, but the verification link is pending.")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Acme", exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "acme@valorepay.test" })).toBeVisible();
+});
+
+test("the form shows the error when the email is already used", async ({ page }) => {
+  await page.goto("/customers/new");
+
+  await page.getByLabel("Type").selectOption("B");
+  await page.getByLabel("Email").fill("acme@valorepay.test");
+  await page.getByLabel("Nick").fill("Acme Two");
+  await page.getByRole("button", { name: "Create customer" }).click();
+
+  await expect(page.getByText("The email has already been taken.")).toBeVisible();
+  await expect(page.getByLabel("Nick")).toHaveValue("Acme Two");
+});

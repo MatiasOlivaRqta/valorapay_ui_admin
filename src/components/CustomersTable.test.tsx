@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import type { components } from "@/types/api";
 import { CustomersTable } from "./CustomersTable";
 
 describe("CustomersTable", () => {
@@ -9,6 +10,8 @@ describe("CustomersTable", () => {
         customers={[
           {
             id: "customer-1",
+            type: "C",
+            nick: null,
             first_name: "Ada",
             last_name: "Lovelace",
             email: "ada@example.com",
@@ -43,8 +46,10 @@ describe("CustomersTable with a search", () => {
 });
 
 describe("CustomersTable status and transfers", () => {
-  const customer = {
+  const customer: components["schemas"]["CustomerResource"] = {
     id: "customer-1",
+    type: "C",
+    nick: null,
     first_name: "Ada",
     last_name: "Lovelace",
     email: "ada@example.com",
@@ -76,6 +81,17 @@ describe("CustomersTable status and transfers", () => {
 
     expect(screen.getByRole("cell", { name: "Deleted" })).toBeInTheDocument();
     expect(screen.queryByRole("cell", { name: "Active" })).not.toBeInTheDocument();
+  });
+
+  it("shows the nick as the name of a type B customer", () => {
+    render(
+      <CustomersTable
+        customers={[{ ...customer, type: "B", nick: "Acme", first_name: null, last_name: null }]}
+        total={1}
+      />,
+    );
+
+    expect(screen.getByRole("cell", { name: "Acme" })).toBeInTheDocument();
   });
 });
 

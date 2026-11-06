@@ -12,6 +12,11 @@ function getCustomerStatus(customer: components["schemas"]["CustomerResource"]) 
   return customer.active ? "Active" : "Inactive";
 }
 
+function getCustomerName(customer: components["schemas"]["CustomerResource"]) {
+  if (customer.type === "B") return customer.nick;
+  return `${customer.first_name} ${customer.last_name}`;
+}
+
 function getEmptyMessage(search?: string, filtered?: boolean) {
   if (search) return `No customers match "${search}".`;
   if (filtered) return "No customers match these filters.";
@@ -44,7 +49,7 @@ export function CustomersTable({ customers, total, search, filtered }: Customers
               {customers.map((customer) => (
                 <tr key={customer.id}>
                   <td className="px-6 py-4">
-                    {customer.first_name} {customer.last_name}
+                    {getCustomerName(customer)}
                   </td>
                   <td className="px-6 py-4 text-muted-foreground">{customer.email}</td>
                   <td className={`px-6 py-4 font-medium ${customer.active && !customer.deleted_at ? "text-accent" : "text-muted-foreground"}`}>
