@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CustomerFilters } from "./CustomerFilters";
+import { resetCustomerListNavigation } from "./customerListNavigation";
 
 const replace = vi.hoisted(() => vi.fn());
 const currentParams = vi.hoisted(() => ({ value: "" }));
@@ -20,6 +21,7 @@ describe("CustomerFilters", () => {
   beforeEach(() => {
     replace.mockClear();
     currentParams.value = "";
+    resetCustomerListNavigation();
   });
 
   it("adds the chosen filter and drops the page", () => {

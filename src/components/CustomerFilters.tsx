@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useCustomerListNavigation } from "./customerListNavigation";
 
 export function CustomerFilters() {
-  const router = useRouter();
+  const navigate = useCustomerListNavigation();
   const searchParams = useSearchParams();
   const urlDeleted = searchParams.get("deleted");
   const urlTransfer = searchParams.get("transfer");
@@ -13,20 +14,7 @@ export function CustomerFilters() {
     urlTransfer === "true" || urlTransfer === "false" ? urlTransfer : "";
 
   function changeFilter(filter: "deleted" | "transfer", value: string) {
-    const params = new URLSearchParams();
-    const search = searchParams.get("search");
-    if (search !== null) {
-      params.set("search", search);
-    }
-    for (const name of ["deleted", "transfer"] as const) {
-      const currentValue = name === filter ? value : searchParams.get(name);
-      const defaultValue = name === "deleted" ? "without" : "";
-      if (currentValue !== null && currentValue !== defaultValue) {
-        params.set(name, currentValue);
-      }
-    }
-    const query = params.toString();
-    router.replace(query ? `/customers?${query}` : "/customers");
+    navigate({ [filter]: value });
   }
 
   return (

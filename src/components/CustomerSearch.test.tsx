@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CustomerSearch } from "./CustomerSearch";
+import { resetCustomerListNavigation } from "./customerListNavigation";
 
 const replace = vi.hoisted(() => vi.fn());
 const currentParams = vi.hoisted(() => ({ value: "" }));
@@ -21,6 +22,7 @@ describe("CustomerSearch", () => {
     vi.useFakeTimers();
     replace.mockClear();
     currentParams.value = "";
+    resetCustomerListNavigation();
   });
 
   afterEach(() => {
