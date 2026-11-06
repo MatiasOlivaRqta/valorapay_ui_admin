@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { withAdminSession } from "@/app/requireAdminSession";
+import { CustomerFilters } from "@/components/CustomerFilters";
 import { CustomerSearch } from "@/components/CustomerSearch";
 import { PanelHeader } from "@/components/PanelHeader";
 import { getCurrentAdmin } from "@/services/auth";
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
 };
 
 type CustomersPageProps = {
-  searchParams: Promise<{ page?: string | string[]; search?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    search?: string | string[];
+    deleted?: string | string[];
+    transfer?: string | string[];
+  }>;
 };
 
 async function CustomersHeader() {
@@ -75,6 +81,11 @@ export default function CustomersPage({ searchParams }: CustomersPageProps) {
         <div className="mt-8">
           <Suspense fallback={<div className="h-11" />}>
             <CustomerSearch />
+          </Suspense>
+        </div>
+        <div className="mt-4">
+          <Suspense fallback={<div className="h-39 sm:h-18" />}>
+            <CustomerFilters />
           </Suspense>
         </div>
         <Suspense fallback={<TableSkeleton />}>

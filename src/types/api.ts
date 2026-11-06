@@ -135,6 +135,11 @@ export interface components {
         ConfirmTwoFactorLinkingRequest: {
             code: string;
         };
+        /**
+         * CustomerDeletedFilter
+         * @enum {string}
+         */
+        CustomerDeletedFilter: "without" | "only" | "with";
         /** CustomerResource */
         CustomerResource: {
             id: string;
@@ -142,6 +147,8 @@ export interface components {
             last_name: string;
             email: string;
             active: boolean;
+            transfer: boolean;
+            deleted_at: string | null;
         };
         /** LogInRequest */
         LogInRequest: {
@@ -334,6 +341,8 @@ export interface operations {
                 page?: number;
                 per_page?: number;
                 search?: string | null;
+                deleted?: components["schemas"]["CustomerDeletedFilter"];
+                transfer?: "true" | "false";
             };
             header?: never;
             path?: never;

@@ -47,3 +47,14 @@ describe("Pagination without a search", () => {
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/customers?page=3");
   });
 });
+
+describe("Pagination with filters", () => {
+  it("keeps the filters in its links, after the search and before the page", () => {
+    render(<Pagination current_page={1} last_page={3} search="ana" deleted="only" transfer="false" />);
+
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
+      "href",
+      "/customers?search=ana&deleted=only&transfer=false&page=2",
+    );
+  });
+});

@@ -13,6 +13,8 @@ describe("CustomersTable", () => {
             last_name: "Lovelace",
             email: "ada@example.com",
             active: true,
+            transfer: false,
+            deleted_at: null,
           },
         ]}
         total={42}
@@ -37,5 +39,57 @@ describe("CustomersTable with a search", () => {
     expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
     expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+});
+
+describe("CustomersTable status and transfers", () => {
+  const customer = {
+    id: "customer-1",
+    first_name: "Ada",
+    last_name: "Lovelace",
+    email: "ada@example.com",
+    active: true,
+    transfer: true,
+    deleted_at: null,
+  };
+
+  it("shows the transfers column", () => {
+    render(
+      <CustomersTable
+        customers={[customer, { ...customer, id: "customer-2", transfer: false }]}
+        total={2}
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Transfers" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Yes" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "No" })).toBeInTheDocument();
+  });
+
+  it("shows Deleted as the status of a deleted customer", () => {
+    render(
+      <CustomersTable
+        customers={[{ ...customer, deleted_at: "2026-02-01T10:00:00+00:00" }]}
+        total={1}
+      />,
+    );
+
+    expect(screen.getByRole("cell", { name: "Deleted" })).toBeInTheDocument();
+    expect(screen.queryByRole("cell", { name: "Active" })).not.toBeInTheDocument();
+  });
+});
+
+describe("CustomersTable with filters", () => {
+  it("shows the no-results message for filters", () => {
+    render(<CustomersTable customers={[]} total={0} filtered />);
+
+    expect(screen.getByText("No customers match these filters.")).toBeInTheDocument();
+    expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
+  });
+
+  it("prefers the search message when there is a search", () => {
+    render(<CustomersTable customers={[]} total={0} search="zzz" filtered />);
+
+    expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
   });
 });

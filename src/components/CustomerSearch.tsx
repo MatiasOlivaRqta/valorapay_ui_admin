@@ -11,6 +11,11 @@ export function CustomerSearch() {
   const [previousUrlSearch, setPreviousUrlSearch] = useState(urlSearch);
   const [isDebouncePending, setIsDebouncePending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const latestSearchParams = useRef(searchParams);
+
+  useEffect(() => {
+    latestSearchParams.current = searchParams;
+  }, [searchParams]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -35,8 +40,18 @@ export function CustomerSearch() {
         timer.current = setTimeout(() => {
           timer.current = undefined;
           setIsDebouncePending(false);
-          const params = new URLSearchParams({ search: text });
-          router.replace(text === "" ? "/customers" : `/customers?${params.toString()}`);
+          const params = new URLSearchParams();
+          if (text !== "") {
+            params.set("search", text);
+          }
+          for (const filter of ["deleted", "transfer"]) {
+            const value = latestSearchParams.current.get(filter);
+            if (value !== null) {
+              params.set(filter, value);
+            }
+          }
+          const query = params.toString();
+          router.replace(query ? `/customers?${query}` : "/customers");
         }, 300);
       }}
       className="h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"

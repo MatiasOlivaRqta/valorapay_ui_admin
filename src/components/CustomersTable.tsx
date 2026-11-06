@@ -4,9 +4,21 @@ type CustomersTableProps = {
   customers: components["schemas"]["CustomerResource"][];
   total: number;
   search?: string;
+  filtered?: boolean;
 };
 
-export function CustomersTable({ customers, total, search }: CustomersTableProps) {
+function getCustomerStatus(customer: components["schemas"]["CustomerResource"]) {
+  if (customer.deleted_at) return "Deleted";
+  return customer.active ? "Active" : "Inactive";
+}
+
+function getEmptyMessage(search?: string, filtered?: boolean) {
+  if (search) return `No customers match "${search}".`;
+  if (filtered) return "No customers match these filters.";
+  return "No customers yet.";
+}
+
+export function CustomersTable({ customers, total, search, filtered }: CustomersTableProps) {
   return (
     <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
       <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">
@@ -14,7 +26,7 @@ export function CustomersTable({ customers, total, search }: CustomersTableProps
       </p>
       {customers.length === 0 ? (
         <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-          {search ? `No customers match "${search}".` : "No customers yet."}
+          {getEmptyMessage(search, filtered)}
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -25,6 +37,7 @@ export function CustomersTable({ customers, total, search }: CustomersTableProps
                 <th scope="col" className="px-6 py-4 font-medium">Name</th>
                 <th scope="col" className="px-6 py-4 font-medium">Email</th>
                 <th scope="col" className="px-6 py-4 font-medium">Status</th>
+                <th scope="col" className="px-6 py-4 font-medium">Transfers</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -34,8 +47,11 @@ export function CustomersTable({ customers, total, search }: CustomersTableProps
                     {customer.first_name} {customer.last_name}
                   </td>
                   <td className="px-6 py-4 text-muted-foreground">{customer.email}</td>
-                  <td className={`px-6 py-4 font-medium ${customer.active ? "text-accent" : "text-muted-foreground"}`}>
-                    {customer.active ? "Active" : "Inactive"}
+                  <td className={`px-6 py-4 font-medium ${customer.active && !customer.deleted_at ? "text-accent" : "text-muted-foreground"}`}>
+                    {getCustomerStatus(customer)}
+                  </td>
+                  <td className="px-6 py-4">
+                    {customer.transfer ? "Yes" : "No"}
                   </td>
                 </tr>
               ))}
