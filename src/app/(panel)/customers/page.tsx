@@ -16,6 +16,7 @@ type CustomersPageProps = {
     search?: string | string[];
     deleted?: string | string[];
     transfer?: string | string[];
+    active?: string | string[];
     link?: string | string[];
   }>;
 };

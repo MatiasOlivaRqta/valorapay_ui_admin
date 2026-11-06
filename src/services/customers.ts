@@ -24,12 +24,13 @@ export function createCustomer(
 export function listCustomers(
   token: string,
   page: number,
-  filters: { search?: string; deleted?: string; transfer?: string } = {},
+  filters: { search?: string; deleted?: string; transfer?: string; active?: string } = {},
 ): Promise<Pick<CustomersResponse, "data" | "meta">> {
   const params = new URLSearchParams({ page: String(page) });
   if (filters.search) params.set("search", filters.search);
   if (filters.deleted) params.set("deleted", filters.deleted);
   if (filters.transfer) params.set("transfer", filters.transfer);
+  if (filters.active) params.set("active", filters.active);
 
   return apiPaginatedRequest<components["schemas"]["CustomerResource"]>(
     `/admin/customers?${params.toString()}`,

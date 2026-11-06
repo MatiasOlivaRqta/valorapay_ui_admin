@@ -332,6 +332,7 @@ export interface operations {
                 search?: string | null;
                 deleted?: components["schemas"]["CustomerDeletedFilter"];
                 transfer?: "true" | "false";
+                active?: "true" | "false";
             };
             header?: never;
             path?: never;
