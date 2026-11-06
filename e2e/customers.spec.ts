@@ -89,3 +89,44 @@ test("the Customers link clears the search field", async ({ page }) => {
   await expect(page.getByText("45 customers")).toBeVisible();
   await expect(search).toHaveValue("");
 });
+
+test("choosing Deleted changes the URL and shows the empty state", async ({ page }) => {
+  await page.goto("/customers");
+
+  await page.getByRole("combobox", { name: "Deleted" }).selectOption({ label: "Deleted" });
+
+  await expect(page).toHaveURL(/\/customers\?deleted=only$/);
+  await expect(page.getByText("No customers match these filters.")).toBeVisible();
+});
+
+test("the transfers filter and a search are kept while paginating", async ({ page }) => {
+  await page.goto("/customers?search=valorepay.test");
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Transfers" }).selectOption({ label: "No" });
+  await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&transfer=false$/);
+
+  await page.getByRole("link", { name: "Next" }).click();
+
+  await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&transfer=false&page=2$/);
+  await expect(page.getByText("Page 2 of 3")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Transfers" })).toHaveValue("false");
+  await expect(page.getByRole("searchbox", { name: "Search customers" })).toHaveValue("valorepay.test");
+});
+
+test("changing a filter goes back to the first page", async ({ page }) => {
+  await page.goto("/customers?page=2");
+  await expect(page.getByText("Page 2 of 3")).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Transfers" }).selectOption({ label: "No" });
+
+  await expect(page).toHaveURL(/\/customers\?transfer=false$/);
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+});
+
+test("an out-of-range page with filters ends up on the last page and keeps the filters", async ({ page }) => {
+  await page.goto("/customers?transfer=false&deleted=with&page=99");
+
+  await expect(page).toHaveURL(/\/customers\?deleted=with&transfer=false&page=3$/);
+  await expect(page.getByText("Page 3 of 3")).toBeVisible();
+});

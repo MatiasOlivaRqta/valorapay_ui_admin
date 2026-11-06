@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useCustomerListNavigation } from "./customerListNavigation";
 
 export function CustomerSearch() {
-  const router = useRouter();
+  const navigate = useCustomerListNavigation();
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get("search") ?? "";
   const [search, setSearch] = useState(urlSearch);
@@ -35,8 +36,7 @@ export function CustomerSearch() {
         timer.current = setTimeout(() => {
           timer.current = undefined;
           setIsDebouncePending(false);
-          const params = new URLSearchParams({ search: text });
-          router.replace(text === "" ? "/customers" : `/customers?${params.toString()}`);
+          navigate({ search: text });
         }, 300);
       }}
       className="h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"

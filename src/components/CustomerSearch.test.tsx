@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CustomerSearch } from "./CustomerSearch";
+import { resetCustomerListNavigation } from "./customerListNavigation";
 
 const replace = vi.hoisted(() => vi.fn());
 const currentParams = vi.hoisted(() => ({ value: "" }));
@@ -21,6 +22,7 @@ describe("CustomerSearch", () => {
     vi.useFakeTimers();
     replace.mockClear();
     currentParams.value = "";
+    resetCustomerListNavigation();
   });
 
   afterEach(() => {
@@ -93,5 +95,29 @@ describe("CustomerSearch", () => {
     rerender(<CustomerSearch />);
 
     expect(screen.getByRole("searchbox", { name: "Search customers" })).toHaveValue("alex");
+  });
+
+  it("keeps the filters and drops the page when the text changes", () => {
+    currentParams.value = "deleted=only&transfer=false&page=3";
+    render(<CustomerSearch />);
+
+    type("ana");
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(replace).toHaveBeenCalledWith("/customers?search=ana&deleted=only&transfer=false");
+  });
+
+  it("keeps the filters when the text is cleared", () => {
+    currentParams.value = "search=ana&deleted=only&transfer=false";
+    render(<CustomerSearch />);
+
+    type("");
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(replace).toHaveBeenCalledWith("/customers?deleted=only&transfer=false");
   });
 });
