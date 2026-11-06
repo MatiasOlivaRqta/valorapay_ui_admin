@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { withAdminSession } from "@/app/requireAdminSession";
 import { CustomerFilters } from "@/components/CustomerFilters";
 import { CustomerSearch } from "@/components/CustomerSearch";
-import { PanelHeader } from "@/components/PanelHeader";
-import { getCurrentAdmin } from "@/services/auth";
-import { logOutAction } from "../actions";
+import { CustomersHeader, HeaderSkeleton } from "./CustomersHeader";
 import { CustomersList } from "./CustomersList";
 
 export const metadata: Metadata = {
@@ -18,27 +16,19 @@ type CustomersPageProps = {
     search?: string | string[];
     deleted?: string | string[];
     transfer?: string | string[];
+    link?: string | string[];
   }>;
 };
 
-async function CustomersHeader() {
-  const admin = await withAdminSession(getCurrentAdmin);
+async function PendingLinkNotice({ searchParams }: CustomersPageProps) {
+  const { link } = await searchParams;
 
-  return <PanelHeader email={admin.email} logOutAction={logOutAction} />;
-}
+  if (link !== "pending") return null;
 
-function HeaderSkeleton() {
   return (
-    <div aria-busy="true" className="border-b border-border bg-card">
-      <span role="status" className="sr-only">Loading...</span>
-      <div aria-hidden="true" className="mx-auto flex min-h-24 w-full max-w-6xl items-center justify-between gap-6 px-6 py-5 motion-safe:animate-pulse sm:px-12">
-        <div className="shrink-0 space-y-2">
-          <div className="h-8 w-28 rounded bg-muted" />
-          <div className="h-4 w-32 rounded bg-muted" />
-        </div>
-        <div className="h-5 w-40 min-w-0 rounded bg-muted" />
-      </div>
-    </div>
+    <p role="status" className="mt-6 rounded-md border border-border bg-card px-4 py-3 text-sm">
+      The customer was created, but the verification link is pending.
+    </p>
   );
 }
 
@@ -75,9 +65,20 @@ export default function CustomersPage({ searchParams }: CustomersPageProps) {
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">
           Customers
         </p>
-        <h1 className="mt-4 font-display text-[44px] leading-tight font-semibold break-words">
-          Customers
-        </h1>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="font-display text-[44px] leading-tight font-semibold break-words">
+            Customers
+          </h1>
+          <Link
+            href="/customers/new"
+            className="inline-flex h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+          >
+            New customer
+          </Link>
+        </div>
+        <Suspense fallback={null}>
+          <PendingLinkNotice searchParams={searchParams} />
+        </Suspense>
         <div className="mt-8">
           <Suspense fallback={<div className="h-11" />}>
             <CustomerSearch />

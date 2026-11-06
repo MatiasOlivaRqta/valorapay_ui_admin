@@ -20,22 +20,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin.getCurrentAdmin"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/customers": {
         parameters: {
             query?: never;
@@ -44,6 +28,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["customers.listCustomers"];
+        put?: never;
+        post: operations["customers.createCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.getCurrentAdmin"];
         put?: never;
         post?: never;
         delete?: never;
@@ -135,6 +135,33 @@ export interface components {
         ConfirmTwoFactorLinkingRequest: {
             code: string;
         };
+        /** CreateCustomerRequest */
+        CreateCustomerRequest: {
+            type: components["schemas"]["CustomerType"];
+            /** Format: email */
+            email: string;
+            first_name?: string | null;
+            last_name?: string | null;
+            /** Format: date-time */
+            dob?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            is_pep?: boolean;
+            nick?: string | null;
+        };
+        /** CreatedCustomerResource */
+        CreatedCustomerResource: {
+            id: string;
+            /** @enum {string} */
+            type: "B" | "C";
+            nick: string | null;
+            first_name: string | null;
+            last_name: string | null;
+            email: string;
+            active: boolean;
+            transfer: boolean;
+            deleted_at: string | null;
+            verification_link_sent: boolean;
+        };
         /**
          * CustomerDeletedFilter
          * @enum {string}
@@ -143,13 +170,26 @@ export interface components {
         /** CustomerResource */
         CustomerResource: {
             id: string;
-            first_name: string;
-            last_name: string;
+            /** @enum {string} */
+            type: "B" | "C";
+            nick: string | null;
+            first_name: string | null;
+            last_name: string | null;
             email: string;
             active: boolean;
             transfer: boolean;
             deleted_at: string | null;
         };
+        /**
+         * CustomerType
+         * @enum {string}
+         */
+        CustomerType: "B" | "C";
+        /**
+         * Gender
+         * @enum {string}
+         */
+        Gender: "male" | "female" | "other" | "not_specified";
         /** LogInRequest */
         LogInRequest: {
             /**
@@ -284,57 +324,6 @@ export interface operations {
             };
         };
     };
-    "admin.getCurrentAdmin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "Current admin.";
-                        data: components["schemas"]["AdminResource"];
-                    };
-                };
-            };
-            /** @description Unauthenticated. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        message: string;
-                        data: null;
-                        /** @enum {string} */
-                        code: "UNAUTHENTICATED";
-                    };
-                };
-            };
-            /** @description Forbidden. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        message: string;
-                        data: null;
-                        /** @enum {string} */
-                        code: "FORBIDDEN";
-                    };
-                };
-            };
-        };
-    };
     "customers.listCustomers": {
         parameters: {
             query?: {
@@ -410,6 +399,129 @@ export interface operations {
                         errors: {
                             [key: string]: string[];
                         };
+                    };
+                };
+            };
+        };
+    };
+    "customers.createCustomer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomerRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Customer created.";
+                        data: components["schemas"]["CreatedCustomerResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.getCurrentAdmin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Current admin.";
+                        data: components["schemas"]["AdminResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
                     };
                 };
             };

@@ -1,10 +1,25 @@
 import "server-only";
 
 import type { components, paths } from "@/types/api";
-import { apiPaginatedRequest } from "./apiClient";
+import { apiPaginatedRequest, apiRequest } from "./apiClient";
 
 type CustomersResponse =
   paths["/admin/customers"]["get"]["responses"][200]["content"]["application/json"];
+
+type CreateCustomerOperation = paths["/admin/customers"]["post"];
+type CreateCustomerBody = CreateCustomerOperation["requestBody"]["content"]["application/json"];
+type CreateCustomerResponse = CreateCustomerOperation["responses"][201]["content"]["application/json"];
+
+export function createCustomer(
+  token: string,
+  body: CreateCustomerBody,
+): Promise<CreateCustomerResponse["data"]> {
+  return apiRequest<CreateCustomerResponse["data"]>("/admin/customers", {
+    method: "POST",
+    token,
+    body,
+  });
+}
 
 export function listCustomers(
   token: string,
