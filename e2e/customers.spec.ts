@@ -130,3 +130,17 @@ test("an out-of-range page with filters ends up on the last page and keeps the f
   await expect(page).toHaveURL(/\/customers\?deleted=with&transfer=false&page=3$/);
   await expect(page.getByText("Page 3 of 3")).toBeVisible();
 });
+
+test("the status filter and a search are kept while paginating", async ({ page }) => {
+  await page.goto("/customers");
+
+  await page.getByRole("searchbox", { name: "Search customers" }).fill("valorepay.test");
+  await expect(page).toHaveURL(/\/customers\?search=valorepay\.test$/);
+  await page.getByRole("combobox", { name: "Status" }).selectOption("true");
+  await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&active=true$/);
+
+  await page.getByRole("link", { name: "Next" }).click();
+
+  await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&active=true&page=2$/);
+  await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("true");
+});

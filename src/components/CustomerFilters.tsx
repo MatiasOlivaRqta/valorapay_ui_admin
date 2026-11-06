@@ -1,48 +1,64 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { FilterSelect } from "./FilterSelect";
 import { useCustomerListNavigation } from "./customerListNavigation";
+
+const deletedOptions = [
+  { value: "without", label: "Not deleted" },
+  { value: "only", label: "Deleted" },
+  { value: "with", label: "All" },
+];
+
+const transferOptions = [
+  { value: "", label: "All" },
+  { value: "true", label: "Yes" },
+  { value: "false", label: "No" },
+];
+
+const activeOptions = [
+  { value: "", label: "All" },
+  { value: "true", label: "Active" },
+  { value: "false", label: "Inactive" },
+];
 
 export function CustomerFilters() {
   const navigate = useCustomerListNavigation();
   const searchParams = useSearchParams();
   const urlDeleted = searchParams.get("deleted");
   const urlTransfer = searchParams.get("transfer");
+  const urlActive = searchParams.get("active");
   const deleted =
     urlDeleted === "only" || urlDeleted === "with" ? urlDeleted : "without";
   const transfer =
     urlTransfer === "true" || urlTransfer === "false" ? urlTransfer : "";
+  const active =
+    urlActive === "true" || urlActive === "false" ? urlActive : "";
 
-  function changeFilter(filter: "deleted" | "transfer", value: string) {
+  function changeFilter(filter: "deleted" | "transfer" | "active", value: string) {
     navigate({ [filter]: value });
   }
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <label className="flex flex-1 flex-col gap-1">
-        Deleted
-        <select
-          value={deleted}
-          onChange={(event) => changeFilter("deleted", event.target.value)}
-          className="h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          <option value="without">Not deleted</option>
-          <option value="only">Deleted</option>
-          <option value="with">All</option>
-        </select>
-      </label>
-      <label className="flex flex-1 flex-col gap-1">
-        Transfers
-        <select
-          value={transfer}
-          onChange={(event) => changeFilter("transfer", event.target.value)}
-          className="h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          <option value="">All</option>
-          <option value="true">Yes</option>
-          <option value="false">No</option>
-        </select>
-      </label>
+      <FilterSelect
+        label="Deleted"
+        value={deleted}
+        options={deletedOptions}
+        onChange={(value) => changeFilter("deleted", value)}
+      />
+      <FilterSelect
+        label="Transfers"
+        value={transfer}
+        options={transferOptions}
+        onChange={(value) => changeFilter("transfer", value)}
+      />
+      <FilterSelect
+        label="Status"
+        value={active}
+        options={activeOptions}
+        onChange={(value) => changeFilter("active", value)}
+      />
     </div>
   );
 }

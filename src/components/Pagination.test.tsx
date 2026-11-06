@@ -57,4 +57,13 @@ describe("Pagination with filters", () => {
       "/customers?search=ana&deleted=only&transfer=false&page=2",
     );
   });
+
+  it("keeps the status filter in its links", () => {
+    render(<Pagination current_page={2} last_page={3} search="ana" active="false" />);
+
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
+      "href",
+      "/customers?search=ana&active=false&page=3",
+    );
+  });
 });

@@ -7,6 +7,7 @@ type CustomerListChanges = {
   search?: string;
   deleted?: string;
   transfer?: string;
+  active?: string;
 };
 
 let pending: { query: string; baseQuery: string } | undefined;
@@ -34,7 +35,7 @@ export function useCustomerListNavigation() {
     );
     const params = new URLSearchParams();
 
-    for (const name of ["search", "deleted", "transfer"] as const) {
+    for (const name of ["search", "deleted", "transfer", "active"] as const) {
       const value = changes[name] ?? current.get(name);
       const defaultValue = name === "deleted" ? "without" : "";
       if (value !== null && value !== "" && value !== defaultValue) {

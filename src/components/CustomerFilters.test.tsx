@@ -59,4 +59,22 @@ describe("CustomerFilters", () => {
 
     expect(replace).toHaveBeenCalledWith("/customers");
   });
+
+  it("applies the status filter, keeps the others and drops the page", () => {
+    currentParams.value = "search=ana&transfer=false&page=2";
+    render(<CustomerFilters />);
+
+    choose("Status", "Inactive");
+
+    expect(replace).toHaveBeenCalledWith("/customers?search=ana&transfer=false&active=false");
+  });
+
+  it("removes the status filter from the URL when All is chosen", () => {
+    currentParams.value = "active=false";
+    render(<CustomerFilters />);
+
+    choose("Status", "All");
+
+    expect(replace).toHaveBeenCalledWith("/customers");
+  });
 });
