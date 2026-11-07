@@ -17,7 +17,7 @@ export function resendVerificationEmail(
   token: string,
   customerId: string,
 ): Promise<ResendVerificationEmailResponse["data"]> {
-  return apiRequest<ResendVerificationEmailResponse["data"]>(`/admin/customers/${customerId}/verification-email`, {
+  return apiRequest<ResendVerificationEmailResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/verification-email`, {
     method: "POST",
     token,
   });
