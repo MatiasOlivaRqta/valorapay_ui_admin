@@ -28,3 +28,12 @@ test("the form shows the error when the email is already used", async ({ page })
   await expect(page.getByText("The email has already been taken.")).toBeVisible();
   await expect(page.getByLabel("Nick")).toHaveValue("Acme Two");
 });
+
+test("admin resends the verification email from the customer row", async ({ page }) => {
+  await page.goto("/customers?search=acme%40valorepay.test");
+  const row = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
+
+  await row.getByRole("button", { name: "Resend verification email" }).click();
+
+  await expect(row.getByRole("status")).toHaveText("The link is still pending. Try again.");
+});

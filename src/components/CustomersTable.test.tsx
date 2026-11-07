@@ -1,12 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { components } from "@/types/api";
 import { CustomersTable } from "./CustomersTable";
+
+const resendAction = vi.fn();
 
 describe("CustomersTable", () => {
   it("shows the customer total", () => {
     render(
       <CustomersTable
+        resendAction={resendAction}
         customers={[
           {
             id: "customer-1",
@@ -28,7 +31,7 @@ describe("CustomersTable", () => {
   });
 
   it("shows the empty state when there are no customers", () => {
-    render(<CustomersTable customers={[]} total={0} />);
+    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} />);
 
     expect(screen.getByText("No customers yet.")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -37,7 +40,7 @@ describe("CustomersTable", () => {
 
 describe("CustomersTable with a search", () => {
   it("shows the no-results message with the searched text", () => {
-    render(<CustomersTable customers={[]} total={0} search="zzz" />);
+    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} search="zzz" />);
 
     expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
     expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
@@ -61,6 +64,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows the transfers column", () => {
     render(
       <CustomersTable
+        resendAction={resendAction}
         customers={[customer, { ...customer, id: "customer-2", transfer: false }]}
         total={2}
       />,
@@ -74,6 +78,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows Deleted as the status of a deleted customer", () => {
     render(
       <CustomersTable
+        resendAction={resendAction}
         customers={[{ ...customer, deleted_at: "2026-02-01T10:00:00+00:00" }]}
         total={1}
       />,
@@ -86,6 +91,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows the nick as the name of a type B customer", () => {
     render(
       <CustomersTable
+        resendAction={resendAction}
         customers={[{ ...customer, type: "B", nick: "Acme", first_name: null, last_name: null }]}
         total={1}
       />,
@@ -97,15 +103,47 @@ describe("CustomersTable status and transfers", () => {
 
 describe("CustomersTable with filters", () => {
   it("shows the no-results message for filters", () => {
-    render(<CustomersTable customers={[]} total={0} filtered />);
+    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} filtered />);
 
     expect(screen.getByText("No customers match these filters.")).toBeInTheDocument();
     expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
   });
 
   it("prefers the search message when there is a search", () => {
-    render(<CustomersTable customers={[]} total={0} search="zzz" filtered />);
+    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} search="zzz" filtered />);
 
     expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
+  });
+});
+
+describe("CustomersTable resend action", () => {
+  const pending: components["schemas"]["CustomerResource"] = {
+    id: "customer-1",
+    type: "B",
+    nick: "Acme",
+    first_name: null,
+    last_name: null,
+    email: "acme@example.com",
+    active: false,
+    transfer: false,
+    deleted_at: null,
+  };
+
+  it("shows the resend button only for inactive, non-deleted customers", () => {
+    render(
+      <CustomersTable
+        resendAction={resendAction}
+        customers={[
+          pending,
+          { ...pending, id: "customer-2", nick: "Active Co", active: true },
+          { ...pending, id: "customer-3", nick: "Deleted Co", deleted_at: "2026-02-01T10:00:00+00:00" },
+        ]}
+        total={3}
+      />,
+    );
+
+    const buttons = screen.getAllByRole("button", { name: "Resend verification email" });
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].closest("tr")).toHaveTextContent("Acme");
   });
 });

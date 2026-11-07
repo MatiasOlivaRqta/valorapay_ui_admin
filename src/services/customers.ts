@@ -10,6 +10,19 @@ type CreateCustomerOperation = paths["/admin/customers"]["post"];
 type CreateCustomerBody = CreateCustomerOperation["requestBody"]["content"]["application/json"];
 type CreateCustomerResponse = CreateCustomerOperation["responses"][201]["content"]["application/json"];
 
+type ResendVerificationEmailOperation = paths["/admin/customers/{customer}/verification-email"]["post"];
+type ResendVerificationEmailResponse = ResendVerificationEmailOperation["responses"][200]["content"]["application/json"];
+
+export function resendVerificationEmail(
+  token: string,
+  customerId: string,
+): Promise<ResendVerificationEmailResponse["data"]> {
+  return apiRequest<ResendVerificationEmailResponse["data"]>(`/admin/customers/${customerId}/verification-email`, {
+    method: "POST",
+    token,
+  });
+}
+
 export function createCustomer(
   token: string,
   body: CreateCustomerBody,
