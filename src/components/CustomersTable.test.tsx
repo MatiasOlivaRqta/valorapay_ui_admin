@@ -4,12 +4,13 @@ import type { components } from "@/types/api";
 import { CustomersTable } from "./CustomersTable";
 
 const resendAction = vi.fn();
+const deactivateAction = vi.fn();
 
 describe("CustomersTable", () => {
   it("shows the customer total", () => {
     render(
       <CustomersTable
-        resendAction={resendAction}
+        resendAction={resendAction} deactivateAction={deactivateAction}
         customers={[
           {
             id: "customer-1",
@@ -31,7 +32,7 @@ describe("CustomersTable", () => {
   });
 
   it("shows the empty state when there are no customers", () => {
-    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} />);
 
     expect(screen.getByText("No customers yet.")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -40,7 +41,7 @@ describe("CustomersTable", () => {
 
 describe("CustomersTable with a search", () => {
   it("shows the no-results message with the searched text", () => {
-    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} search="zzz" />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} search="zzz" />);
 
     expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
     expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
@@ -64,7 +65,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows the transfers column", () => {
     render(
       <CustomersTable
-        resendAction={resendAction}
+        resendAction={resendAction} deactivateAction={deactivateAction}
         customers={[customer, { ...customer, id: "customer-2", transfer: false }]}
         total={2}
       />,
@@ -78,7 +79,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows Deleted as the status of a deleted customer", () => {
     render(
       <CustomersTable
-        resendAction={resendAction}
+        resendAction={resendAction} deactivateAction={deactivateAction}
         customers={[{ ...customer, deleted_at: "2026-02-01T10:00:00+00:00" }]}
         total={1}
       />,
@@ -91,7 +92,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows the nick as the name of a type B customer", () => {
     render(
       <CustomersTable
-        resendAction={resendAction}
+        resendAction={resendAction} deactivateAction={deactivateAction}
         customers={[{ ...customer, type: "B", nick: "Acme", first_name: null, last_name: null }]}
         total={1}
       />,
@@ -103,14 +104,14 @@ describe("CustomersTable status and transfers", () => {
 
 describe("CustomersTable with filters", () => {
   it("shows the no-results message for filters", () => {
-    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} filtered />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} filtered />);
 
     expect(screen.getByText("No customers match these filters.")).toBeInTheDocument();
     expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
   });
 
   it("prefers the search message when there is a search", () => {
-    render(<CustomersTable resendAction={resendAction} customers={[]} total={0} search="zzz" filtered />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} search="zzz" filtered />);
 
     expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
   });
@@ -132,7 +133,7 @@ describe("CustomersTable resend action", () => {
   it("shows the resend button only for inactive, non-deleted customers", () => {
     render(
       <CustomersTable
-        resendAction={resendAction}
+        resendAction={resendAction} deactivateAction={deactivateAction}
         customers={[
           pending,
           { ...pending, id: "customer-2", nick: "Active Co", active: true },
@@ -145,5 +146,49 @@ describe("CustomersTable resend action", () => {
     const buttons = screen.getAllByRole("button", { name: "Resend verification email" });
     expect(buttons).toHaveLength(1);
     expect(buttons[0].closest("tr")).toHaveTextContent("Acme");
+  });
+});
+
+describe("CustomersTable deactivate action", () => {
+  const customer: components["schemas"]["CustomerResource"] = {
+    id: "customer-1",
+    type: "B",
+    nick: "Acme",
+    first_name: null,
+    last_name: null,
+    email: "acme@example.com",
+    active: false,
+    transfer: false,
+    deleted_at: null,
+  };
+
+  it("shows the deactivate action only for customers that are not deleted", () => {
+    render(
+      <CustomersTable
+        resendAction={resendAction}
+        deactivateAction={deactivateAction}
+        customers={[
+          customer,
+          { ...customer, id: "customer-2", nick: "Active Co", active: true },
+          { ...customer, id: "customer-3", nick: "Deleted Co", deleted_at: "2026-02-01T10:00:00+00:00" },
+        ]}
+        total={3}
+      />,
+    );
+
+    expect(screen.getAllByRole("button", { name: "Deactivate" })).toHaveLength(2);
+  });
+
+  it("shows no actions for a deleted customer", () => {
+    render(
+      <CustomersTable
+        resendAction={resendAction}
+        deactivateAction={deactivateAction}
+        customers={[{ ...customer, deleted_at: "2026-02-01T10:00:00+00:00" }]}
+        total={1}
+      />,
+    );
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

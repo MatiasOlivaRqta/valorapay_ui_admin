@@ -13,6 +13,18 @@ type CreateCustomerResponse = CreateCustomerOperation["responses"][201]["content
 type ResendVerificationEmailOperation = paths["/admin/customers/{customer}/verification-email"]["post"];
 type ResendVerificationEmailResponse = ResendVerificationEmailOperation["responses"][200]["content"]["application/json"];
 
+type DeactivateCustomerResponse = paths["/admin/customers/{customer}"]["delete"]["responses"][200]["content"]["application/json"];
+
+export function deactivateCustomer(
+  token: string,
+  customerId: string,
+): Promise<DeactivateCustomerResponse["data"]> {
+  return apiRequest<DeactivateCustomerResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}`, {
+    method: "DELETE",
+    token,
+  });
+}
+
 export function resendVerificationEmail(
   token: string,
   customerId: string,
