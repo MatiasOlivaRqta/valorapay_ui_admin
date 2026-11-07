@@ -1,8 +1,13 @@
 import type { components } from "@/types/api";
+import { ResendVerificationEmailButton, type ResendVerificationEmailState } from "./ResendVerificationEmailButton";
 
 type CustomersTableProps = {
   customers: components["schemas"]["CustomerResource"][];
   total: number;
+  resendAction: (
+    prevState: ResendVerificationEmailState,
+    formData: FormData,
+  ) => Promise<ResendVerificationEmailState>;
   search?: string;
   filtered?: boolean;
 };
@@ -23,7 +28,7 @@ function getEmptyMessage(search?: string, filtered?: boolean) {
   return "No customers yet.";
 }
 
-export function CustomersTable({ customers, total, search, filtered }: CustomersTableProps) {
+export function CustomersTable({ customers, total, search, filtered, resendAction }: CustomersTableProps) {
   return (
     <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
       <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">
@@ -43,6 +48,7 @@ export function CustomersTable({ customers, total, search, filtered }: Customers
                 <th scope="col" className="px-6 py-4 font-medium">Email</th>
                 <th scope="col" className="px-6 py-4 font-medium">Status</th>
                 <th scope="col" className="px-6 py-4 font-medium">Transfers</th>
+                <th scope="col" className="px-6 py-4 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -57,6 +63,11 @@ export function CustomersTable({ customers, total, search, filtered }: Customers
                   </td>
                   <td className="px-6 py-4">
                     {customer.transfer ? "Yes" : "No"}
+                  </td>
+                  <td className="px-6 py-4">
+                    {!customer.active && !customer.deleted_at && (
+                      <ResendVerificationEmailButton customerId={customer.id} action={resendAction} />
+                    )}
                   </td>
                 </tr>
               ))}
