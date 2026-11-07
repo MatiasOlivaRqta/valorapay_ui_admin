@@ -18,7 +18,6 @@ type DeactivateCustomerButtonProps = {
 const INITIAL_STATE: DeactivateCustomerState = {};
 
 const RESULT_MESSAGES = {
-  deactivated: { role: "status", message: "Customer deactivated." },
   CUSTOMER_ALREADY_DEACTIVATED: { role: "alert", message: "This customer is already deactivated." },
   CUSTOMER_NOT_FOUND: { role: "alert", message: "This customer no longer exists." },
   error: { role: "alert", message: "Something went wrong. Please try again." },
@@ -34,7 +33,7 @@ export function DeactivateCustomerButton({ customerId, customerName, action }: D
     if (nextState.result === "deactivated") setOpen(false);
     return nextState;
   }, INITIAL_STATE);
-  const feedback = state.result ? RESULT_MESSAGES[state.result] : undefined;
+  const feedback = state.result && state.result !== "deactivated" ? RESULT_MESSAGES[state.result] : undefined;
 
   return (
     <div>
