@@ -1,5 +1,7 @@
 import type { paths } from "@/types/api";
 
+export const UNDERAGE_MESSAGE = "The customer must be at least 18 years old.";
+
 type CustomerBody = paths["/admin/customers"]["post"]["requestBody"]["content"]["application/json"];
 
 export function getCustomerFormValues(formData: FormData): Record<string, string> {
