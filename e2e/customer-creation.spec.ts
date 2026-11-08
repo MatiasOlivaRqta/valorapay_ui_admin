@@ -37,3 +37,20 @@ test("admin resends the verification email from the customer row", async ({ page
 
   await expect(row.getByRole("status")).toHaveText("The link is still pending. Try again.");
 });
+
+test("admin deactivates a customer after confirming and sees it with the deleted filter", async ({ page }) => {
+  await page.goto("/customers?search=acme%40valorepay.test");
+  const row = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
+
+  await row.getByRole("button", { name: "Deactivate" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Deactivate Acme? They will lose access.");
+  await dialog.getByRole("button", { name: "Deactivate" }).click();
+
+  await expect(page.getByRole("cell", { name: "acme@valorepay.test" })).toHaveCount(0);
+
+  await page.goto("/customers?search=acme%40valorepay.test&deleted=only");
+  const deletedRow = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
+  await expect(deletedRow.getByRole("cell", { name: "Deleted" })).toBeVisible();
+  await expect(deletedRow.getByRole("button")).toHaveCount(0);
+});
