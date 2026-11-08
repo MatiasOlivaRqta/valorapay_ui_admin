@@ -15,6 +15,18 @@ type ResendVerificationEmailResponse = ResendVerificationEmailOperation["respons
 
 type DeactivateCustomerResponse = paths["/admin/customers/{customer}"]["delete"]["responses"][200]["content"]["application/json"];
 
+type ReactivateCustomerResponse = paths["/admin/customers/{customer}/reactivate"]["patch"]["responses"][200]["content"]["application/json"];
+
+export function reactivateCustomer(
+  token: string,
+  customerId: string,
+): Promise<ReactivateCustomerResponse["data"]> {
+  return apiRequest<ReactivateCustomerResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/reactivate`, {
+    method: "PATCH",
+    token,
+  });
+}
+
 export function deactivateCustomer(
   token: string,
   customerId: string,

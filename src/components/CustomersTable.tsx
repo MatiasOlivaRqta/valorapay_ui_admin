@@ -1,10 +1,15 @@
 import type { components } from "@/types/api";
 import { DeactivateCustomerButton, type DeactivateCustomerState } from "./DeactivateCustomerButton";
+import { ReactivateCustomerButton, type ReactivateCustomerState } from "./ReactivateCustomerButton";
 import { ResendVerificationEmailButton, type ResendVerificationEmailState } from "./ResendVerificationEmailButton";
 
 type CustomersTableProps = {
   customers: components["schemas"]["CustomerResource"][];
   total: number;
+  reactivateAction: (
+    prevState: ReactivateCustomerState,
+    formData: FormData,
+  ) => Promise<ReactivateCustomerState>;
   deactivateAction: (
     prevState: DeactivateCustomerState,
     formData: FormData,
@@ -33,7 +38,7 @@ function getEmptyMessage(search?: string, filtered?: boolean) {
   return "No customers yet.";
 }
 
-export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction }: CustomersTableProps) {
+export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction, reactivateAction }: CustomersTableProps) {
   return (
     <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
       <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">
@@ -70,6 +75,9 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                     {customer.transfer ? "Yes" : "No"}
                   </td>
                   <td className="px-6 py-4">
+                    {customer.deleted_at && (
+                      <ReactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={reactivateAction} />
+                    )}
                     {!customer.active && !customer.deleted_at && (
                       <ResendVerificationEmailButton customerId={customer.id} action={resendAction} />
                     )}

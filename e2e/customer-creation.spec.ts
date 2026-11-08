@@ -52,5 +52,21 @@ test("admin deactivates a customer after confirming and sees it with the deleted
   await page.goto("/customers?search=acme%40valorepay.test&deleted=only");
   const deletedRow = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
   await expect(deletedRow.getByRole("cell", { name: "Deleted" })).toBeVisible();
-  await expect(deletedRow.getByRole("button")).toHaveCount(0);
+  await expect(deletedRow.getByRole("button", { name: "Deactivate" })).toHaveCount(0);
+});
+
+test("admin reactivates a deactivated customer after confirming and sees it active in the default list", async ({ page }) => {
+  await page.goto("/customers?search=acme%40valorepay.test&deleted=only");
+  const row = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
+
+  await row.getByRole("button", { name: "Reactivate" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Reactivate Acme? They will recover access.");
+  await dialog.getByRole("button", { name: "Reactivate" }).click();
+
+  await expect(page.getByRole("cell", { name: "acme@valorepay.test" })).toHaveCount(0);
+
+  await page.goto("/customers?search=acme%40valorepay.test");
+  const activeRow = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
+  await expect(activeRow.getByRole("cell", { name: "Active" })).toBeVisible();
 });
