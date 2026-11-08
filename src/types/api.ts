@@ -591,13 +591,22 @@ export interface operations {
                     };
                 };
             };
-            /** @description The given data was invalid. */
+            /**
+             * @description The customer must be at least 18 years old.
+             *
+             *     The given data was invalid.
+             */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_UNDERAGE";
+                    } | {
                         message: string;
                         data: null;
                         /** @enum {string} */
@@ -827,13 +836,22 @@ export interface operations {
                     };
                 };
             };
-            /** @description The given data was invalid. */
+            /**
+             * @description The customer must be at least 18 years old.
+             *
+             *     The given data was invalid.
+             */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_UNDERAGE";
+                    } | {
                         message: string;
                         data: null;
                         /** @enum {string} */

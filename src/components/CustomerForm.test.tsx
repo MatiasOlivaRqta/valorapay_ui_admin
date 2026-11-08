@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CustomerForm } from "./CustomerForm";
 
 const action = vi.fn();
@@ -41,5 +41,27 @@ describe("CustomerForm", () => {
     expect(screen.getByLabelText("Email")).toHaveValue("taken@valorepay.test");
     expect(screen.getByLabelText("Type")).toHaveValue("B");
     expect(screen.getByLabelText("Nick")).toHaveValue("Acme");
+  });
+
+  describe("date of birth limit", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("does not allow a date of birth later than 18 years ago", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 10, 8, 12));
+      render(<CustomerForm action={action} />);
+
+      expect(screen.getByLabelText("Date of birth")).toHaveAttribute("max", "2008-11-08");
+    });
+
+    it("limits the date of birth to March 1st when today is February 29th and 18 years ago was not a leap year", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2028, 1, 29, 12));
+      render(<CustomerForm action={action} />);
+
+      expect(screen.getByLabelText("Date of birth")).toHaveAttribute("max", "2010-03-01");
+    });
   });
 });

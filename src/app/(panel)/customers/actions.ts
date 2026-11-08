@@ -9,7 +9,7 @@ import type { ReactivateCustomerState } from "@/components/ReactivateCustomerBut
 import type { ResendVerificationEmailState } from "@/components/ResendVerificationEmailButton";
 import { ApiError } from "@/services/apiClient";
 import { deactivateCustomer, reactivateCustomer, resendVerificationEmail, updateCustomer } from "@/services/customers";
-import { buildCustomerBody, getCustomerFormValues } from "./customerFormData";
+import { buildCustomerBody, getCustomerFormValues, UNDERAGE_MESSAGE } from "./customerFormData";
 
 export async function updateCustomerAction(
   _prevState: CustomerFormState,
@@ -28,6 +28,9 @@ export async function updateCustomerAction(
     unstable_rethrow(error);
 
     if (error instanceof ApiError) {
+      if (error.code === "CUSTOMER_UNDERAGE") {
+        return { values, fieldErrors: { dob: [UNDERAGE_MESSAGE] } };
+      }
       if (error.code === "VALIDATION_ERROR") {
         return { values, fieldErrors: error.errors };
       }

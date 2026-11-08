@@ -5,7 +5,7 @@ import { withAdminSession } from "@/app/requireAdminSession";
 import type { CustomerFormState } from "@/components/CustomerForm";
 import { ApiError } from "@/services/apiClient";
 import { createCustomer } from "@/services/customers";
-import { buildCustomerBody, getCustomerFormValues } from "../customerFormData";
+import { buildCustomerBody, getCustomerFormValues, UNDERAGE_MESSAGE } from "../customerFormData";
 
 export async function createCustomerAction(
   _prevState: CustomerFormState,
@@ -23,6 +23,10 @@ export async function createCustomerAction(
       : "/customers";
   } catch (error) {
     unstable_rethrow(error);
+
+    if (error instanceof ApiError && error.code === "CUSTOMER_UNDERAGE") {
+      return { values, fieldErrors: { dob: [UNDERAGE_MESSAGE] } };
+    }
 
     if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {
       return { values, fieldErrors: error.errors };

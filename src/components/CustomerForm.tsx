@@ -134,6 +134,15 @@ export function CustomerForm({ action, initialValues, hiddenFields, submitLabel,
               id="dob"
               name="dob"
               type="date"
+              ref={(input) => {
+                if (!input) return;
+                const today = new Date();
+                const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+                const year = maxDate.getFullYear();
+                const month = String(maxDate.getMonth() + 1).padStart(2, "0");
+                const day = String(maxDate.getDate()).padStart(2, "0");
+                input.max = `${year}-${month}-${day}`;
+              }}
               required
               className={INPUT_CLASS_NAME}
             />
