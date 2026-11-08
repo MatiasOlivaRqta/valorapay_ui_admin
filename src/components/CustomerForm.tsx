@@ -7,6 +7,7 @@ export type CustomerFormState = {
   values?: Record<string, string>;
   fieldErrors?: Record<string, string[]>;
   formError?: string;
+  saved?: boolean;
 };
 
 type CustomerFormProps = {
@@ -14,6 +15,10 @@ type CustomerFormProps = {
     prevState: CustomerFormState,
     formData: FormData,
   ) => Promise<CustomerFormState>;
+  initialValues?: Record<string, string>;
+  hiddenFields?: Record<string, string>;
+  submitLabel?: string;
+  onSaved?: () => void;
 };
 
 const INITIAL_STATE: CustomerFormState = {};
@@ -55,12 +60,20 @@ function Field({
   );
 }
 
-export function CustomerForm({ action }: CustomerFormProps) {
-  const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
-  const [type, setType] = useState("C");
+export function CustomerForm({ action, initialValues, hiddenFields, submitLabel, onSaved }: CustomerFormProps) {
+  const [state, formAction, pending] = useActionState(async (prevState: CustomerFormState, formData: FormData) => {
+    const nextState = await action(prevState, formData);
+    if (nextState.saved) onSaved?.();
+    return nextState;
+  }, INITIAL_STATE);
+  const [type, setType] = useState(initialValues?.type ?? "C");
+  const values = state.values ?? initialValues;
 
   return (
     <form action={formAction} className="space-y-6">
+      {Object.entries(hiddenFields ?? {}).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <Field label="Type" name="type" errors={state.fieldErrors?.type}>
         <select
           key={pending ? "pending" : "idle"}
@@ -77,8 +90,8 @@ export function CustomerForm({ action }: CustomerFormProps) {
 
       <Field label="Email" name="email" errors={state.fieldErrors?.email}>
         <input
-          key={state.values?.email}
-          defaultValue={state.values?.email}
+          key={values?.email}
+          defaultValue={values?.email}
           id="email"
           name="email"
           type="email"
@@ -92,8 +105,8 @@ export function CustomerForm({ action }: CustomerFormProps) {
         <>
           <Field label="First name" name="first_name" errors={state.fieldErrors?.first_name}>
             <input
-              key={state.values?.first_name}
-              defaultValue={state.values?.first_name}
+              key={values?.first_name}
+              defaultValue={values?.first_name}
               id="first_name"
               name="first_name"
               type="text"
@@ -104,8 +117,8 @@ export function CustomerForm({ action }: CustomerFormProps) {
 
           <Field label="Last name" name="last_name" errors={state.fieldErrors?.last_name}>
             <input
-              key={state.values?.last_name}
-              defaultValue={state.values?.last_name}
+              key={values?.last_name}
+              defaultValue={values?.last_name}
               id="last_name"
               name="last_name"
               type="text"
@@ -116,8 +129,8 @@ export function CustomerForm({ action }: CustomerFormProps) {
 
           <Field label="Date of birth" name="dob" errors={state.fieldErrors?.dob}>
             <input
-              key={state.values?.dob}
-              defaultValue={state.values?.dob}
+              key={values?.dob}
+              defaultValue={values?.dob}
               id="dob"
               name="dob"
               type="date"
@@ -128,8 +141,8 @@ export function CustomerForm({ action }: CustomerFormProps) {
 
           <Field label="Gender" name="gender" errors={state.fieldErrors?.gender}>
             <select
-              key={state.values?.gender}
-              defaultValue={state.values?.gender}
+              key={values?.gender}
+              defaultValue={values?.gender}
               id="gender"
               name="gender"
               required
@@ -144,8 +157,8 @@ export function CustomerForm({ action }: CustomerFormProps) {
 
           <Field label="Politically exposed person" name="is_pep" errors={state.fieldErrors?.is_pep}>
             <input
-              key={state.values?.is_pep}
-              defaultChecked={state.values?.is_pep === "on"}
+              key={values?.is_pep}
+              defaultChecked={values?.is_pep === "on"}
               id="is_pep"
               name="is_pep"
               type="checkbox"
@@ -155,8 +168,8 @@ export function CustomerForm({ action }: CustomerFormProps) {
       ) : (
         <Field label="Nick" name="nick" errors={state.fieldErrors?.nick}>
           <input
-            key={state.values?.nick}
-            defaultValue={state.values?.nick}
+            key={values?.nick}
+            defaultValue={values?.nick}
             id="nick"
             name="nick"
             type="text"
@@ -181,7 +194,7 @@ export function CustomerForm({ action }: CustomerFormProps) {
         aria-busy={pending}
         className="h-11 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait motion-reduce:transition-none"
       >
-        {pending ? "Creating customer…" : "Create customer"}
+        {pending ? (submitLabel ? "Saving…" : "Creating customer…") : (submitLabel ?? "Create customer")}
       </button>
     </form>
   );

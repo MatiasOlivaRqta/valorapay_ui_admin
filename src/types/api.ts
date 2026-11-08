@@ -65,7 +65,7 @@ export interface paths {
         delete: operations["customers.deactivateCustomer"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["customers.updateCustomer"];
         trace?: never;
     };
     "/webhooks/didit": {
@@ -257,6 +257,11 @@ export interface components {
             nick: string | null;
             first_name: string | null;
             last_name: string | null;
+            dob: string | null;
+            /** @enum {string|null} */
+            gender: "male" | "female" | "other" | "not_specified" | null;
+            is_pep: boolean;
+            email_verified_at: string | null;
             email: string;
             active: boolean;
             transfer: boolean;
@@ -276,6 +281,11 @@ export interface components {
             nick: string | null;
             first_name: string | null;
             last_name: string | null;
+            dob: string | null;
+            /** @enum {string|null} */
+            gender: "male" | "female" | "other" | "not_specified" | null;
+            is_pep: boolean;
+            email_verified_at: string | null;
             email: string;
             active: boolean;
             transfer: boolean;
@@ -321,6 +331,19 @@ export interface components {
         /** TwoFactorQrCodeResource */
         TwoFactorQrCodeResource: {
             qr_code: string;
+        };
+        /** UpdateCustomerRequest */
+        UpdateCustomerRequest: {
+            type: components["schemas"]["CustomerType"];
+            /** Format: email */
+            email: string;
+            first_name?: string | null;
+            last_name?: string | null;
+            /** Format: date-time */
+            dob?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            is_pep?: boolean;
+            nick?: string | null;
         };
         /** VerificationEmailResource */
         VerificationEmailResource: {
@@ -716,6 +739,108 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "CUSTOMER_ALREADY_DEACTIVATED";
+                    };
+                };
+            };
+        };
+    };
+    "customers.updateCustomer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Customer updated.";
+                        data: components["schemas"]["CustomerResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Customer not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Customer already deactivated. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_ALREADY_DEACTIVATED";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
                     };
                 };
             };

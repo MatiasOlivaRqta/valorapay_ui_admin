@@ -1,4 +1,7 @@
 import type { components } from "@/types/api";
+import type { ComponentProps } from "react";
+import type { CustomerForm } from "./CustomerForm";
+import { EditCustomerButton } from "./EditCustomerButton";
 import { DeactivateCustomerButton, type DeactivateCustomerState } from "./DeactivateCustomerButton";
 import { ReactivateCustomerButton, type ReactivateCustomerState } from "./ReactivateCustomerButton";
 import { ResendVerificationEmailButton, type ResendVerificationEmailState } from "./ResendVerificationEmailButton";
@@ -6,6 +9,7 @@ import { ResendVerificationEmailButton, type ResendVerificationEmailState } from
 type CustomersTableProps = {
   customers: components["schemas"]["CustomerResource"][];
   total: number;
+  editAction: ComponentProps<typeof CustomerForm>["action"];
   reactivateAction: (
     prevState: ReactivateCustomerState,
     formData: FormData,
@@ -38,7 +42,7 @@ function getEmptyMessage(search?: string, filtered?: boolean) {
   return "No customers yet.";
 }
 
-export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction, reactivateAction }: CustomersTableProps) {
+export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction, reactivateAction, editAction }: CustomersTableProps) {
   return (
     <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
       <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">
@@ -75,6 +79,9 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                     {customer.transfer ? "Yes" : "No"}
                   </td>
                   <td className="px-6 py-4">
+                    {!customer.deleted_at && (
+                      <EditCustomerButton customer={customer} action={editAction} />
+                    )}
                     {customer.deleted_at && (
                       <ReactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={reactivateAction} />
                     )}
