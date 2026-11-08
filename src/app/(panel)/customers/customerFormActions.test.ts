@@ -59,3 +59,34 @@ describe("CUSTOMER_UNDERAGE in the customer form actions", () => {
     expect(state.values?.dob).toBe("2008-11-09");
   });
 });
+
+describe("the edit action and the confirmation email", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns the notice when the confirmation link was sent", async () => {
+    updateCustomer.mockResolvedValue({ confirmation_link_sent: true });
+
+    const state = await updateCustomerAction({}, minorFormData());
+
+    expect(state).toEqual({ saved: true, notice: "A confirmation link was sent to the new email." });
+  });
+
+  it("returns no notice when no confirmation link was sent", async () => {
+    updateCustomer.mockResolvedValue({ confirmation_link_sent: false });
+
+    const state = await updateCustomerAction({}, minorFormData());
+
+    expect(state).toEqual({ saved: true });
+  });
+
+  it("shows the delivery error and keeps what the admin typed", async () => {
+    updateCustomer.mockRejectedValue(new ApiError("The email could not be sent. Please try again.", 503, "EMAIL_DELIVERY_FAILED"));
+
+    const state = await updateCustomerAction({}, minorFormData());
+
+    expect(state.formError).toBe("The confirmation email could not be sent. Please try again.");
+    expect(state.values?.email).toBe("alex@example.com");
+  });
+});

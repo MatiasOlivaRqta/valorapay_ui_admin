@@ -345,6 +345,25 @@ export interface components {
             is_pep?: boolean;
             nick?: string | null;
         };
+        /** UpdatedCustomerResource */
+        UpdatedCustomerResource: {
+            id: string;
+            /** @enum {string} */
+            type: "B" | "C";
+            nick: string | null;
+            first_name: string | null;
+            last_name: string | null;
+            dob: string | null;
+            /** @enum {string|null} */
+            gender: "male" | "female" | "other" | "not_specified" | null;
+            is_pep: boolean;
+            email_verified_at: string | null;
+            email: string;
+            active: boolean;
+            transfer: boolean;
+            deleted_at: string | null;
+            confirmation_link_sent: boolean;
+        };
         /** VerificationEmailResource */
         VerificationEmailResource: {
             verification_link_sent: boolean;
@@ -776,7 +795,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Customer updated.";
-                        data: components["schemas"]["CustomerResource"];
+                        data: components["schemas"]["UpdatedCustomerResource"];
                     };
                 };
             };
@@ -859,6 +878,20 @@ export interface operations {
                         errors: {
                             [key: string]: string[];
                         };
+                    };
+                };
+            };
+            /** @description The email could not be sent. Please try again. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "EMAIL_DELIVERY_FAILED";
                     };
                 };
             };
