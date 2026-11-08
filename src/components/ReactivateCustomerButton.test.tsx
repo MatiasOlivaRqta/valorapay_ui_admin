@@ -1,0 +1,49 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ReactivateCustomerButton } from "./ReactivateCustomerButton";
+
+function openConfirmation() {
+  fireEvent.click(screen.getByRole("button", { name: "Reactivate" }));
+  return screen.getByRole("dialog");
+}
+
+describe("ReactivateCustomerButton", () => {
+  it("asks for confirmation before reactivating", async () => {
+    const action = vi.fn().mockResolvedValue({ result: "reactivated" });
+    render(<ReactivateCustomerButton customerId="customer-1" customerName="Acme" action={action} />);
+
+    const dialog = openConfirmation();
+
+    expect(dialog).toHaveTextContent("Reactivate Acme? They will recover access.");
+    expect(action).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate" }));
+
+    await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    const formData = action.mock.calls[0][1] as FormData;
+    expect(formData.get("customer_id")).toBe("customer-1");
+  });
+
+  it("does not reactivate when the admin cancels", () => {
+    const action = vi.fn();
+    render(<ReactivateCustomerButton customerId="customer-1" customerName="Acme" action={action} />);
+
+    fireEvent.click(within(openConfirmation()).getByRole("button", { name: "Cancel" }));
+
+    expect(action).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["CUSTOMER_NOT_DEACTIVATED", "This customer is not deactivated."],
+    ["CUSTOMER_NOT_FOUND", "This customer no longer exists."],
+    ["error", "Something went wrong. Please try again."],
+  ])("shows the error for %s", async (result, message) => {
+    const action = vi.fn().mockResolvedValue({ result });
+    render(<ReactivateCustomerButton customerId="customer-1" customerName="Acme" action={action} />);
+
+    fireEvent.click(within(openConfirmation()).getByRole("button", { name: "Reactivate" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+});

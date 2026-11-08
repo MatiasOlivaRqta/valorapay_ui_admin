@@ -4,9 +4,34 @@ import { unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { withAdminSession } from "@/app/requireAdminSession";
 import type { DeactivateCustomerState } from "@/components/DeactivateCustomerButton";
+import type { ReactivateCustomerState } from "@/components/ReactivateCustomerButton";
 import type { ResendVerificationEmailState } from "@/components/ResendVerificationEmailButton";
 import { ApiError } from "@/services/apiClient";
-import { deactivateCustomer, resendVerificationEmail } from "@/services/customers";
+import { deactivateCustomer, reactivateCustomer, resendVerificationEmail } from "@/services/customers";
+
+export async function reactivateCustomerAction(
+  _prev: ReactivateCustomerState,
+  formData: FormData,
+): Promise<ReactivateCustomerState> {
+  const customerId = formData.get("customer_id");
+  const id = typeof customerId === "string" ? customerId : "";
+
+  try {
+    await withAdminSession((token) => reactivateCustomer(token, id));
+    revalidatePath("/customers");
+    return { result: "reactivated" };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    if (error instanceof ApiError && (
+      error.code === "CUSTOMER_NOT_DEACTIVATED" || error.code === "CUSTOMER_NOT_FOUND"
+    )) {
+      return { result: error.code };
+    }
+
+    return { result: "error" };
+  }
+}
 
 export async function deactivateCustomerAction(
   _prev: DeactivateCustomerState,

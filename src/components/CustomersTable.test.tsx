@@ -5,12 +5,13 @@ import { CustomersTable } from "./CustomersTable";
 
 const resendAction = vi.fn();
 const deactivateAction = vi.fn();
+const reactivateAction = vi.fn();
 
 describe("CustomersTable", () => {
   it("shows the customer total", () => {
     render(
       <CustomersTable
-        resendAction={resendAction} deactivateAction={deactivateAction}
+        resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[
           {
             id: "customer-1",
@@ -32,7 +33,7 @@ describe("CustomersTable", () => {
   });
 
   it("shows the empty state when there are no customers", () => {
-    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} />);
 
     expect(screen.getByText("No customers yet.")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -41,7 +42,7 @@ describe("CustomersTable", () => {
 
 describe("CustomersTable with a search", () => {
   it("shows the no-results message with the searched text", () => {
-    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} search="zzz" />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} search="zzz" />);
 
     expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
     expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
@@ -65,7 +66,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows the transfers column", () => {
     render(
       <CustomersTable
-        resendAction={resendAction} deactivateAction={deactivateAction}
+        resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[customer, { ...customer, id: "customer-2", transfer: false }]}
         total={2}
       />,
@@ -79,7 +80,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows Deleted as the status of a deleted customer", () => {
     render(
       <CustomersTable
-        resendAction={resendAction} deactivateAction={deactivateAction}
+        resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[{ ...customer, deleted_at: "2026-02-01T10:00:00+00:00" }]}
         total={1}
       />,
@@ -92,7 +93,7 @@ describe("CustomersTable status and transfers", () => {
   it("shows the nick as the name of a type B customer", () => {
     render(
       <CustomersTable
-        resendAction={resendAction} deactivateAction={deactivateAction}
+        resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[{ ...customer, type: "B", nick: "Acme", first_name: null, last_name: null }]}
         total={1}
       />,
@@ -104,14 +105,14 @@ describe("CustomersTable status and transfers", () => {
 
 describe("CustomersTable with filters", () => {
   it("shows the no-results message for filters", () => {
-    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} filtered />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} filtered />);
 
     expect(screen.getByText("No customers match these filters.")).toBeInTheDocument();
     expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
   });
 
   it("prefers the search message when there is a search", () => {
-    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} customers={[]} total={0} search="zzz" filtered />);
+    render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} search="zzz" filtered />);
 
     expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
   });
@@ -133,7 +134,7 @@ describe("CustomersTable resend action", () => {
   it("shows the resend button only for inactive, non-deleted customers", () => {
     render(
       <CustomersTable
-        resendAction={resendAction} deactivateAction={deactivateAction}
+        resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[
           pending,
           { ...pending, id: "customer-2", nick: "Active Co", active: true },
@@ -166,7 +167,7 @@ describe("CustomersTable deactivate action", () => {
     render(
       <CustomersTable
         resendAction={resendAction}
-        deactivateAction={deactivateAction}
+        deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[
           customer,
           { ...customer, id: "customer-2", nick: "Active Co", active: true },
@@ -179,16 +180,29 @@ describe("CustomersTable deactivate action", () => {
     expect(screen.getAllByRole("button", { name: "Deactivate" })).toHaveLength(2);
   });
 
-  it("shows no actions for a deleted customer", () => {
+  it("shows only the reactivate action for a deleted customer", () => {
     render(
       <CustomersTable
         resendAction={resendAction}
-        deactivateAction={deactivateAction}
+        deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[{ ...customer, deleted_at: "2026-02-01T10:00:00+00:00" }]}
         total={1}
       />,
     );
 
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Reactivate"]);
+  });
+
+  it("does not show the reactivate action for customers that are not deleted", () => {
+    render(
+      <CustomersTable
+        resendAction={resendAction}
+        deactivateAction={deactivateAction} reactivateAction={reactivateAction}
+        customers={[customer, { ...customer, id: "customer-2", nick: "Active Co", active: true }]}
+        total={2}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
   });
 });
