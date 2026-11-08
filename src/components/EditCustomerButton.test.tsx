@@ -61,6 +61,28 @@ describe("EditCustomerButton", () => {
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("shows the notice after saving with a new email", async () => {
+    const action = vi.fn().mockResolvedValue({ saved: true, notice: "A confirmation link was sent to the new email." });
+    render(<EditCustomerButton customer={customer} action={action} />);
+    const dialog = openModal();
+
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "corp@example.com" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("status")).toHaveTextContent("A confirmation link was sent to the new email.");
+  });
+
+  it("shows no notice after saving without a new email", async () => {
+    const action = vi.fn().mockResolvedValue({ saved: true });
+    render(<EditCustomerButton customer={customer} action={action} />);
+
+    fireEvent.click(within(openModal()).getByRole("button", { name: "Save changes" }));
+
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("shows the field errors and keeps what the admin typed", async () => {
     const action = vi.fn().mockResolvedValue({
       values: { type: "B", email: "taken@example.com", nick: "Acme Corp" },

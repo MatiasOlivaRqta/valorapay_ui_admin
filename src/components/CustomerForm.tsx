@@ -8,6 +8,7 @@ export type CustomerFormState = {
   fieldErrors?: Record<string, string[]>;
   formError?: string;
   saved?: boolean;
+  notice?: string;
 };
 
 type CustomerFormProps = {
@@ -18,7 +19,7 @@ type CustomerFormProps = {
   initialValues?: Record<string, string>;
   hiddenFields?: Record<string, string>;
   submitLabel?: string;
-  onSaved?: () => void;
+  onSaved?: (state: CustomerFormState) => void;
 };
 
 const INITIAL_STATE: CustomerFormState = {};
@@ -63,7 +64,7 @@ function Field({
 export function CustomerForm({ action, initialValues, hiddenFields, submitLabel, onSaved }: CustomerFormProps) {
   const [state, formAction, pending] = useActionState(async (prevState: CustomerFormState, formData: FormData) => {
     const nextState = await action(prevState, formData);
-    if (nextState.saved) onSaved?.();
+    if (nextState.saved) onSaved?.(nextState);
     return nextState;
   }, INITIAL_STATE);
   const [type, setType] = useState(initialValues?.type ?? "C");

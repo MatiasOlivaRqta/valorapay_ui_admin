@@ -21,13 +21,19 @@ export async function updateCustomerAction(
   const body = buildCustomerBody(values);
 
   try {
-    await withAdminSession((token) => updateCustomer(token, id, body));
+    const result = await withAdminSession((token) => updateCustomer(token, id, body));
     revalidatePath("/customers");
+    if (result.confirmation_link_sent === true) {
+      return { saved: true, notice: "A confirmation link was sent to the new email." };
+    }
     return { saved: true };
   } catch (error) {
     unstable_rethrow(error);
 
     if (error instanceof ApiError) {
+      if (error.code === "EMAIL_DELIVERY_FAILED") {
+        return { values, formError: "The confirmation email could not be sent. Please try again." };
+      }
       if (error.code === "CUSTOMER_UNDERAGE") {
         return { values, fieldErrors: { dob: [UNDERAGE_MESSAGE] } };
       }

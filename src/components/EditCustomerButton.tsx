@@ -13,11 +13,15 @@ const BUTTON_CLASS_NAME = "h-9 shrink-0 cursor-pointer rounded-md border border-
 
 export function EditCustomerButton({ customer, action }: EditCustomerButtonProps) {
   const [open, setOpen] = useState(false);
+  const [notice, setNotice] = useState<string>();
   const headingId = useId();
 
   return (
     <div>
-      <button type="button" className={BUTTON_CLASS_NAME} onClick={() => setOpen(true)}>
+      <button type="button" className={BUTTON_CLASS_NAME} onClick={() => {
+        setNotice(undefined);
+        setOpen(true);
+      }}>
         Edit
       </button>
       {open && (
@@ -37,13 +41,17 @@ export function EditCustomerButton({ customer, action }: EditCustomerButtonProps
             }}
             hiddenFields={{ customer_id: customer.id }}
             submitLabel="Save changes"
-            onSaved={() => setOpen(false)}
+            onSaved={(state) => {
+              setNotice(state.notice);
+              setOpen(false);
+            }}
           />
           <button type="button" className={`${BUTTON_CLASS_NAME} mt-4`} onClick={() => setOpen(false)}>
             Cancel
           </button>
         </dialog>
       )}
+      {!open && notice && <p role="status">{notice}</p>}
     </div>
   );
 }
