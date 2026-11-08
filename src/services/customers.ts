@@ -10,6 +10,22 @@ type CreateCustomerOperation = paths["/admin/customers"]["post"];
 type CreateCustomerBody = CreateCustomerOperation["requestBody"]["content"]["application/json"];
 type CreateCustomerResponse = CreateCustomerOperation["responses"][201]["content"]["application/json"];
 
+type UpdateCustomerOperation = paths["/admin/customers/{customer}"]["patch"];
+type UpdateCustomerBody = UpdateCustomerOperation["requestBody"]["content"]["application/json"];
+type UpdateCustomerResponse = UpdateCustomerOperation["responses"][200]["content"]["application/json"];
+
+export function updateCustomer(
+  token: string,
+  customerId: string,
+  body: UpdateCustomerBody,
+): Promise<UpdateCustomerResponse["data"]> {
+  return apiRequest<UpdateCustomerResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}`, {
+    method: "PATCH",
+    token,
+    body,
+  });
+}
+
 type ResendVerificationEmailOperation = paths["/admin/customers/{customer}/verification-email"]["post"];
 type ResendVerificationEmailResponse = ResendVerificationEmailOperation["responses"][200]["content"]["application/json"];
 

@@ -5,31 +5,14 @@ import { withAdminSession } from "@/app/requireAdminSession";
 import type { CustomerFormState } from "@/components/CustomerForm";
 import { ApiError } from "@/services/apiClient";
 import { createCustomer } from "@/services/customers";
+import { buildCustomerBody, getCustomerFormValues } from "../customerFormData";
 
 export async function createCustomerAction(
   _prevState: CustomerFormState,
   formData: FormData,
 ): Promise<CustomerFormState> {
-  const values = Object.fromEntries(
-    ["type", "email", "nick", "first_name", "last_name", "dob", "gender", "is_pep"].map((name) => {
-      const value = formData.get(name);
-      return [name, typeof value === "string" ? value : ""];
-    }),
-  );
-  type CustomerBody = Parameters<typeof createCustomer>[1];
-  const body: CustomerBody = {
-    type: values.type as CustomerBody["type"],
-    email: values.email,
-    ...(values.type === "C"
-      ? {
-          first_name: values.first_name,
-          last_name: values.last_name,
-          dob: values.dob,
-          gender: values.gender as CustomerBody["gender"],
-          is_pep: values.is_pep === "on",
-        }
-      : { nick: values.nick }),
-  };
+  const values = getCustomerFormValues(formData);
+  const body = buildCustomerBody(values);
 
   let destination: string;
 

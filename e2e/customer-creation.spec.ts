@@ -70,3 +70,17 @@ test("admin reactivates a deactivated customer after confirming and sees it acti
   const activeRow = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
   await expect(activeRow.getByRole("cell", { name: "Active" })).toBeVisible();
 });
+
+test("admin edits a customer from the row and sees the change in the table", async ({ page }) => {
+  await page.goto("/customers?search=acme%40valorepay.test");
+  const row = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
+
+  await row.getByRole("button", { name: "Edit" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Nick")).toHaveValue("Acme");
+  await dialog.getByLabel("Nick").fill("Acme Corp");
+  await dialog.getByRole("button", { name: "Save changes" }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(row.getByRole("cell", { name: "Acme Corp", exact: true })).toBeVisible();
+});

@@ -3,11 +3,45 @@
 import { unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { withAdminSession } from "@/app/requireAdminSession";
+import type { CustomerFormState } from "@/components/CustomerForm";
 import type { DeactivateCustomerState } from "@/components/DeactivateCustomerButton";
 import type { ReactivateCustomerState } from "@/components/ReactivateCustomerButton";
 import type { ResendVerificationEmailState } from "@/components/ResendVerificationEmailButton";
 import { ApiError } from "@/services/apiClient";
-import { deactivateCustomer, reactivateCustomer, resendVerificationEmail } from "@/services/customers";
+import { deactivateCustomer, reactivateCustomer, resendVerificationEmail, updateCustomer } from "@/services/customers";
+import { buildCustomerBody, getCustomerFormValues } from "./customerFormData";
+
+export async function updateCustomerAction(
+  _prevState: CustomerFormState,
+  formData: FormData,
+): Promise<CustomerFormState> {
+  const customerId = formData.get("customer_id");
+  const id = typeof customerId === "string" ? customerId : "";
+  const values = getCustomerFormValues(formData);
+  const body = buildCustomerBody(values);
+
+  try {
+    await withAdminSession((token) => updateCustomer(token, id, body));
+    revalidatePath("/customers");
+    return { saved: true };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    if (error instanceof ApiError) {
+      if (error.code === "VALIDATION_ERROR") {
+        return { values, fieldErrors: error.errors };
+      }
+      if (error.code === "CUSTOMER_ALREADY_DEACTIVATED") {
+        return { values, formError: "This customer is deactivated." };
+      }
+      if (error.code === "CUSTOMER_NOT_FOUND") {
+        return { values, formError: "This customer no longer exists." };
+      }
+    }
+
+    return { values, formError: "Something went wrong. Please try again." };
+  }
+}
 
 export async function reactivateCustomerAction(
   _prev: ReactivateCustomerState,
