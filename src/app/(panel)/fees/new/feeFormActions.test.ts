@@ -93,6 +93,38 @@ describe("createFeeAction", () => {
     expect(state.fieldErrors).toEqual({ method: ["The selected method is invalid."] });
   });
 
+  it("sends the customer id when a customer was picked", async () => {
+    createFee.mockResolvedValue({});
+    const formData = feeFormData("1.50", "10.00");
+    formData.set("customer_id", "0198f1a2-7c3e-7b4d-9a1b-2c3d4e5f6a7b");
+
+    await createFeeAction({}, formData);
+
+    expect(createFee).toHaveBeenCalledWith("token", expect.objectContaining({ customer_id: "0198f1a2-7c3e-7b4d-9a1b-2c3d4e5f6a7b" }));
+  });
+
+  it("omits the customer id when it is empty", async () => {
+    createFee.mockResolvedValue({});
+    const formData = feeFormData("1.50", "10.00");
+    formData.set("customer_id", "");
+
+    await createFeeAction({}, formData);
+
+    expect(createFee.mock.calls[0][1]).not.toHaveProperty("customer_id");
+  });
+
+  it("shows CUSTOMER_NOT_ELIGIBLE as a customer field error and keeps the values", async () => {
+    createFee.mockRejectedValue(new ApiError("The customer cannot receive new fees.", 422, "CUSTOMER_NOT_ELIGIBLE"));
+    const formData = feeFormData("1.50", "10.00");
+    formData.set("customer_id", "customer-1");
+    formData.set("customer_email", "ana@valorepay.test");
+
+    const state = await createFeeAction({}, formData);
+
+    expect(state.fieldErrors?.customer_id).toEqual(["This customer cannot receive new fees."]);
+    expect(state.values).toMatchObject({ customer_id: "customer-1", customer_email: "ana@valorepay.test" });
+  });
+
   it("shows a generic error for any other failure", async () => {
     createFee.mockRejectedValue(new ApiError("Internal error.", 500, "INTERNAL_ERROR"));
 

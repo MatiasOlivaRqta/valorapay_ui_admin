@@ -35,6 +35,14 @@ describe("searchCustomersAction", () => {
     ]);
   });
 
+  it("searches only active customers when asked", async () => {
+    listCustomers.mockResolvedValue({ data: [], meta: {} });
+
+    await searchCustomersAction("ana", { activeOnly: true });
+
+    expect(listCustomers).toHaveBeenCalledWith("token", 1, { search: "ana", active: "true" });
+  });
+
   it("does not search with blank text", async () => {
     const matches = await searchCustomersAction("   ");
 

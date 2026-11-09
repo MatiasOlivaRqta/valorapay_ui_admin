@@ -282,6 +282,8 @@ export interface components {
         };
         /** CreateFeeRequest */
         CreateFeeRequest: {
+            /** Format: uuid */
+            customer_id?: string | null;
             /** @enum {string} */
             type: "DEP" | "WDW";
             /** @enum {string} */

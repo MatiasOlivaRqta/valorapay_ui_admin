@@ -2,6 +2,8 @@
 
 import { cloneElement, useActionState, useState } from "react";
 import type { AriaAttributes, ReactElement } from "react";
+import { CustomerSearchBox } from "./CustomerSearchBox";
+import type { CustomerMatch } from "./CustomerSearchBox";
 
 export type FeeFormState = {
   values?: Record<string, string>;
@@ -12,6 +14,7 @@ export type FeeFormState = {
 
 type FeeFormProps = {
   action: (prevState: FeeFormState, formData: FormData) => Promise<FeeFormState>;
+  searchAction: (text: string) => Promise<CustomerMatch[]>;
 };
 
 const INITIAL_STATE: FeeFormState = {};
@@ -49,12 +52,19 @@ function Field({
   );
 }
 
-export function FeeForm({ action }: FeeFormProps) {
+export function FeeForm({ action, searchAction }: FeeFormProps) {
   const [formKey, setFormKey] = useState(0);
+  const [customer, setCustomer] = useState<CustomerMatch | null>(null);
   const [state, formAction, pending] = useActionState(
     async (prevState: FeeFormState, formData: FormData) => {
       const nextState = await action(prevState, formData);
-      if (nextState.saved) setFormKey((key) => key + 1);
+      if (nextState.saved) {
+        setFormKey((key) => key + 1);
+        setCustomer(null);
+      } else if (nextState.values) {
+        const { customer_id, customer_email } = nextState.values;
+        setCustomer(customer_id ? { id: customer_id, email: customer_email ?? "" } : null);
+      }
       return nextState;
     },
     INITIAL_STATE,
@@ -63,6 +73,17 @@ export function FeeForm({ action }: FeeFormProps) {
 
   return (
     <form key={formKey} action={formAction} className="space-y-6">
+      <div className="space-y-2">
+        <CustomerSearchBox searchAction={searchAction} value={customer} onSelect={setCustomer} />
+        <input type="hidden" name="customer_id" value={customer?.id ?? ""} />
+        <input type="hidden" name="customer_email" value={customer?.email ?? ""} />
+        {state.fieldErrors?.customer_id && (
+          <p id="customer_id-error" className="text-sm text-destructive" aria-live="polite">
+            {state.fieldErrors.customer_id.join(" ")}
+          </p>
+        )}
+      </div>
+
       <Field label="Type" name="type" errors={state.fieldErrors?.type}>
         <select
           key={values?.type}

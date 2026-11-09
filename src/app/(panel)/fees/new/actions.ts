@@ -23,6 +23,8 @@ export async function createFeeAction(
     method: String(formData.get("method") ?? ""),
     fee_percentage: String(formData.get("fee_percentage") ?? ""),
     fee_fix: String(formData.get("fee_fix") ?? ""),
+    customer_id: String(formData.get("customer_id") ?? ""),
+    customer_email: String(formData.get("customer_email") ?? ""),
   };
   const percentage = parseDecimal(values.fee_percentage);
   const fixedAmount = parseDecimal(values.fee_fix);
@@ -50,6 +52,7 @@ export async function createFeeAction(
     method: values.method as Parameters<typeof createFee>[1]["method"],
     fee_percentage: percentage,
     fee_fix: fixedAmount,
+    ...(values.customer_id ? { customer_id: values.customer_id } : {}),
   };
 
   try {
@@ -57,6 +60,13 @@ export async function createFeeAction(
     return { saved: true };
   } catch (error) {
     unstable_rethrow(error);
+
+    if (error instanceof ApiError && error.code === "CUSTOMER_NOT_ELIGIBLE") {
+      return {
+        values,
+        fieldErrors: { customer_id: ["This customer cannot receive new fees."] },
+      };
+    }
 
     if (error instanceof ApiError && error.code === "ACTIVE_FEE_ALREADY_EXISTS") {
       return {
