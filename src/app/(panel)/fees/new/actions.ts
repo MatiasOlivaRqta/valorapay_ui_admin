@@ -5,14 +5,7 @@ import { withAdminSession } from "@/app/requireAdminSession";
 import type { FeeFormState } from "@/components/FeeForm";
 import { ApiError } from "@/services/apiClient";
 import { createFee } from "@/services/fees";
-
-function parseDecimal(value: string): number | null {
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
-
-  const [integer, decimal = ""] = value.split(".");
-  const amount = Number(integer) * 100 + Number(decimal.padEnd(2, "0"));
-  return Number.isSafeInteger(amount) ? amount : null;
-}
+import { parseFeeDecimal } from "../parseFeeDecimal";
 
 export async function createFeeAction(
   _prevState: FeeFormState,
@@ -26,8 +19,8 @@ export async function createFeeAction(
     customer_id: String(formData.get("customer_id") ?? ""),
     customer_email: String(formData.get("customer_email") ?? ""),
   };
-  const percentage = parseDecimal(values.fee_percentage);
-  const fixedAmount = parseDecimal(values.fee_fix);
+  const percentage = parseFeeDecimal(values.fee_percentage);
+  const fixedAmount = parseFeeDecimal(values.fee_fix);
 
   if (percentage === null || percentage > 10000) {
     return {

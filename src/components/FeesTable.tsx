@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { paths } from "@/types/api";
 
 type FeesTableProps = {
@@ -36,6 +37,7 @@ export function FeesTable({ fees, filtered }: FeesTableProps) {
                 <th scope="col" className="px-6 py-4 font-medium">Percentage</th>
                 <th scope="col" className="px-6 py-4 font-medium">Fixed amount</th>
                 <th scope="col" className="px-6 py-4 font-medium">Status</th>
+                <th scope="col" className="px-6 py-4 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -48,6 +50,16 @@ export function FeesTable({ fees, filtered }: FeesTableProps) {
                   <td className="px-6 py-4">{formatAmount(fee.fee_fix)}</td>
                   <td className={`px-6 py-4 font-medium ${fee.active ? "text-accent" : "text-muted-foreground"}`}>
                     {fee.active ? "Active" : "Inactive"}
+                  </td>
+                  <td className="px-6 py-4">
+                    {fee.active && (
+                      <Link
+                        href={`/fees/${fee.id}/edit`}
+                        className="inline-flex min-h-11 items-center rounded-md font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                      >
+                        Edit
+                      </Link>
+                    )}
                   </td>
                 </tr>
               ))}
