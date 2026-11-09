@@ -3,6 +3,7 @@ import { withAdminSession } from "@/app/requireAdminSession";
 import { FeesTable } from "@/components/FeesTable";
 import { Pagination } from "@/components/Pagination";
 import { listFees } from "@/services/fees";
+import { reactivateFeeAction } from "./actions";
 
 export type FeesListProps = {
   searchParams: Promise<{
@@ -44,7 +45,7 @@ export async function FeesList({ searchParams }: FeesListProps) {
 
   return (
     <>
-      <FeesTable fees={fees.data} filtered={Boolean(customer_id || type || method || active)} />
+      <FeesTable fees={fees.data} filtered={Boolean(customer_id || type || method || active)} reactivateAction={reactivateFeeAction} />
       <Pagination current_page={fees.meta.current_page} last_page={fees.meta.last_page} pathname="/fees" customer_id={customer_id} customer_email={customer_email} type={type} method={method} active={active} />
     </>
   );

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { FeesTable } from "./FeesTable";
 
 type FeeRow = ComponentProps<typeof FeesTable>["fees"][number];
@@ -10,6 +10,7 @@ function fee(overrides: Partial<FeeRow> = {}): FeeRow {
     id: "fee-1",
     customer_id: null,
     customer_email: null,
+    customer_active: null,
     cvu_id: null,
     type: "DEP",
     method: "cvu",
@@ -27,7 +28,7 @@ function rowOf(text: string) {
 
 describe("FeesTable", () => {
   it("shows Default for a fee without customer, with its type, method, percentage, fixed amount and state", () => {
-    render(<FeesTable fees={[fee()]} filtered={false} />);
+    render(<FeesTable fees={[fee()]} filtered={false} reactivateAction={vi.fn()} />);
 
     const row = within(rowOf("Default"));
     expect(row.getByText("Deposit")).toBeInTheDocument();
@@ -42,6 +43,7 @@ describe("FeesTable", () => {
       <FeesTable
         fees={[fee({ id: "fee-2", customer_id: "customer-1", customer_email: "ana@valorepay.test", type: "WDW", method: "qr", fee_percentage: 7, fee_fix: 123456, active: false })]}
         filtered={false}
+        reactivateAction={vi.fn()}
       />,
     );
 
@@ -57,20 +59,20 @@ describe("FeesTable", () => {
     [0, 0, "0.00%", "$0.00"],
     [10000, 1, "100.00%", "$0.01"],
   ])("formats %i basis points and %i cents", (basisPoints, cents, percentage, amount) => {
-    render(<FeesTable fees={[fee({ fee_percentage: basisPoints, fee_fix: cents })]} filtered={false} />);
+    render(<FeesTable fees={[fee({ fee_percentage: basisPoints, fee_fix: cents })]} filtered={false} reactivateAction={vi.fn()} />);
 
     expect(screen.getByText(percentage)).toBeInTheDocument();
     expect(screen.getByText(amount)).toBeInTheDocument();
   });
 
   it("shows the empty state when there are no fees", () => {
-    render(<FeesTable fees={[]} filtered={false} />);
+    render(<FeesTable fees={[]} filtered={false} reactivateAction={vi.fn()} />);
 
     expect(screen.getByText("No fees yet.")).toBeInTheDocument();
   });
 
   it("shows the filtered empty state when no fee matches", () => {
-    render(<FeesTable fees={[]} filtered />);
+    render(<FeesTable fees={[]} filtered reactivateAction={vi.fn()} />);
 
     expect(screen.getByText("No fees match these filters.")).toBeInTheDocument();
   });
@@ -83,10 +85,42 @@ describe("FeesTable", () => {
           fee({ id: "fee-inactive", customer_email: "bruno@valorepay.test", active: false }),
         ]}
         filtered={false}
+        reactivateAction={vi.fn()}
       />,
     );
 
     expect(within(rowOf("ana@valorepay.test")).getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/fees/fee-active/edit");
     expect(within(rowOf("bruno@valorepay.test")).queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+  });
+
+  it("offers Reactivate on inactive default fees and inactive fees of active customers only", () => {
+    render(
+      <FeesTable
+        fees={[
+          fee({ id: "fee-default-inactive", type: "WDW", active: false }),
+          fee({ id: "fee-active-customer", customer_id: "customer-ana", customer_email: "ana@valorepay.test", customer_active: true, active: false }),
+          fee({ id: "fee-inactive-customer", customer_id: "customer-bruno", customer_email: "bruno@valorepay.test", customer_active: false, active: false }),
+          fee({ id: "fee-active", customer_id: "customer-carla", customer_email: "carla@valorepay.test", customer_active: true }),
+        ]}
+        filtered={false}
+        reactivateAction={vi.fn()}
+      />,
+    );
+
+    expect(within(rowOf("Default")).getByRole("button", { name: "Reactivate" })).toBeInTheDocument();
+    expect(within(rowOf("ana@valorepay.test")).getByRole("button", { name: "Reactivate" })).toBeInTheDocument();
+    expect(within(rowOf("bruno@valorepay.test")).queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
+    expect(within(rowOf("carla@valorepay.test")).queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
+  });
+
+  it("sends the fee id when Reactivate is confirmed", async () => {
+    const reactivateAction = vi.fn().mockResolvedValue({ result: "reactivated" });
+    render(<FeesTable fees={[fee({ id: "fee-9", active: false })]} filtered={false} reactivateAction={reactivateAction} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reactivate" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Reactivate" }));
+
+    await vi.waitFor(() => expect(reactivateAction).toHaveBeenCalledTimes(1));
+    expect((reactivateAction.mock.calls[0][1] as FormData).get("id")).toBe("fee-9");
   });
 });

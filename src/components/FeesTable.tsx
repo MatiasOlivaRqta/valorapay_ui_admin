@@ -1,9 +1,14 @@
 import Link from "next/link";
 import type { paths } from "@/types/api";
+import { ReactivateFeeButton, type ReactivateFeeState } from "./ReactivateFeeButton";
 
 type FeesTableProps = {
   fees: paths["/admin/fees"]["get"]["responses"][200]["content"]["application/json"]["data"];
   filtered: boolean;
+  reactivateAction: (
+    prevState: ReactivateFeeState,
+    formData: FormData,
+  ) => Promise<ReactivateFeeState>;
 };
 
 const typeLabels = { DEP: "Deposit", WDW: "Withdrawal" };
@@ -18,7 +23,7 @@ function formatAmount(cents: number): string {
   return `$${whole}.${String(cents % 100).padStart(2, "0")}`;
 }
 
-export function FeesTable({ fees, filtered }: FeesTableProps) {
+export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) {
   return (
     <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
       {fees.length === 0 ? (
@@ -52,6 +57,9 @@ export function FeesTable({ fees, filtered }: FeesTableProps) {
                     {fee.active ? "Active" : "Inactive"}
                   </td>
                   <td className="px-6 py-4">
+                    {!fee.active && (fee.customer_id === null || fee.customer_active === true) && (
+                      <ReactivateFeeButton feeId={fee.id} action={reactivateAction} />
+                    )}
                     {fee.active && (
                       <Link
                         href={`/fees/${fee.id}/edit`}
