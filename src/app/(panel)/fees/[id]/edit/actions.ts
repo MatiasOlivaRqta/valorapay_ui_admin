@@ -4,8 +4,9 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { withAdminSession } from "@/app/requireAdminSession";
 import type { EditFeeFormState } from "@/components/EditFeeForm";
+import type { DeactivateFeeFormState } from "@/components/DeactivateFeeForm";
 import { ApiError } from "@/services/apiClient";
-import { updateFee } from "@/services/fees";
+import { deactivateFee, updateFee } from "@/services/fees";
 import { parseFeeDecimal } from "../../parseFeeDecimal";
 
 export async function updateFeeAction(
@@ -58,6 +59,41 @@ export async function updateFeeAction(
 
     if (error instanceof ApiError && error.code === "FEE_NOT_ACTIVE") {
       return { values, formError: "This fee is no longer active and can't be edited." };
+    }
+
+    if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {
+      return { values, fieldErrors: error.errors };
+    }
+
+    return { values, formError: "Something went wrong. Please try again." };
+  }
+
+  revalidatePath("/fees", "layout");
+  redirect("/fees");
+}
+
+export async function deactivateFeeAction(
+  feeId: string,
+  _prevState: DeactivateFeeFormState,
+  formData: FormData,
+): Promise<DeactivateFeeFormState> {
+  const values = { code: String(formData.get("code") ?? "") };
+
+  try {
+    await withAdminSession((token) => deactivateFee(token, feeId, values));
+  } catch (error) {
+    unstable_rethrow(error);
+
+    if (error instanceof ApiError && error.code === "INVALID_TWO_FACTOR_CODE") {
+      return { values, fieldErrors: { code: ["The code is not valid. Try again."] } };
+    }
+
+    if (error instanceof ApiError && error.code === "TOO_MANY_TWO_FACTOR_ATTEMPTS") {
+      return { values, formError: "Too many wrong codes. Try again in a few minutes." };
+    }
+
+    if (error instanceof ApiError && error.code === "FEE_ALREADY_INACTIVE") {
+      return { values, formError: "This fee is already inactive." };
     }
 
     if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {

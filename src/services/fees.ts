@@ -57,3 +57,19 @@ export function updateFee(
     body,
   });
 }
+
+type DeactivateFeeOperation = paths["/admin/fees/{id}/deactivate"]["post"];
+type DeactivateFeeBody = DeactivateFeeOperation["requestBody"]["content"]["application/json"];
+type DeactivateFeeResponse = DeactivateFeeOperation["responses"][200]["content"]["application/json"];
+
+export function deactivateFee(
+  token: string,
+  id: string,
+  body: DeactivateFeeBody,
+): Promise<DeactivateFeeResponse["data"]> {
+  return apiRequest<DeactivateFeeResponse["data"]>(`/admin/fees/${encodeURIComponent(id)}/deactivate`, {
+    method: "POST",
+    token,
+    body,
+  });
+}
