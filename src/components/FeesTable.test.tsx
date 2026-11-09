@@ -74,4 +74,19 @@ describe("FeesTable", () => {
 
     expect(screen.getByText("No fees match these filters.")).toBeInTheDocument();
   });
+
+  it("links each active fee to its edit page and offers no edit for inactive fees", () => {
+    render(
+      <FeesTable
+        fees={[
+          fee({ id: "fee-active", customer_email: "ana@valorepay.test" }),
+          fee({ id: "fee-inactive", customer_email: "bruno@valorepay.test", active: false }),
+        ]}
+        filtered={false}
+      />,
+    );
+
+    expect(within(rowOf("ana@valorepay.test")).getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/fees/fee-active/edit");
+    expect(within(rowOf("bruno@valorepay.test")).queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+  });
 });

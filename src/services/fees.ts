@@ -36,3 +36,24 @@ export function createFee(
     body,
   });
 }
+
+type GetFeeResponse = paths["/admin/fees/{id}"]["get"]["responses"][200]["content"]["application/json"];
+type UpdateFeeOperation = paths["/admin/fees/{id}"]["patch"];
+type UpdateFeeBody = UpdateFeeOperation["requestBody"]["content"]["application/json"];
+type UpdateFeeResponse = UpdateFeeOperation["responses"][200]["content"]["application/json"];
+
+export function getFee(token: string, id: string): Promise<GetFeeResponse["data"]> {
+  return apiRequest<GetFeeResponse["data"]>(`/admin/fees/${encodeURIComponent(id)}`, { token });
+}
+
+export function updateFee(
+  token: string,
+  id: string,
+  body: UpdateFeeBody,
+): Promise<UpdateFeeResponse["data"]> {
+  return apiRequest<UpdateFeeResponse["data"]>(`/admin/fees/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    token,
+    body,
+  });
+}
