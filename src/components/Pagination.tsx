@@ -4,7 +4,17 @@ import type { paths } from "@/types/api";
 type PaginationProps = Pick<
   paths["/admin/customers"]["get"]["responses"][200]["content"]["application/json"]["meta"],
   "current_page" | "last_page"
-> & { search?: string; deleted?: string; transfer?: string; active?: string };
+> & {
+  search?: string;
+  deleted?: string;
+  transfer?: string;
+  active?: string;
+  pathname?: string;
+  customer_id?: string;
+  customer_email?: string;
+  type?: string;
+  method?: string;
+};
 
 const linkClassName =
   "rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
@@ -12,7 +22,7 @@ const linkClassName =
 const disabledClassName =
   "rounded-md border border-border px-3 py-2 text-sm font-medium text-muted-foreground opacity-50";
 
-export function Pagination({ current_page, last_page, search, deleted, transfer, active }: PaginationProps) {
+export function Pagination({ current_page, last_page, search, deleted, transfer, active, pathname = "/customers", customer_id, customer_email, type, method }: PaginationProps) {
   if (last_page <= 1) {
     return null;
   }
@@ -23,8 +33,12 @@ export function Pagination({ current_page, last_page, search, deleted, transfer,
     if (deleted) params.set("deleted", deleted);
     if (transfer) params.set("transfer", transfer);
     if (active) params.set("active", active);
+    if (customer_id) params.set("customer_id", customer_id);
+    if (customer_email) params.set("customer_email", customer_email);
+    if (type) params.set("type", type);
+    if (method) params.set("method", method);
     params.set("page", String(page));
-    return `/customers?${params.toString()}`;
+    return `${pathname}?${params.toString()}`;
   }
 
   return (
