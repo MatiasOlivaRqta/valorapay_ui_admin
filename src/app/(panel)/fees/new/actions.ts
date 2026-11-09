@@ -1,0 +1,74 @@
+"use server";
+
+import { unstable_rethrow } from "next/navigation";
+import { withAdminSession } from "@/app/requireAdminSession";
+import type { FeeFormState } from "@/components/FeeForm";
+import { ApiError } from "@/services/apiClient";
+import { createFee } from "@/services/fees";
+
+function parseDecimal(value: string): number | null {
+  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
+
+  const [integer, decimal = ""] = value.split(".");
+  const amount = Number(integer) * 100 + Number(decimal.padEnd(2, "0"));
+  return Number.isSafeInteger(amount) ? amount : null;
+}
+
+export async function createFeeAction(
+  _prevState: FeeFormState,
+  formData: FormData,
+): Promise<FeeFormState> {
+  const values = {
+    type: String(formData.get("type") ?? ""),
+    method: String(formData.get("method") ?? ""),
+    fee_percentage: String(formData.get("fee_percentage") ?? ""),
+    fee_fix: String(formData.get("fee_fix") ?? ""),
+  };
+  const percentage = parseDecimal(values.fee_percentage);
+  const fixedAmount = parseDecimal(values.fee_fix);
+
+  if (percentage === null || percentage > 10000) {
+    return {
+      values,
+      fieldErrors: {
+        fee_percentage: ["Enter a percentage between 0 and 100 with up to 2 decimals."],
+      },
+    };
+  }
+
+  if (fixedAmount === null) {
+    return {
+      values,
+      fieldErrors: {
+        fee_fix: ["Enter an amount of 0 or more with up to 2 decimals."],
+      },
+    };
+  }
+
+  const body: Parameters<typeof createFee>[1] = {
+    type: values.type as Parameters<typeof createFee>[1]["type"],
+    method: values.method as Parameters<typeof createFee>[1]["method"],
+    fee_percentage: percentage,
+    fee_fix: fixedAmount,
+  };
+
+  try {
+    await withAdminSession((token) => createFee(token, body));
+    return { saved: true };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    if (error instanceof ApiError && error.code === "ACTIVE_FEE_ALREADY_EXISTS") {
+      return {
+        values,
+        formError: "An active default fee already exists for this type and method.",
+      };
+    }
+
+    if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {
+      return { values, fieldErrors: error.errors };
+    }
+
+    return { values, formError: "Something went wrong. Please try again." };
+  }
+}

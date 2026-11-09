@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fees.createFee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/client/password": {
         parameters: {
             query?: never;
@@ -264,6 +280,15 @@ export interface components {
             is_pep?: boolean;
             nick?: string | null;
         };
+        /** CreateFeeRequest */
+        CreateFeeRequest: {
+            /** @enum {string} */
+            type: "DEP" | "WDW";
+            /** @enum {string} */
+            method: "cvu" | "card" | "qr";
+            fee_percentage: number;
+            fee_fix: number;
+        };
         /** CreatePasswordRequest */
         CreatePasswordRequest: {
             token: string;
@@ -316,6 +341,20 @@ export interface components {
          * @enum {string}
          */
         CustomerType: "B" | "C";
+        /** FeeResource */
+        FeeResource: {
+            id: string;
+            customer_id: string | null;
+            cvu_id: string | null;
+            /** @enum {string} */
+            type: "DEP" | "WDW";
+            /** @enum {string} */
+            method: "cvu" | "card" | "qr";
+            fee_percentage: number;
+            fee_fix: number;
+            active: boolean;
+            requested_by: string;
+        };
         /**
          * Gender
          * @enum {string}
@@ -690,6 +729,78 @@ export interface operations {
                         /** @enum {string} */
                         code: "CUSTOMER_UNDERAGE";
                     } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "fees.createFee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFeeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Fee created.";
+                        data: components["schemas"]["FeeResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
                         message: string;
                         data: null;
                         /** @enum {string} */
