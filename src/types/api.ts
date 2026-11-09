@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/client/email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["email.confirmEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/two-factor/confirm": {
         parameters: {
             query?: never;
@@ -227,6 +243,10 @@ export interface components {
             name: string;
             email: string;
         };
+        /** ConfirmEmailRequest */
+        ConfirmEmailRequest: {
+            token: string;
+        };
         /** ConfirmTwoFactorLinkingRequest */
         ConfirmTwoFactorLinkingRequest: {
             code: string;
@@ -381,6 +401,50 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "email.confirmEmail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmEmailRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Email confirmed.";
+                        data: null;
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
     "twoFactor.confirmTwoFactorLinking": {
         parameters: {
             query?: never;
