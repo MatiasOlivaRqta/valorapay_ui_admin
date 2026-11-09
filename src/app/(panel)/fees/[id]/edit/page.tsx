@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { withAdminSession } from "@/app/requireAdminSession";
 import { EditFeeForm } from "@/components/EditFeeForm";
+import { DeactivateFeeForm } from "@/components/DeactivateFeeForm";
 import { ApiError } from "@/services/apiClient";
 import { getFee } from "@/services/fees";
 import { CustomersHeader, HeaderSkeleton } from "../../../customers/CustomersHeader";
-import { updateFeeAction } from "./actions";
+import { deactivateFeeAction, updateFeeAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Edit fee",
@@ -50,7 +51,12 @@ async function FeeEditor({ params }: EditFeePageProps) {
     );
   }
 
-  return <EditFeeForm fee={fee} action={updateFeeAction.bind(null, id)} />;
+  return (
+    <>
+      <EditFeeForm fee={fee} action={updateFeeAction.bind(null, id)} />
+      <DeactivateFeeForm action={deactivateFeeAction.bind(null, id)} />
+    </>
+  );
 }
 
 export default function EditFeePage({ params }: EditFeePageProps) {

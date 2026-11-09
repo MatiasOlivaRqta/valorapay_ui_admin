@@ -100,6 +100,22 @@ export interface paths {
         patch: operations["customers.updateCustomer"];
         trace?: never;
     };
+    "/admin/fees/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fees.deactivateFee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/webhooks/didit": {
         parameters: {
             query?: never;
@@ -359,6 +375,10 @@ export interface components {
          * @enum {string}
          */
         CustomerType: "B" | "C";
+        /** DeactivateFeeRequest */
+        DeactivateFeeRequest: {
+            code: string;
+        };
         /** FeeListResource */
         FeeListResource: {
             id: string;
@@ -1198,6 +1218,131 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "EMAIL_DELIVERY_FAILED";
+                    };
+                };
+            };
+        };
+    };
+    "fees.deactivateFee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeactivateFeeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Fee deactivated.";
+                        data: components["schemas"]["FeeResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Fee not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FEE_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description The fee is already inactive. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FEE_ALREADY_INACTIVE";
+                    };
+                };
+            };
+            /**
+             * @description Invalid two-factor code.
+             *
+             *     The given data was invalid.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "INVALID_TWO_FACTOR_CODE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            /** @description Too many wrong codes. Try again later. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TOO_MANY_TWO_FACTOR_ATTEMPTS";
                     };
                 };
             };
