@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { FeeForm } from "@/components/FeeForm";
 import { CustomersHeader, HeaderSkeleton } from "../../customers/CustomersHeader";
 import { createFeeAction } from "./actions";
+import { searchActiveCustomersAction } from "../actions";
 
 export const metadata: Metadata = {
   title: "New fee",
@@ -22,7 +23,7 @@ export default function NewFeePage() {
           New fee
         </h1>
         <div className="mt-8 max-w-md">
-          <FeeForm action={createFeeAction} />
+          <FeeForm action={createFeeAction} searchAction={searchActiveCustomersAction} />
         </div>
       </main>
     </div>

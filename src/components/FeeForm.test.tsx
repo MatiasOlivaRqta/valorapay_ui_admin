@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FeeForm } from "./FeeForm";
 
@@ -6,9 +6,71 @@ function submit() {
   fireEvent.submit(screen.getByRole("button", { name: "Create fee" }).closest("form") as HTMLFormElement);
 }
 
+async function pickCustomer(email: string) {
+  vi.useFakeTimers();
+  fireEvent.change(screen.getByRole("combobox", { name: "Customer" }), { target: { value: email.slice(0, 3) } });
+  await act(async () => {
+    vi.advanceTimersByTime(300);
+  });
+  vi.useRealTimers();
+  fireEvent.click(screen.getByRole("option", { name: email }));
+}
+
+const searchAna = () => vi.fn().mockResolvedValue([{ id: "customer-1", email: "ana@valorepay.test" }]);
+
+describe("FeeForm customer", () => {
+  it("submits the picked customer id", async () => {
+    const action = vi.fn().mockResolvedValue({});
+    render(<FeeForm action={action} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    submit();
+
+    await vi.waitFor(() => expect(action).toHaveBeenCalled());
+    const formData = action.mock.calls[0][1] as FormData;
+    expect(formData.get("customer_id")).toBe("customer-1");
+  });
+
+  it("submits an empty customer id when no customer is picked", async () => {
+    const action = vi.fn().mockResolvedValue({});
+    render(<FeeForm action={action} searchAction={vi.fn()} />);
+
+    submit();
+
+    await vi.waitFor(() => expect(action).toHaveBeenCalled());
+    const formData = action.mock.calls[0][1] as FormData;
+    expect(formData.get("customer_id") ?? "").toBe("");
+  });
+
+  it("shows the customer field error and keeps the picked customer", async () => {
+    const action = vi.fn().mockResolvedValue({
+      values: { type: "DEP", method: "cvu", fee_percentage: "1.50", fee_fix: "10.00", customer_id: "customer-1", customer_email: "ana@valorepay.test" },
+      fieldErrors: { customer_id: ["This customer cannot receive new fees."] },
+    });
+    render(<FeeForm action={action} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    submit();
+
+    expect(await screen.findByText("This customer cannot receive new fees.")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Customer" })).toHaveValue("ana@valorepay.test");
+  });
+
+  it("clears the picked customer after saving", async () => {
+    const action = vi.fn().mockResolvedValue({ saved: true });
+    render(<FeeForm action={action} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    submit();
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Fee created.");
+    expect(screen.getByRole("combobox", { name: "Customer" })).toHaveValue("");
+  });
+});
+
 describe("FeeForm", () => {
   it("offers the allowed types and methods", () => {
-    render(<FeeForm action={vi.fn()} />);
+    render(<FeeForm action={vi.fn()} searchAction={vi.fn()} />);
 
     const typeOptions = Array.from((screen.getByLabelText("Type") as HTMLSelectElement).options).map((option) => option.value);
     const methodOptions = Array.from((screen.getByLabelText("Method") as HTMLSelectElement).options).map((option) => option.value);
@@ -24,7 +86,7 @@ describe("FeeForm", () => {
       values: { type: "WDW", method: "qr", fee_percentage: "1.505", fee_fix: "10.00" },
       fieldErrors: { fee_percentage: ["Enter a percentage between 0 and 100 with up to 2 decimals."] },
     });
-    render(<FeeForm action={action} />);
+    render(<FeeForm action={action} searchAction={vi.fn()} />);
 
     submit();
 
@@ -39,7 +101,7 @@ describe("FeeForm", () => {
     const action = vi.fn().mockResolvedValue({
       formError: "An active default fee already exists for this type and method.",
     });
-    render(<FeeForm action={action} />);
+    render(<FeeForm action={action} searchAction={vi.fn()} />);
 
     submit();
 
@@ -48,7 +110,7 @@ describe("FeeForm", () => {
 
   it("shows the success message and clears the form after saving", async () => {
     const action = vi.fn().mockResolvedValue({ saved: true });
-    render(<FeeForm action={action} />);
+    render(<FeeForm action={action} searchAction={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "WDW" } });
     fireEvent.change(screen.getByLabelText("Percentage (%)"), { target: { value: "1.50" } });
     fireEvent.change(screen.getByLabelText("Fixed amount ($)"), { target: { value: "10.00" } });
