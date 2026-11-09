@@ -19,9 +19,12 @@ export function PanelHeader({ email, logOutAction }: PanelHeaderProps) {
             Administration
           </p>
         </div>
-        <nav aria-label="Main navigation">
+        <nav aria-label="Main navigation" className="flex items-center gap-6">
           <Link href="/customers" className="rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none">
             Customers
+          </Link>
+          <Link href="/fees/new" className="rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none">
+            Fees
           </Link>
         </nav>
         <div className="flex min-w-0 items-center gap-3">
