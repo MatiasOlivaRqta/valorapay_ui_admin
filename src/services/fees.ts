@@ -3,6 +3,15 @@ import "server-only";
 import type { paths } from "@/types/api";
 import { apiPaginatedRequest, apiRequest } from "./apiClient";
 
+type ReactivateFeeResponse = paths["/admin/fees/{id}/reactivate"]["post"]["responses"][200]["content"]["application/json"];
+
+export function reactivateFee(token: string, id: string): Promise<ReactivateFeeResponse["data"]> {
+  return apiRequest<ReactivateFeeResponse["data"]>(`/admin/fees/${encodeURIComponent(id)}/reactivate`, {
+    method: "POST",
+    token,
+  });
+}
+
 type FeesResponse = paths["/admin/fees"]["get"]["responses"][200]["content"]["application/json"];
 
 export function listFees(

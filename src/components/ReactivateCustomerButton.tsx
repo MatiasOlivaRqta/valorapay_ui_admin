@@ -24,7 +24,7 @@ const RESULT_MESSAGES = {
 export function ReactivateCustomerButton({ customerId, customerName, action }: ReactivateCustomerButtonProps) {
   return (
     <ConfirmActionButton<ReactivateCustomerState>
-      customerId={customerId}
+      targetId={customerId}
       action={action}
       label="Reactivate"
       pendingLabel="Reactivating…"

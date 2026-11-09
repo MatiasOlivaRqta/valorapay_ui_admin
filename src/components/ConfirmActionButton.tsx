@@ -3,7 +3,7 @@
 import { useActionState, useId, useState, type AriaRole } from "react";
 
 type ConfirmActionButtonProps<State extends { result?: string }> = {
-  customerId: string;
+  targetId: string;
   action: (prevState: State, formData: FormData) => Promise<State>;
   label: string;
   pendingLabel: string;
@@ -15,7 +15,7 @@ type ConfirmActionButtonProps<State extends { result?: string }> = {
 const BUTTON_CLASS_NAME = "h-9 shrink-0 cursor-pointer rounded-md border border-border px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait motion-reduce:transition-none";
 
 export function ConfirmActionButton<State extends { result?: string }>({
-  customerId,
+  targetId,
   action,
   label,
   pendingLabel,
@@ -41,7 +41,7 @@ export function ConfirmActionButton<State extends { result?: string }>({
         <dialog open aria-labelledby={confirmationId} className="fixed inset-0 z-50 m-auto rounded-md border border-border bg-card p-6 text-foreground shadow-lg">
           <p id={confirmationId}>{confirmation}</p>
           <form action={formAction} className="mt-4 flex gap-3">
-            <input type="hidden" name="customer_id" value={customerId} />
+            <input type="hidden" name="id" value={targetId} />
             <button type="button" disabled={pending} className={BUTTON_CLASS_NAME} onClick={() => setOpen(false)}>
               Cancel
             </button>
