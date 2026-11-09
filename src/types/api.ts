@@ -59,7 +59,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["fees.listFees"];
         put?: never;
         post: operations["fees.createFee"];
         delete?: never;
@@ -341,6 +341,26 @@ export interface components {
          * @enum {string}
          */
         CustomerType: "B" | "C";
+        /** FeeListResource */
+        FeeListResource: {
+            id: string;
+            customer_id: string | null;
+            customer_email: string | null;
+            cvu_id: string | null;
+            /** @enum {string} */
+            type: "DEP" | "WDW";
+            /** @enum {string} */
+            method: "cvu" | "card" | "qr";
+            fee_percentage: number;
+            fee_fix: number;
+            active: boolean;
+            requested_by: string;
+        };
+        /**
+         * FeeMethod
+         * @enum {string}
+         */
+        FeeMethod: "cvu" | "card" | "qr";
         /** FeeResource */
         FeeResource: {
             id: string;
@@ -355,6 +375,11 @@ export interface components {
             active: boolean;
             requested_by: string;
         };
+        /**
+         * FeeType
+         * @enum {string}
+         */
+        FeeType: "DEP" | "WDW";
         /**
          * Gender
          * @enum {string}
@@ -729,6 +754,87 @@ export interface operations {
                         /** @enum {string} */
                         code: "CUSTOMER_UNDERAGE";
                     } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "fees.listFees": {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+                customer_id?: string;
+                type?: components["schemas"]["FeeType"];
+                method?: components["schemas"]["FeeMethod"];
+                active?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Fees.";
+                        data: components["schemas"]["FeeListResource"][];
+                        meta: {
+                            current_page: number;
+                            per_page: number;
+                            total: number;
+                            last_page: number;
+                        };
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
                         message: string;
                         data: null;
                         /** @enum {string} */
