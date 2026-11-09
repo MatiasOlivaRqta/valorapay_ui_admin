@@ -56,7 +56,7 @@ export async function reactivateCustomerAction(
   _prev: ReactivateCustomerState,
   formData: FormData,
 ): Promise<ReactivateCustomerState> {
-  const customerId = formData.get("customer_id");
+  const customerId = formData.get("id");
   const id = typeof customerId === "string" ? customerId : "";
 
   try {
@@ -80,7 +80,7 @@ export async function deactivateCustomerAction(
   _prev: DeactivateCustomerState,
   formData: FormData,
 ): Promise<DeactivateCustomerState> {
-  const customerId = formData.get("customer_id");
+  const customerId = formData.get("id");
   const id = typeof customerId === "string" ? customerId : "";
 
   try {

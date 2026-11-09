@@ -21,7 +21,7 @@ describe("DeactivateCustomerButton", () => {
 
     await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     const formData = action.mock.calls[0][1] as FormData;
-    expect(formData.get("customer_id")).toBe("customer-1");
+    expect(formData.get("id")).toBe("customer-1");
   });
 
   it("does not deactivate when the admin cancels", () => {
