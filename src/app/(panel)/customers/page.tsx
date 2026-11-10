@@ -26,7 +26,7 @@ async function PendingLinkNotice({ searchParams }: CustomersPageProps) {
   if (link !== "pending") return null;
 
   return (
-    <p role="status" className="mt-6 rounded-md border border-border bg-card px-4 py-3 text-sm">
+    <p role="status" className="mt-6 rounded-3xl border border-border bg-card px-4 py-3 text-sm">
       The customer was created, but the verification link is pending.
     </p>
   );
@@ -34,7 +34,7 @@ async function PendingLinkNotice({ searchParams }: CustomersPageProps) {
 
 function TableSkeleton() {
   return (
-    <div aria-busy="true" className="mt-8 overflow-hidden rounded-md border border-border bg-card">
+    <div aria-busy="true" className="mt-8 overflow-hidden rounded-3xl border border-border bg-card">
       <span role="status" className="sr-only">Loading...</span>
       <div aria-hidden="true" className="motion-safe:animate-pulse">
         <div className="border-b border-border px-6 py-4">
@@ -57,18 +57,18 @@ function TableSkeleton() {
 
 export default function CustomersPage({ searchParams }: CustomersPageProps) {
   return (
-    <div className="min-h-dvh bg-background">
-      <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
+    <div className="min-h-dvh min-w-0 bg-background">
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">
           Customers
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-display text-[44px] leading-tight font-semibold break-words">
+          <h1 className="font-display text-4xl sm:text-[44px] leading-tight font-semibold break-words">
             Customers
           </h1>
           <Link
             href="/customers/new"
-            className="inline-flex h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+            className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
           >
             New customer
           </Link>
@@ -76,7 +76,7 @@ export default function CustomersPage({ searchParams }: CustomersPageProps) {
         <Suspense fallback={null}>
           <PendingLinkNotice searchParams={searchParams} />
         </Suspense>
-        <div className="mt-8">
+        <div className="mt-8 min-w-0 [&_input[type=search]]:min-h-11 [&_input[type=search]]:min-w-0 [&_input[type=search]]:rounded-full [&_input[type=search]]:bg-muted [&_input[type=search]]:px-4 [&_input[type=search]]:focus-visible:ring-primary">
           <Suspense fallback={<div className="h-11" />}>
             <CustomerSearch />
           </Suspense>

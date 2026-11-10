@@ -64,8 +64,9 @@ export function PanelSidebar({ email, logOutAction }: PanelSidebarProps) {
             );
           })}
         </nav>
-        <div className="mt-auto space-y-4 border-t border-border p-6">
-          <p className="truncate text-sm text-muted-foreground" title={email}>{email}</p>
+        <div className="mt-auto flex items-center gap-3 border-t border-border p-4">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary uppercase">{email.charAt(0)}</span>
+          <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground" title={email}>{email}</p>
           <LogOutForm action={logOutAction} />
         </div>
       </div>

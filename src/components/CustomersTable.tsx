@@ -44,7 +44,7 @@ function getEmptyMessage(search?: string, filtered?: boolean) {
 
 export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction, reactivateAction, editAction }: CustomersTableProps) {
   return (
-    <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
+    <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
       <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">
         {total} customers
       </p>
@@ -53,7 +53,7 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
           {getEmptyMessage(search, filtered)}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Customers</caption>
             <thead className="border-b border-border bg-muted">
@@ -69,28 +69,40 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
               {customers.map((customer) => (
                 <tr key={customer.id}>
                   <td className="px-6 py-4">
-                    {getCustomerName(customer)}
+                    <div className="flex items-center gap-3 whitespace-nowrap">
+                      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
+                        {customer.type === "B"
+                          ? customer.nick?.slice(0, 2).toUpperCase()
+                          : `${customer.first_name?.charAt(0) ?? ""}${customer.last_name?.charAt(0) ?? ""}`.toUpperCase()}
+                      </span>
+                      {getCustomerName(customer)}
+                    </div>
                   </td>
                   <td className="px-6 py-4 text-muted-foreground">{customer.email}</td>
-                  <td className={`px-6 py-4 font-medium ${customer.active && !customer.deleted_at ? "text-accent" : "text-muted-foreground"}`}>
-                    {getCustomerStatus(customer)}
+                  <td className="px-6 py-4">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${customer.deleted_at ? "bg-destructive/15 text-destructive" : customer.active ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
+                      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                      {getCustomerStatus(customer)}
+                    </span>
                   </td>
                   <td className="px-6 py-4">
                     {customer.transfer ? "Yes" : "No"}
                   </td>
                   <td className="px-6 py-4">
-                    {!customer.deleted_at && (
-                      <EditCustomerButton customer={customer} action={editAction} />
-                    )}
-                    {customer.deleted_at && (
-                      <ReactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={reactivateAction} />
-                    )}
-                    {!customer.active && !customer.deleted_at && (
-                      <ResendVerificationEmailButton customerId={customer.id} action={resendAction} />
-                    )}
-                    {!customer.deleted_at && (
-                      <DeactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={deactivateAction} />
-                    )}
+                    <div className="flex flex-nowrap items-center gap-1">
+                      {!customer.deleted_at && (
+                        <EditCustomerButton customer={customer} action={editAction} />
+                      )}
+                      {customer.deleted_at && (
+                        <ReactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={reactivateAction} />
+                      )}
+                      {!customer.active && !customer.deleted_at && (
+                        <ResendVerificationEmailButton customerId={customer.id} action={resendAction} />
+                      )}
+                      {!customer.deleted_at && (
+                        <DeactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={deactivateAction} />
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { components } from "@/types/api";
 import { CustomersTable } from "./CustomersTable";
@@ -238,5 +238,57 @@ describe("CustomersTable deactivate action", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
+  });
+});
+
+describe("CustomersTable avatar and status pill", () => {
+  const base: components["schemas"]["CustomerResource"] = {
+    id: "customer-1",
+    type: "C",
+    nick: null,
+    first_name: "Ada",
+    last_name: "Lovelace",
+    dob: null,
+    gender: null,
+    is_pep: false,
+    email_verified_at: null,
+    email: "ada@example.com",
+    active: true,
+    transfer: false,
+    deleted_at: null,
+  };
+
+  function renderTable(customers: components["schemas"]["CustomerResource"][]) {
+    render(
+      <CustomersTable
+        resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} editAction={editAction}
+        customers={customers}
+        total={customers.length}
+      />,
+    );
+  }
+
+  it("shows the customer's initials next to the name, hidden from screen readers", () => {
+    renderTable([
+      base,
+      { ...base, id: "customer-2", type: "B", nick: "acme", first_name: null, last_name: null, email: "acme@example.com" },
+    ]);
+
+    expect(screen.getByText("AL")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("AC")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("cell", { name: "Ada Lovelace" })).toBeInTheDocument();
+  });
+
+  it("shows each status as a labeled pill", () => {
+    renderTable([
+      base,
+      { ...base, id: "customer-2", email: "b@example.com", active: false },
+      { ...base, id: "customer-3", email: "c@example.com", deleted_at: "2026-01-01T00:00:00Z" },
+    ]);
+
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]).getByText("Active")).toBeVisible();
+    expect(within(rows[1]).getByText("Inactive")).toBeVisible();
+    expect(within(rows[2]).getByText("Deleted")).toBeVisible();
   });
 });

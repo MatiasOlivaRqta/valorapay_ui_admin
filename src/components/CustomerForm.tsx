@@ -1,7 +1,9 @@
 "use client";
 
-import { cloneElement, useActionState, useState } from "react";
-import type { AriaAttributes, ReactElement } from "react";
+import { useActionState, useState } from "react";
+import { TextInput } from "./TextInput";
+import { SelectInput } from "./SelectInput";
+import { PrimaryButton } from "./PrimaryButton";
 
 export type CustomerFormState = {
   values?: Record<string, string>;
@@ -23,43 +25,6 @@ type CustomerFormProps = {
 };
 
 const INITIAL_STATE: CustomerFormState = {};
-const INPUT_CLASS_NAME =
-  "h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive";
-
-function Field({
-  label,
-  name,
-  errors,
-  children,
-}: {
-  label: string;
-  name: string;
-  errors?: string[];
-  children: ReactElement<AriaAttributes>;
-}) {
-  const error = errors?.join(" ");
-
-  return (
-    <div className="space-y-2">
-      <label htmlFor={name} className="block text-sm font-medium tracking-wide">
-        {label}
-      </label>
-      {cloneElement(children, {
-        "aria-invalid": Boolean(error),
-        "aria-describedby": error ? `${name}-error` : undefined,
-      })}
-      {error && (
-        <p
-          id={`${name}-error`}
-          className="text-sm text-destructive"
-          aria-live="polite"
-        >
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function CustomerForm({ action, initialValues, hiddenFields, submitLabel, onSaved }: CustomerFormProps) {
   const [state, formAction, pending] = useActionState(async (prevState: CustomerFormState, formData: FormData) => {
@@ -71,141 +36,146 @@ export function CustomerForm({ action, initialValues, hiddenFields, submitLabel,
   const values = state.values ?? initialValues;
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} className="min-w-0 space-y-6">
       {Object.entries(hiddenFields ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Field label="Type" name="type" errors={state.fieldErrors?.type}>
-        <select
-          key={pending ? "pending" : "idle"}
-          id="type"
-          name="type"
-          defaultValue={type}
-          onChange={(event) => setType(event.target.value)}
-          className={INPUT_CLASS_NAME}
-        >
-          <option value="C">Client</option>
-          <option value="B">Business</option>
-        </select>
-      </Field>
+      <SelectInput
+        label="Type"
+        error={state.fieldErrors?.type?.join(" ")}
+        key={pending ? "pending" : "idle"}
+        id="type"
+        name="type"
+        defaultValue={type}
+        onChange={(event) => setType(event.target.value)}
+        options={[
+          { value: "C", label: "Client" },
+          { value: "B", label: "Business" },
+        ]}
+      />
 
-      <Field label="Email" name="email" errors={state.fieldErrors?.email}>
-        <input
-          key={values?.email}
-          defaultValue={values?.email}
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          className={INPUT_CLASS_NAME}
-        />
-      </Field>
+      <TextInput
+        label="Email"
+        error={state.fieldErrors?.email?.join(" ")}
+        key={values?.email}
+        defaultValue={values?.email}
+        id="email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        required
+      />
 
       {type === "C" ? (
         <>
-          <Field label="First name" name="first_name" errors={state.fieldErrors?.first_name}>
-            <input
-              key={values?.first_name}
-              defaultValue={values?.first_name}
-              id="first_name"
-              name="first_name"
-              type="text"
-              required
-              className={INPUT_CLASS_NAME}
-            />
-          </Field>
-
-          <Field label="Last name" name="last_name" errors={state.fieldErrors?.last_name}>
-            <input
-              key={values?.last_name}
-              defaultValue={values?.last_name}
-              id="last_name"
-              name="last_name"
-              type="text"
-              required
-              className={INPUT_CLASS_NAME}
-            />
-          </Field>
-
-          <Field label="Date of birth" name="dob" errors={state.fieldErrors?.dob}>
-            <input
-              key={values?.dob}
-              defaultValue={values?.dob}
-              id="dob"
-              name="dob"
-              type="date"
-              ref={(input) => {
-                if (!input) return;
-                const today = new Date();
-                const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
-                const year = maxDate.getFullYear();
-                const month = String(maxDate.getMonth() + 1).padStart(2, "0");
-                const day = String(maxDate.getDate()).padStart(2, "0");
-                input.max = `${year}-${month}-${day}`;
-              }}
-              required
-              className={INPUT_CLASS_NAME}
-            />
-          </Field>
-
-          <Field label="Gender" name="gender" errors={state.fieldErrors?.gender}>
-            <select
-              key={values?.gender}
-              defaultValue={values?.gender}
-              id="gender"
-              name="gender"
-              required
-              className={INPUT_CLASS_NAME}
-            >
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-              <option value="not_specified">Not specified</option>
-            </select>
-          </Field>
-
-          <Field label="Politically exposed person" name="is_pep" errors={state.fieldErrors?.is_pep}>
-            <input
-              key={values?.is_pep}
-              defaultChecked={values?.is_pep === "on"}
-              id="is_pep"
-              name="is_pep"
-              type="checkbox"
-            />
-          </Field>
-        </>
-      ) : (
-        <Field label="Nick" name="nick" errors={state.fieldErrors?.nick}>
-          <input
-            key={values?.nick}
-            defaultValue={values?.nick}
-            id="nick"
-            name="nick"
+          <TextInput
+            label="First name"
+            error={state.fieldErrors?.first_name?.join(" ")}
+            key={values?.first_name}
+            defaultValue={values?.first_name}
+            id="first_name"
+            name="first_name"
             type="text"
             required
-            className={INPUT_CLASS_NAME}
           />
-        </Field>
+
+          <TextInput
+            label="Last name"
+            error={state.fieldErrors?.last_name?.join(" ")}
+            key={values?.last_name}
+            defaultValue={values?.last_name}
+            id="last_name"
+            name="last_name"
+            type="text"
+            required
+          />
+
+          <TextInput
+            label="Date of birth"
+            error={state.fieldErrors?.dob?.join(" ")}
+            key={values?.dob}
+            defaultValue={values?.dob}
+            id="dob"
+            name="dob"
+            type="date"
+            ref={(input) => {
+              if (!input) return;
+              const today = new Date();
+              const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+              const year = maxDate.getFullYear();
+              const month = String(maxDate.getMonth() + 1).padStart(2, "0");
+              const day = String(maxDate.getDate()).padStart(2, "0");
+              input.max = `${year}-${month}-${day}`;
+            }}
+            required
+          />
+
+          <SelectInput
+            label="Gender"
+            error={state.fieldErrors?.gender?.join(" ")}
+            key={values?.gender}
+            defaultValue={values?.gender}
+            id="gender"
+            name="gender"
+            required
+            options={[
+              { value: "male", label: "Male" },
+              { value: "female", label: "Female" },
+              { value: "other", label: "Other" },
+              { value: "not_specified", label: "Not specified" },
+            ]}
+          />
+
+          <div className="min-w-0 space-y-2">
+            <label htmlFor="is_pep" className="flex min-h-11 items-center gap-3 text-sm font-medium text-foreground">
+              <input
+                key={values?.is_pep}
+                defaultChecked={values?.is_pep === "on"}
+                id="is_pep"
+                name="is_pep"
+                type="checkbox"
+                aria-invalid={Boolean(state.fieldErrors?.is_pep?.join(" "))}
+                aria-describedby={state.fieldErrors?.is_pep?.join(" ") ? "is_pep-error" : undefined}
+                className="size-5 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              />
+              Politically exposed person
+            </label>
+            {state.fieldErrors?.is_pep?.join(" ") && (
+              <p id="is_pep-error" aria-live="polite" className="text-sm text-destructive">
+                {state.fieldErrors.is_pep.join(" ")}
+              </p>
+            )}
+          </div>
+        </>
+      ) : (
+        <TextInput
+          label="Nick"
+          error={state.fieldErrors?.nick?.join(" ")}
+          key={values?.nick}
+          defaultValue={values?.nick}
+          id="nick"
+          name="nick"
+          type="text"
+          required
+        />
       )}
 
       {state.formError && (
         <p
           role="alert"
-          className="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-2xl border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {state.formError}
         </p>
       )}
 
-      <button
+      <PrimaryButton
         type="submit"
-        disabled={pending}
-        aria-busy={pending}
-        className="h-11 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait motion-reduce:transition-none"
+        pending={pending}
+        pendingLabel={submitLabel ? "Saving…" : "Creating customer…"}
       >
-        {pending ? (submitLabel ? "Saving…" : "Creating customer…") : (submitLabel ?? "Create customer")}
-      </button>
+        {submitLabel ?? "Create customer"}
+      </PrimaryButton>
     </form>
   );
 }

@@ -76,8 +76,8 @@ export function CustomerSearchBox({ searchAction, value, onSelect }: CustomerSea
   }
 
   return (
-    <div className="relative">
-      <label className="flex flex-col gap-1">
+    <div className="relative min-w-0">
+      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium text-foreground">
         Customer
         <input
           role="combobox"
@@ -110,11 +110,11 @@ export function CustomerSearchBox({ searchAction, value, onSelect }: CustomerSea
               selectCustomer(matches[activeIndex]);
             }
           }}
-          className="h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="min-h-11 w-full min-w-0 rounded-full border border-border bg-muted px-4 py-2.5 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         />
       </label>
       {matches.length > 0 && (
-        <ul id={listId} role="listbox" aria-label="Customers" className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-md border border-border bg-card shadow-md">
+        <ul id={listId} role="listbox" aria-label="Customers" className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-3xl border border-border bg-card shadow-md">
           {matches.map((customer, index) => (
             <li key={customer.id} role="presentation">
               <button
@@ -124,7 +124,7 @@ export function CustomerSearchBox({ searchAction, value, onSelect }: CustomerSea
                 aria-selected={index === activeIndex}
                 tabIndex={-1}
                 onClick={() => selectCustomer(customer)}
-                className={`w-full cursor-pointer px-3 py-3 text-left text-sm hover:bg-muted ${index === activeIndex ? "bg-muted" : ""}`}
+                className={`min-h-11 w-full cursor-pointer break-all px-4 py-3 text-left text-sm hover:bg-muted ${index === activeIndex ? "bg-muted" : ""}`}
               >
                 {customer.email}
               </button>
@@ -134,7 +134,7 @@ export function CustomerSearchBox({ searchAction, value, onSelect }: CustomerSea
       )}
       {searchError && <p role="status" className="mt-2 text-sm text-muted-foreground">Could not search customers. Please try again.</p>}
       {(value || text) && (
-        <button type="button" onClick={() => selectCustomer(null)} className="mt-2 min-h-11 cursor-pointer rounded-sm text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground">
+        <button type="button" onClick={() => selectCustomer(null)} className="mt-2 min-h-11 cursor-pointer rounded-full border border-border bg-muted px-4 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary">
           Clear customer
         </button>
       )}
