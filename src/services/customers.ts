@@ -10,6 +10,12 @@ type CreateCustomerOperation = paths["/admin/customers"]["post"];
 type CreateCustomerBody = CreateCustomerOperation["requestBody"]["content"]["application/json"];
 type CreateCustomerResponse = CreateCustomerOperation["responses"][201]["content"]["application/json"];
 
+type GetCustomerResponse = paths["/admin/customers/{customer}"]["get"]["responses"][200]["content"]["application/json"];
+
+export function getCustomer(token: string, id: string): Promise<GetCustomerResponse["data"]> {
+  return apiRequest<GetCustomerResponse["data"]>(`/admin/customers/${encodeURIComponent(id)}`, { token });
+}
+
 type UpdateCustomerOperation = paths["/admin/customers/{customer}"]["patch"];
 type UpdateCustomerBody = UpdateCustomerOperation["requestBody"]["content"]["application/json"];
 type UpdateCustomerResponse = UpdateCustomerOperation["responses"][200]["content"]["application/json"];

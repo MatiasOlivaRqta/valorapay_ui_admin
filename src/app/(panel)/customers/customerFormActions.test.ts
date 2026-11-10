@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/services/apiClient";
 
-const { createCustomer, updateCustomer } = vi.hoisted(() => ({
+const { createCustomer, updateCustomer, redirect } = vi.hoisted(() => ({
   createCustomer: vi.fn(),
   updateCustomer: vi.fn(),
+  redirect: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -13,10 +14,10 @@ vi.mock("@/app/requireAdminSession", () => ({
   withAdminSession: (callback: (token: string) => Promise<unknown>) => callback("token"),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("next/navigation", () => ({ redirect: vi.fn(), unstable_rethrow: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect, unstable_rethrow: vi.fn() }));
 
 import { createCustomerAction } from "./new/actions";
-import { updateCustomerAction } from "./actions";
+import { updateCustomerAction } from "./[id]/edit/actions";
 
 function minorFormData(): FormData {
   const formData = new FormData();
@@ -65,20 +66,20 @@ describe("the edit action and the confirmation email", () => {
     vi.clearAllMocks();
   });
 
-  it("returns the notice when the confirmation link was sent", async () => {
+  it("goes back to the list with the email notice when the confirmation link was sent", async () => {
     updateCustomer.mockResolvedValue({ confirmation_link_sent: true });
 
-    const state = await updateCustomerAction({}, minorFormData());
+    await updateCustomerAction({}, minorFormData());
 
-    expect(state).toEqual({ saved: true, notice: "A confirmation link was sent to the new email." });
+    expect(redirect).toHaveBeenCalledWith("/customers?email=changed");
   });
 
-  it("returns no notice when no confirmation link was sent", async () => {
+  it("goes back to the list without notice when no confirmation link was sent", async () => {
     updateCustomer.mockResolvedValue({ confirmation_link_sent: false });
 
-    const state = await updateCustomerAction({}, minorFormData());
+    await updateCustomerAction({}, minorFormData());
 
-    expect(state).toEqual({ saved: true });
+    expect(redirect).toHaveBeenCalledWith("/customers");
   });
 
   it("shows the delivery error and keeps what the admin typed", async () => {
@@ -88,5 +89,6 @@ describe("the edit action and the confirmation email", () => {
 
     expect(state.formError).toBe("The confirmation email could not be sent. Please try again.");
     expect(state.values?.email).toBe("alex@example.com");
+    expect(redirect).not.toHaveBeenCalled();
   });
 });

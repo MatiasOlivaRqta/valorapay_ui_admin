@@ -3,7 +3,7 @@ import { withAdminSession } from "@/app/requireAdminSession";
 import { CustomersTable } from "@/components/CustomersTable";
 import { Pagination } from "@/components/Pagination";
 import { listCustomers } from "@/services/customers";
-import { deactivateCustomerAction, reactivateCustomerAction, resendVerificationEmailAction, updateCustomerAction } from "./actions";
+import { deactivateCustomerAction, reactivateCustomerAction, resendVerificationEmailAction } from "./actions";
 
 type CustomersListProps = {
   searchParams: Promise<{
@@ -43,7 +43,7 @@ export async function CustomersList({ searchParams }: CustomersListProps) {
 
   return (
     <>
-      <CustomersTable customers={customers.data} total={customers.meta.total} search={search} filtered={Boolean(deleted || transfer || active)} resendAction={resendVerificationEmailAction} deactivateAction={deactivateCustomerAction} reactivateAction={reactivateCustomerAction} editAction={updateCustomerAction} />
+      <CustomersTable customers={customers.data} total={customers.meta.total} search={search} filtered={Boolean(deleted || transfer || active)} resendAction={resendVerificationEmailAction} deactivateAction={deactivateCustomerAction} reactivateAction={reactivateCustomerAction} />
       <Pagination current_page={customers.meta.current_page} last_page={customers.meta.last_page} search={search} deleted={deleted} transfer={transfer} active={active} />
     </>
   );
