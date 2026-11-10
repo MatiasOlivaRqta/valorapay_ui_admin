@@ -6,7 +6,7 @@ test("admin creates a customer and sees it in the list with the link pending", a
   await page.getByRole("link", { name: "New customer" }).click();
   await expect(page).toHaveURL(/\/customers\/new$/);
 
-  await page.getByLabel("Type").selectOption("B");
+  await page.getByRole("radio", { name: "Business" }).check();
   await page.getByLabel("Email").fill("acme@valorepay.test");
   await page.getByLabel("Nick").fill("Acme");
   await page.getByRole("button", { name: "Create customer" }).click();
@@ -20,7 +20,7 @@ test("admin creates a customer and sees it in the list with the link pending", a
 test("the form shows the error when the email is already used", async ({ page }) => {
   await page.goto("/customers/new");
 
-  await page.getByLabel("Type").selectOption("B");
+  await page.getByRole("radio", { name: "Business" }).check();
   await page.getByLabel("Email").fill("acme@valorepay.test");
   await page.getByLabel("Nick").fill("Acme Two");
   await page.getByRole("button", { name: "Create customer" }).click();
@@ -75,12 +75,13 @@ test("admin edits a customer from the row and sees the change in the table", asy
   await page.goto("/customers?search=acme%40valorepay.test");
   const row = page.getByRole("row").filter({ hasText: "acme@valorepay.test" });
 
-  await row.getByRole("button", { name: "Edit" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByLabel("Nick")).toHaveValue("Acme");
-  await dialog.getByLabel("Nick").fill("Acme Corp");
-  await dialog.getByRole("button", { name: "Save changes" }).click();
+  await row.getByRole("link", { name: "Edit" }).click();
+  await page.waitForURL("**/customers/*/edit");
+  await expect(page.getByLabel("Nick")).toHaveValue("Acme");
+  await page.getByLabel("Nick").fill("Acme Corp");
+  await page.getByRole("button", { name: "Save changes" }).click();
 
-  await expect(dialog).toHaveCount(0);
+  await page.waitForURL((url) => url.pathname === "/customers");
+  await page.goto("/customers?search=acme%40valorepay.test");
   await expect(row.getByRole("cell", { name: "Acme Corp", exact: true })).toBeVisible();
 });

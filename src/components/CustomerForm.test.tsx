@@ -19,7 +19,7 @@ describe("CustomerForm", () => {
   it("shows only the nick for type B", () => {
     render(<CustomerForm action={action} />);
 
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "B" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Business" }));
 
     expect(screen.getByLabelText("Nick")).toBeInTheDocument();
     expect(screen.queryByLabelText("First name")).not.toBeInTheDocument();
@@ -32,14 +32,14 @@ describe("CustomerForm", () => {
       fieldErrors: { email: ["The email has already been taken."] },
     });
     render(<CustomerForm action={failingAction} />);
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "B" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Business" }));
 
     fireEvent.submit(screen.getByRole("button", { name: "Create customer" }).closest("form") as HTMLFormElement);
 
     expect(await screen.findByText("The email has already been taken.")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Email")).toHaveValue("taken@valorepay.test");
-    expect(screen.getByLabelText("Type")).toHaveValue("B");
+    expect(screen.getByRole("radio", { name: "Business" })).toBeChecked();
     expect(screen.getByLabelText("Nick")).toHaveValue("Acme");
   });
 

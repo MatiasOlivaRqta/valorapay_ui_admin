@@ -1,3 +1,5 @@
+import type { ChangeEventHandler } from "react";
+
 type SegmentedControlProps = {
   id: string;
   label: string;
@@ -5,9 +7,10 @@ type SegmentedControlProps = {
   defaultValue: string;
   options: { value: string; label: string }[];
   error?: string;
+  onChange?: ChangeEventHandler<HTMLInputElement>;
 };
 
-export function SegmentedControl({ id, label, name, defaultValue, options, error }: SegmentedControlProps) {
+export function SegmentedControl({ id, label, name, defaultValue, options, error, onChange }: SegmentedControlProps) {
   return (
     <div className="min-w-0 space-y-2">
       <p id={`${id}-label`} className="text-sm font-medium text-foreground">{label}</p>
@@ -24,6 +27,7 @@ export function SegmentedControl({ id, label, name, defaultValue, options, error
             className="relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-3 py-2 text-sm font-medium text-muted-foreground has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-card"
           >
             <input
+              onChange={onChange}
               type="radio"
               name={name}
               value={option.value}

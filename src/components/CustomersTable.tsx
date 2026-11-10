@@ -1,8 +1,6 @@
 import type { components } from "@/types/api";
-import type { ComponentProps } from "react";
 import { StatusPill } from "./StatusPill";
-import type { CustomerForm } from "./CustomerForm";
-import { EditCustomerButton } from "./EditCustomerButton";
+import { IconButton } from "./IconButton";
 import { DeactivateCustomerButton, type DeactivateCustomerState } from "./DeactivateCustomerButton";
 import { ReactivateCustomerButton, type ReactivateCustomerState } from "./ReactivateCustomerButton";
 import { ResendVerificationEmailButton, type ResendVerificationEmailState } from "./ResendVerificationEmailButton";
@@ -10,7 +8,6 @@ import { ResendVerificationEmailButton, type ResendVerificationEmailState } from
 type CustomersTableProps = {
   customers: components["schemas"]["CustomerResource"][];
   total: number;
-  editAction: ComponentProps<typeof CustomerForm>["action"];
   reactivateAction: (
     prevState: ReactivateCustomerState,
     formData: FormData,
@@ -43,7 +40,7 @@ function getEmptyMessage(search?: string, filtered?: boolean) {
   return "No customers yet.";
 }
 
-export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction, reactivateAction, editAction }: CustomersTableProps) {
+export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction, reactivateAction }: CustomersTableProps) {
   return (
     <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
       <p className="border-b border-border px-6 py-4 text-sm text-muted-foreground">
@@ -91,7 +88,12 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                   <td className="px-6 py-4">
                     <div className="flex flex-nowrap items-center gap-1">
                       {!customer.deleted_at && (
-                        <EditCustomerButton customer={customer} action={editAction} />
+                        <IconButton label="Edit" href={`/customers/${customer.id}/edit`} icon={
+                          <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m16 3 5 5-12 12-6 1 1-6L16 3Z" />
+                            <path d="m14 5 5 5" />
+                          </svg>
+                        } />
                       )}
                       {customer.deleted_at && (
                         <ReactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={reactivateAction} />

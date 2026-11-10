@@ -17,17 +17,18 @@ type CustomersPageProps = {
     transfer?: string | string[];
     active?: string | string[];
     link?: string | string[];
+    email?: string | string[];
   }>;
 };
 
 async function PendingLinkNotice({ searchParams }: CustomersPageProps) {
-  const { link } = await searchParams;
+  const { link, email } = await searchParams;
 
-  if (link !== "pending") return null;
+  if (link !== "pending" && email !== "changed") return null;
 
   return (
     <p role="status" className="mt-6 rounded-3xl border border-border bg-card px-4 py-3 text-sm">
-      The customer was created, but the verification link is pending.
+      {email === "changed" ? "A confirmation link was sent to the new email." : "The customer was created, but the verification link is pending."}
     </p>
   );
 }
