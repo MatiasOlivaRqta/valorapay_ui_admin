@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CustomerFilters } from "@/components/CustomerFilters";
 import { CustomerSearch } from "@/components/CustomerSearch";
-import { CustomersHeader, HeaderSkeleton } from "./CustomersHeader";
 import { CustomersList } from "./CustomersList";
 
 export const metadata: Metadata = {
@@ -59,9 +58,6 @@ function TableSkeleton() {
 export default function CustomersPage({ searchParams }: CustomersPageProps) {
   return (
     <div className="min-h-dvh bg-background">
-      <Suspense fallback={<HeaderSkeleton />}>
-        <CustomersHeader />
-      </Suspense>
       <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">
           Customers

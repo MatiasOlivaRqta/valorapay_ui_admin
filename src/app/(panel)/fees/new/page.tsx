@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { FeeForm } from "@/components/FeeForm";
-import { CustomersHeader, HeaderSkeleton } from "../../customers/CustomersHeader";
 import { createFeeAction } from "./actions";
 import { searchActiveCustomersAction } from "../actions";
 
@@ -12,9 +10,6 @@ export const metadata: Metadata = {
 export default function NewFeePage() {
   return (
     <div className="min-h-dvh bg-background">
-      <Suspense fallback={<HeaderSkeleton />}>
-        <CustomersHeader />
-      </Suspense>
       <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">
           Fees
