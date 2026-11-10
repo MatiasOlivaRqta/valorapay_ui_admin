@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { TextInput } from "./TextInput";
+import { PrimaryButton } from "./PrimaryButton";
 import { RecoveryCodesList } from "./RecoveryCodesList";
 
 export type TwoFactorCodeFormState = {
@@ -24,8 +26,6 @@ type TwoFactorCodeFormProps = {
 };
 
 const INITIAL_STATE: TwoFactorCodeFormState = {};
-const INPUT_CLASS_NAME =
-  "h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive";
 
 export function TwoFactorCodeForm({
   action,
@@ -51,7 +51,7 @@ export function TwoFactorCodeForm({
         </p>
         <Link
           href="/"
-          className="text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-foreground"
+          className="text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary"
         >
           Continue to administration
         </Link>
@@ -62,54 +62,39 @@ export function TwoFactorCodeForm({
   return (
     <form action={formAction} className="space-y-6">
       {qrCode && (
-        <Image
-          src={qrCode}
-          alt="QR code to scan with your authenticator app"
-          width={256}
-          height={256}
-          unoptimized
-        />
+        <div className="mx-auto w-fit max-w-full rounded-2xl bg-white p-4">
+          <Image
+            src={qrCode}
+            alt="QR code to scan with your authenticator app"
+            width={256}
+            height={256}
+            unoptimized
+            className="h-auto max-w-full"
+          />
+        </div>
       )}
-      <div className="space-y-2">
-        <label
-          htmlFor="code"
-          className="block text-sm font-medium tracking-wide"
-        >
-          {recoveryCodeMode ? "Recovery code" : "Authentication code"}
-        </label>
-        <input
-          key={recoveryCodeMode ? "recovery" : "authenticator"}
-          id="code"
-          name="code"
-          type="text"
-          inputMode={recoveryCodeMode ? "text" : "numeric"}
-          autoComplete={recoveryCodeMode ? "off" : "one-time-code"}
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder={recoveryCodeMode ? "xxxxx-xxxxx" : undefined}
-          pattern={recoveryCodeMode ? "[a-z0-9]{5}-[a-z0-9]{5}" : "\\d{6}"}
-          maxLength={recoveryCodeMode ? 11 : 6}
-          required
-          aria-invalid={Boolean(codeError)}
-          aria-describedby={codeError ? "code-error" : undefined}
-          className={INPUT_CLASS_NAME}
-        />
-        {codeError && (
-          <p
-            id="code-error"
-            className="text-sm text-destructive"
-            aria-live="polite"
-          >
-            {codeError}
-          </p>
-        )}
-      </div>
+      <TextInput
+        key={recoveryCodeMode ? "recovery" : "authenticator"}
+        id="code"
+        label={recoveryCodeMode ? "Recovery code" : "Authentication code"}
+        name="code"
+        type="text"
+        inputMode={recoveryCodeMode ? "text" : "numeric"}
+        autoComplete={recoveryCodeMode ? "off" : "one-time-code"}
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder={recoveryCodeMode ? "xxxxx-xxxxx" : undefined}
+        pattern={recoveryCodeMode ? "[a-z0-9]{5}-[a-z0-9]{5}" : "\\d{6}"}
+        maxLength={recoveryCodeMode ? 11 : 6}
+        required
+        error={codeError}
+      />
       {allowRecoveryCode && (
         <button
           type="button"
           disabled={pending}
           onClick={() => setUseRecoveryCode(!useRecoveryCode)}
-          className="cursor-pointer text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait"
+          className="cursor-pointer text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait"
         >
           {recoveryCodeMode
             ? "Use your authenticator app"
@@ -119,19 +104,14 @@ export function TwoFactorCodeForm({
       {state.formError && (
         <p
           role="alert"
-          className="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {state.formError}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        aria-busy={pending}
-        className="h-11 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait motion-reduce:transition-none"
-      >
-        {pending ? "Verifying…" : "Verify"}
-      </button>
+      <PrimaryButton type="submit" pending={pending} pendingLabel="Verifying…">
+        Verify
+      </PrimaryButton>
     </form>
   );
 }
