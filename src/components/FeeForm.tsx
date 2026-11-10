@@ -1,7 +1,9 @@
 "use client";
 
-import { cloneElement, useActionState, useState } from "react";
-import type { AriaAttributes, ReactElement } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { SegmentedControl } from "./SegmentedControl";
+import { TextInput } from "./TextInput";
+import { PrimaryButton } from "./PrimaryButton";
 import { CustomerSearchBox } from "./CustomerSearchBox";
 import type { CustomerMatch } from "./CustomerSearchBox";
 
@@ -18,46 +20,18 @@ type FeeFormProps = {
 };
 
 const INITIAL_STATE: FeeFormState = {};
-const INPUT_CLASS_NAME =
-  "h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive";
-
-function Field({
-  label,
-  name,
-  errors,
-  children,
-}: {
-  label: string;
-  name: string;
-  errors?: string[];
-  children: ReactElement<AriaAttributes>;
-}) {
-  const error = errors?.join(" ");
-
-  return (
-    <div className="space-y-2">
-      <label htmlFor={name} className="block text-sm font-medium tracking-wide">
-        {label}
-      </label>
-      {cloneElement(children, {
-        "aria-invalid": Boolean(error),
-        "aria-describedby": error ? `${name}-error` : undefined,
-      })}
-      {error && (
-        <p id={`${name}-error`} className="text-sm text-destructive" aria-live="polite">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function FeeForm({ action, searchAction }: FeeFormProps) {
   const [formKey, setFormKey] = useState(0);
   const [customer, setCustomer] = useState<CustomerMatch | null>(null);
+  const [showSaved, setShowSaved] = useState(false);
+
+  useEffect(() => () => setShowSaved(false), []);
+
   const [state, formAction, pending] = useActionState(
     async (prevState: FeeFormState, formData: FormData) => {
       const nextState = await action(prevState, formData);
+      setShowSaved(Boolean(nextState.saved));
       if (nextState.saved) {
         setFormKey((key) => key + 1);
         setCustomer(null);
@@ -72,9 +46,27 @@ export function FeeForm({ action, searchAction }: FeeFormProps) {
   const values = state.values;
 
   return (
-    <form key={formKey} action={formAction} className="space-y-6">
+    <form key={formKey} action={formAction} className="min-w-0 space-y-6">
+      {state.saved && showSaved && (
+        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success/15 px-4 py-3 text-sm text-success">
+          <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 3 3 5-6" />
+          </svg>
+          Fee created.
+        </p>
+      )}
       <div className="space-y-2">
-        <CustomerSearchBox searchAction={searchAction} value={customer} onSelect={setCustomer} />
+        <div className="relative [&_input[role=combobox]]:pl-11">
+          <CustomerSearchBox searchAction={searchAction} value={customer} onSelect={setCustomer} />
+          <span aria-hidden="true" className="pointer-events-none absolute left-4 top-7 flex h-11 items-center text-muted-foreground">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+          </span>
+        </div>
+        <p className="text-sm text-muted-foreground">Leave empty to create the default fee for every customer.</p>
         <input type="hidden" name="customer_id" value={customer?.id ?? ""} />
         <input type="hidden" name="customer_email" value={customer?.email ?? ""} />
         {state.fieldErrors?.customer_id && (
@@ -84,78 +76,70 @@ export function FeeForm({ action, searchAction }: FeeFormProps) {
         )}
       </div>
 
-      <Field label="Type" name="type" errors={state.fieldErrors?.type}>
-        <select
-          key={values?.type}
-          id="type"
-          name="type"
-          defaultValue={values?.type ?? "DEP"}
-          className={INPUT_CLASS_NAME}
-        >
-          <option value="DEP">Deposit</option>
-          <option value="WDW">Withdrawal</option>
-        </select>
-      </Field>
+      <SegmentedControl
+        label="Type"
+        error={state.fieldErrors?.type?.join(" ")}
+        key={values?.type}
+        id="type"
+        name="type"
+        defaultValue={values?.type ?? "DEP"}
+        options={[
+          { value: "DEP", label: "Deposit" },
+          { value: "WDW", label: "Withdrawal" },
+        ]}
+      />
 
-      <Field label="Method" name="method" errors={state.fieldErrors?.method}>
-        <select
-          key={values?.method}
-          id="method"
-          name="method"
-          defaultValue={values?.method ?? "cvu"}
-          className={INPUT_CLASS_NAME}
-        >
-          <option value="cvu">CVU</option>
-          <option value="card">Card</option>
-          <option value="qr">QR</option>
-        </select>
-      </Field>
+      <SegmentedControl
+        label="Method"
+        error={state.fieldErrors?.method?.join(" ")}
+        key={values?.method}
+        id="method"
+        name="method"
+        defaultValue={values?.method ?? "cvu"}
+        options={[
+          { value: "cvu", label: "CVU" },
+          { value: "card", label: "Card" },
+          { value: "qr", label: "QR" },
+        ]}
+      />
 
-      <Field label="Percentage (%)" name="fee_percentage" errors={state.fieldErrors?.fee_percentage}>
-        <input
-          key={values?.fee_percentage}
-          id="fee_percentage"
-          name="fee_percentage"
-          type="text"
-          inputMode="decimal"
-          defaultValue={values?.fee_percentage ?? "0"}
-          required
-          className={INPUT_CLASS_NAME}
-        />
-      </Field>
-
-      <Field label="Fixed amount ($)" name="fee_fix" errors={state.fieldErrors?.fee_fix}>
-        <input
-          key={values?.fee_fix}
-          id="fee_fix"
-          name="fee_fix"
-          type="text"
-          inputMode="decimal"
-          defaultValue={values?.fee_fix ?? "0"}
-          required
-          className={INPUT_CLASS_NAME}
-        />
-      </Field>
+      <div className="grid grid-cols-2 gap-4">
+        {[
+          { name: "fee_percentage", label: "Percentage (%)", symbol: "%" },
+          { name: "fee_fix", label: "Fixed amount ($)", symbol: "$" },
+        ].map(({ name, label, symbol }) => (
+          <div key={name} className="relative min-w-0">
+            <TextInput
+              label={label}
+              error={state.fieldErrors?.[name]?.join(" ")}
+              key={values?.[name]}
+              id={name}
+              name={name}
+              type="text"
+              inputMode="decimal"
+              defaultValue={values?.[name] ?? "0"}
+              className="h-14 pr-10 text-2xl"
+              required
+            />
+            <span aria-hidden="true" className="pointer-events-none absolute right-4 top-7 flex h-14 items-center text-xl text-muted-foreground">
+              {symbol}
+            </span>
+          </div>
+        ))}
+      </div>
 
       {state.formError && (
         <p
           role="alert"
-          className="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {state.formError}
         </p>
       )}
 
-      {state.saved && <p role="status" className="text-sm">Fee created.</p>}
-
-      <button
-        type="submit"
-        disabled={pending}
-        aria-busy={pending}
-        className="h-11 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait motion-reduce:transition-none"
-      >
+      <PrimaryButton type="submit" pending={pending} pendingLabel="Create fee">
         Create fee
-      </button>
+      </PrimaryButton>
     </form>
   );
 }

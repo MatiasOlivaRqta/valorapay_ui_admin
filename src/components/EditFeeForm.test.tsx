@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { EditFeeForm } from "./EditFeeForm";
 
@@ -83,5 +83,49 @@ describe("EditFeeForm", () => {
     submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Only active fees can be edited.");
+  });
+});
+
+describe("EditFeeForm confirmation sheet", () => {
+  it("hides the Confirm changes sheet on load, opens it with Save changes and closes it with Cancel", () => {
+    render(<EditFeeForm fee={customerFee} action={vi.fn()} />);
+
+    expect(screen.queryByRole("dialog", { name: "Confirm changes" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    const sheet = screen.getByRole("dialog", { name: "Confirm changes" });
+    expect(within(sheet).getByLabelText("Authenticator code")).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Confirm and save" })).toHaveAttribute("type", "submit");
+
+    fireEvent.click(within(sheet).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog", { name: "Confirm changes" })).not.toBeInTheDocument();
+  });
+});
+
+describe("EditFeeForm amount errors from the server", () => {
+  it("closes the Confirm changes sheet so the percentage error is visible", async () => {
+    const action = vi.fn().mockResolvedValue({
+      values: { fee_percentage: "1.505", fee_fix: "10.00" },
+      fieldErrors: { fee_percentage: ["Enter a percentage between 0 and 100 with up to 2 decimals."] },
+    });
+    render(<EditFeeForm fee={customerFee} action={action} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    submit();
+
+    expect(await screen.findByText("Enter a percentage between 0 and 100 with up to 2 decimals.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Confirm changes" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Percentage (%)")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("keeps the sheet open when only the code is wrong", async () => {
+    const action = vi.fn().mockResolvedValue({ fieldErrors: { code: ["The code is invalid."] } });
+    render(<EditFeeForm fee={customerFee} action={action} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    submit();
+
+    expect(await screen.findByText("The code is invalid.")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Confirm changes" })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Activity } from "react";
 import { FeeForm } from "./FeeForm";
 
 function submit() {
@@ -68,12 +69,22 @@ describe("FeeForm customer", () => {
   });
 });
 
+function optionValues(group: string) {
+  return within(screen.getByRole("radiogroup", { name: group }))
+    .getAllByRole("radio")
+    .map((radio) => (radio as HTMLInputElement).value);
+}
+
+function selectedValue(group: string) {
+  return (within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", { checked: true }) as HTMLInputElement).value;
+}
+
 describe("FeeForm", () => {
   it("offers the allowed types and methods", () => {
     render(<FeeForm action={vi.fn()} searchAction={vi.fn()} />);
 
-    const typeOptions = Array.from((screen.getByLabelText("Type") as HTMLSelectElement).options).map((option) => option.value);
-    const methodOptions = Array.from((screen.getByLabelText("Method") as HTMLSelectElement).options).map((option) => option.value);
+    const typeOptions = optionValues("Type");
+    const methodOptions = optionValues("Method");
 
     expect(typeOptions).toEqual(["DEP", "WDW"]);
     expect(methodOptions).toEqual(["cvu", "card", "qr"]);
@@ -93,8 +104,8 @@ describe("FeeForm", () => {
     expect(await screen.findByText("Enter a percentage between 0 and 100 with up to 2 decimals.")).toBeInTheDocument();
     expect(screen.getByLabelText("Percentage (%)")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Percentage (%)")).toHaveValue("1.505");
-    expect(screen.getByLabelText("Type")).toHaveValue("WDW");
-    expect(screen.getByLabelText("Method")).toHaveValue("qr");
+    expect(selectedValue("Type")).toBe("WDW");
+    expect(selectedValue("Method")).toBe("qr");
   });
 
   it("shows the form error", async () => {
@@ -111,15 +122,32 @@ describe("FeeForm", () => {
   it("shows the success message and clears the form after saving", async () => {
     const action = vi.fn().mockResolvedValue({ saved: true });
     render(<FeeForm action={action} searchAction={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "WDW" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Withdrawal" }));
     fireEvent.change(screen.getByLabelText("Percentage (%)"), { target: { value: "1.50" } });
     fireEvent.change(screen.getByLabelText("Fixed amount ($)"), { target: { value: "10.00" } });
 
     submit();
 
     expect(await screen.findByRole("status")).toHaveTextContent("Fee created.");
-    expect(screen.getByLabelText("Type")).toHaveValue("DEP");
+    expect(selectedValue("Type")).toBe("DEP");
     expect(screen.getByLabelText("Percentage (%)")).toHaveValue("0");
     expect(screen.getByLabelText("Fixed amount ($)")).toHaveValue("0");
+  });
+});
+
+describe("FeeForm success message after navigating away", () => {
+  it("does not show Fee created. again when the page is hidden and shown again", async () => {
+    const action = vi.fn().mockResolvedValue({ saved: true });
+    const { rerender } = render(
+      <Activity mode="visible"><FeeForm action={action} searchAction={vi.fn()} /></Activity>,
+    );
+
+    submit();
+    expect(await screen.findByRole("status")).toHaveTextContent("Fee created.");
+
+    rerender(<Activity mode="hidden"><FeeForm action={action} searchAction={vi.fn()} /></Activity>);
+    rerender(<Activity mode="visible"><FeeForm action={action} searchAction={vi.fn()} /></Activity>);
+
+    expect(screen.queryByText("Fee created.")).not.toBeInTheDocument();
   });
 });

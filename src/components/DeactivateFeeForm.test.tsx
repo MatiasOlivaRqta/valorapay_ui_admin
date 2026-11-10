@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DeactivateFeeForm } from "./DeactivateFeeForm";
 
@@ -36,5 +36,21 @@ describe("DeactivateFeeForm", () => {
     submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("This fee is already inactive.");
+  });
+});
+
+describe("DeactivateFeeForm confirmation sheet", () => {
+  it("hides the Deactivate fee sheet on load, opens it with the icon and closes it with Cancel", () => {
+    render(<DeactivateFeeForm action={vi.fn()} />);
+
+    expect(screen.queryByRole("dialog", { name: "Deactivate fee" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Deactivate fee" }));
+    const sheet = screen.getByRole("dialog", { name: "Deactivate fee" });
+    expect(within(sheet).getByLabelText("Authenticator code")).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Deactivate fee" })).toHaveAttribute("type", "submit");
+
+    fireEvent.click(within(sheet).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog", { name: "Deactivate fee" })).not.toBeInTheDocument();
   });
 });

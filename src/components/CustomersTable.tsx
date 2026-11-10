@@ -1,5 +1,6 @@
 import type { components } from "@/types/api";
 import type { ComponentProps } from "react";
+import { StatusPill } from "./StatusPill";
 import type { CustomerForm } from "./CustomerForm";
 import { EditCustomerButton } from "./EditCustomerButton";
 import { DeactivateCustomerButton, type DeactivateCustomerState } from "./DeactivateCustomerButton";
@@ -80,10 +81,9 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                   </td>
                   <td className="px-6 py-4 text-muted-foreground">{customer.email}</td>
                   <td className="px-6 py-4">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${customer.deleted_at ? "bg-destructive/15 text-destructive" : customer.active ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
-                      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                    <StatusPill tone={customer.deleted_at ? "destructive" : customer.active ? "success" : "neutral"}>
                       {getCustomerStatus(customer)}
-                    </span>
+                    </StatusPill>
                   </td>
                   <td className="px-6 py-4">
                     {customer.transfer ? "Yes" : "No"}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState, type AriaRole } from "react";
+import { IconButton } from "./IconButton";
 
 type ConfirmActionButtonProps<State extends { result?: string }> = {
   targetId: string;
@@ -36,17 +37,14 @@ export function ConfirmActionButton<State extends { result?: string }>({
 
   return (
     <div>
-      <button
-        type="button"
-        disabled={pending}
-        aria-busy={pending}
-        aria-label={triggerIcon ? label : undefined}
-        title={triggerIcon ? label : undefined}
-        className={triggerIcon ? `relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait motion-reduce:transition-none ${triggerIcon === "deactivate" ? "text-destructive hover:bg-destructive/15" : "text-muted-foreground hover:bg-muted hover:text-foreground"}` : BUTTON_CLASS_NAME}
-        onClick={() => setOpen(true)}
-      >
-        {triggerIcon ? (
-          <>
+      {triggerIcon ? (
+        <IconButton
+          label={label}
+          tone={triggerIcon === "deactivate" ? "destructive" : "default"}
+          disabled={pending}
+          aria-busy={pending}
+          onClick={() => setOpen(true)}
+          icon={
             <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {triggerIcon === "deactivate" ? (
                 <>
@@ -60,10 +58,13 @@ export function ConfirmActionButton<State extends { result?: string }>({
                 </>
               )}
             </svg>
-            <span className="sr-only">{label}</span>
-          </>
-        ) : label}
-      </button>
+          }
+        />
+      ) : (
+        <button type="button" disabled={pending} aria-busy={pending} className={BUTTON_CLASS_NAME} onClick={() => setOpen(true)}>
+          {label}
+        </button>
+      )}
       {open && (
         <dialog open aria-labelledby={confirmationId} className="fixed inset-0 z-50 m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-border bg-card p-6 text-foreground shadow-lg">
           <p id={confirmationId}>{confirmation}</p>
@@ -83,3 +84,4 @@ export function ConfirmActionButton<State extends { result?: string }>({
     </div>
   );
 }
+

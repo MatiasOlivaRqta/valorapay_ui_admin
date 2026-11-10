@@ -77,9 +77,12 @@ export function CustomerSearchBox({ searchAction, value, onSelect }: CustomerSea
 
   return (
     <div className="relative min-w-0">
-      <label className="flex min-w-0 flex-col gap-2 text-sm font-medium text-foreground">
+      <label htmlFor={`${listId}-input`} className="mb-2 block text-sm font-medium text-foreground">
         Customer
+      </label>
+      <div className="relative">
         <input
+          id={`${listId}-input`}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={matches.length > 0}
@@ -110,9 +113,24 @@ export function CustomerSearchBox({ searchAction, value, onSelect }: CustomerSea
               selectCustomer(matches[activeIndex]);
             }
           }}
-          className="min-h-11 w-full min-w-0 rounded-full border border-border bg-muted px-4 py-2.5 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          className="min-h-11 w-full min-w-0 rounded-full border border-border bg-muted px-4 py-2.5 pr-12 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         />
-      </label>
+        {(value || text) && (
+          <button
+            type="button"
+            aria-label="Clear customer"
+            title="Clear customer"
+            onClick={() => selectCustomer(null)}
+            className="group absolute right-1 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          >
+            <span className="flex size-8 items-center justify-center rounded-full group-hover:bg-border">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </span>
+          </button>
+        )}
+      </div>
       {matches.length > 0 && (
         <ul id={listId} role="listbox" aria-label="Customers" className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-3xl border border-border bg-card shadow-md">
           {matches.map((customer, index) => (
@@ -133,11 +151,6 @@ export function CustomerSearchBox({ searchAction, value, onSelect }: CustomerSea
         </ul>
       )}
       {searchError && <p role="status" className="mt-2 text-sm text-muted-foreground">Could not search customers. Please try again.</p>}
-      {(value || text) && (
-        <button type="button" onClick={() => selectCustomer(null)} className="mt-2 min-h-11 cursor-pointer rounded-full border border-border bg-muted px-4 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary">
-          Clear customer
-        </button>
-      )}
     </div>
   );
 }

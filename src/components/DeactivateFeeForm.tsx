@@ -1,7 +1,10 @@
 "use client";
 
-import { cloneElement, useActionState } from "react";
-import type { AriaAttributes, ReactElement } from "react";
+import { useActionState, useId, useState } from "react";
+import { CodeBoxesInput } from "./CodeBoxesInput";
+import { PrimaryButton } from "./PrimaryButton";
+import { IconButton } from "./IconButton";
+import { useDialogFocusTrap } from "./useDialogFocusTrap";
 
 export type DeactivateFeeFormState = {
   values?: Record<string, string>;
@@ -14,83 +17,65 @@ type DeactivateFeeFormProps = {
 };
 
 const INITIAL_STATE: DeactivateFeeFormState = {};
-const INPUT_CLASS_NAME =
-  "h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive";
-
-function Field({
-  label,
-  name,
-  errors,
-  children,
-}: {
-  label: string;
-  name: string;
-  errors?: string[];
-  children: ReactElement<AriaAttributes>;
-}) {
-  const error = errors?.join(" ");
-
-  return (
-    <div className="space-y-2">
-      <label htmlFor={name} className="block text-sm font-medium tracking-wide">
-        {label}
-      </label>
-      {cloneElement(children, {
-        "aria-invalid": Boolean(error),
-        "aria-describedby": error ? `${name}-error` : undefined,
-      })}
-      {error && (
-        <p id={`${name}-error`} className="text-sm text-destructive" aria-live="polite">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function DeactivateFeeForm({ action }: DeactivateFeeFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
+  const [open, setOpen] = useState(false);
+  const headingId = useId();
+  const dialogRef = useDialogFocusTrap(open, setOpen);
 
   return (
-    <section aria-labelledby="deactivate-fee-heading" className="mt-10 space-y-6 border-t border-border pt-8">
-      <h2 id="deactivate-fee-heading" className="font-display text-2xl font-semibold">
-        Deactivate fee
-      </h2>
-      <form action={formAction} className="space-y-6">
-        <Field label="Authenticator code" name="deactivate-code" errors={state.fieldErrors?.code}>
-          <input
-            key={state.values?.code}
-            id="deactivate-code"
-            name="code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            defaultValue={state.values?.code ?? ""}
-            required
-            className={INPUT_CLASS_NAME}
-          />
-        </Field>
+    <form action={formAction} onSubmit={() => setOpen(true)} className="absolute right-4 top-4 min-w-0 sm:right-8 sm:top-8">
+      <IconButton label="Deactivate fee" tone="destructive" disabled={pending} onClick={() => setOpen(true)} icon={
+        <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m5.6 5.6 12.8 12.8" />
+        </svg>
+      } />
+      {open && <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/50" />}
+      <dialog
+        ref={dialogRef}
+        open={open}
+        aria-modal="true"
+        aria-labelledby={headingId}
+        onCancel={(event) => {
+          event.preventDefault();
+          setOpen(false);
+        }}
+        className="fixed inset-x-0 bottom-0 top-auto z-50 m-0 max-h-[90dvh] w-full max-w-none space-y-6 overflow-y-auto rounded-t-3xl border border-border bg-card p-6 text-foreground shadow-lg sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:h-fit sm:w-[calc(100%-2rem)] sm:max-w-lg sm:rounded-3xl"
+      >
+        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-border sm:hidden" />
+        <div className="flex items-center justify-between gap-4">
+          <h2 id={headingId} className="font-display text-2xl font-semibold">Deactivate fee</h2>
+          <IconButton label="Cancel" onClick={() => setOpen(false)} icon={
+            <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          } />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Enter the 6-digit code from your authenticator app. The fee stops applying to new operations.
+        </p>
+        <CodeBoxesInput
+          error={state.fieldErrors?.code?.join(" ")}
+          key={state.values?.code}
+          id="deactivate-code"
+          defaultValue={state.values?.code ?? ""}
+        />
 
         {state.formError && (
           <p
             role="alert"
-            className="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           >
             {state.formError}
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={pending}
-          aria-busy={pending}
-          className="h-11 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait motion-reduce:transition-none"
-        >
+        <PrimaryButton type="submit" pending={pending} pendingLabel="Deactivate fee">
           Deactivate fee
-        </button>
-      </form>
-    </section>
+        </PrimaryButton>
+      </dialog>
+    </form>
   );
 }
