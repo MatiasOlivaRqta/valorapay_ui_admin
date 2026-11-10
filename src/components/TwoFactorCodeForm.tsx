@@ -89,18 +89,6 @@ export function TwoFactorCodeForm({
         required
         error={codeError}
       />
-      {allowRecoveryCode && (
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => setUseRecoveryCode(!useRecoveryCode)}
-          className="cursor-pointer text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait"
-        >
-          {recoveryCodeMode
-            ? "Use your authenticator app"
-            : "Use a recovery code"}
-        </button>
-      )}
       {state.formError && (
         <p
           role="alert"
@@ -112,6 +100,21 @@ export function TwoFactorCodeForm({
       <PrimaryButton type="submit" pending={pending} pendingLabel="Verifying…">
         Verify
       </PrimaryButton>
+      {allowRecoveryCode && (
+        <p className="flex flex-wrap items-center justify-center gap-x-1 text-center text-sm text-muted-foreground">
+          {recoveryCodeMode ? "Have your phone?" : "Lost your phone?"}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setUseRecoveryCode(!useRecoveryCode)}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full px-2 font-medium text-primary transition-colors duration-150 hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait motion-reduce:transition-none"
+          >
+            {recoveryCodeMode
+              ? "Use your authenticator app"
+              : "Use a recovery code"}
+          </button>
+        </p>
+      )}
     </form>
   );
 }

@@ -11,6 +11,7 @@
   --on-primary: #14171F;
   --accent: #FFC98A;
   --destructive: #FFAFA3;
+  --success: #A8E6A1;
   --muted: #232836;
 }
 
@@ -24,6 +25,7 @@
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-muted: var(--muted);
   --color-ink: #1B1F29;
   --color-on-ink: #ECEEF3;

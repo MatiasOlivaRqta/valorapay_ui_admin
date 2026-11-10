@@ -17,10 +17,10 @@ type PaginationProps = Pick<
 };
 
 const linkClassName =
-  "rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-sm font-medium transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none";
 
 const disabledClassName =
-  "rounded-md border border-border px-3 py-2 text-sm font-medium text-muted-foreground opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground opacity-50";
 
 export function Pagination({ current_page, last_page, search, deleted, transfer, active, pathname = "/customers", customer_id, customer_email, type, method }: PaginationProps) {
   if (last_page <= 1) {

@@ -27,6 +27,7 @@ export function DeactivateCustomerButton({ customerId, customerName, action }: D
       targetId={customerId}
       action={action}
       label="Deactivate"
+      triggerIcon="deactivate"
       pendingLabel="Deactivating…"
       confirmation={`Deactivate ${customerName}? They will lose access.`}
       successResult="deactivated"

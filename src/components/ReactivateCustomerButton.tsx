@@ -27,6 +27,7 @@ export function ReactivateCustomerButton({ customerId, customerName, action }: R
       targetId={customerId}
       action={action}
       label="Reactivate"
+      triggerIcon="reactivate"
       pendingLabel="Reactivating…"
       confirmation={`Reactivate ${customerName}? They will recover access.`}
       successResult="reactivated"

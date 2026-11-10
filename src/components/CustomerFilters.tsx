@@ -40,7 +40,7 @@ export function CustomerFilters() {
   }
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row">
+    <div className="flex min-w-0 flex-col gap-4 rounded-3xl border border-border bg-card p-4 sm:flex-row sm:p-6">
       <FilterSelect
         label="Deleted"
         value={deleted}
