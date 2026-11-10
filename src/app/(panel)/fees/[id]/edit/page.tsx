@@ -6,7 +6,6 @@ import { EditFeeForm } from "@/components/EditFeeForm";
 import { DeactivateFeeForm } from "@/components/DeactivateFeeForm";
 import { ApiError } from "@/services/apiClient";
 import { getFee } from "@/services/fees";
-import { CustomersHeader, HeaderSkeleton } from "../../../customers/CustomersHeader";
 import { deactivateFeeAction, updateFeeAction } from "./actions";
 
 export const metadata: Metadata = {
@@ -62,9 +61,6 @@ async function FeeEditor({ params }: EditFeePageProps) {
 export default function EditFeePage({ params }: EditFeePageProps) {
   return (
     <div className="min-h-dvh bg-background">
-      <Suspense fallback={<HeaderSkeleton />}>
-        <CustomersHeader />
-      </Suspense>
       <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">Fees</p>
         <h1 className="mt-4 font-display text-[44px] leading-tight font-semibold break-words">

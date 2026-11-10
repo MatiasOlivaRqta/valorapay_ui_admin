@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CustomerPicker } from "@/components/CustomerPicker";
 import { FeeFilters } from "@/components/FeeFilters";
-import { CustomersHeader, HeaderSkeleton } from "../customers/CustomersHeader";
 import { FeesList, type FeesListProps } from "./FeesList";
 import { searchCustomersAction } from "./actions";
 
@@ -34,9 +33,6 @@ function TableSkeleton() {
 export default function FeesPage({ searchParams }: FeesListProps) {
   return (
     <div className="min-h-dvh bg-background">
-      <Suspense fallback={<HeaderSkeleton />}>
-        <CustomersHeader />
-      </Suspense>
       <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">Fees</p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
