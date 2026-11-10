@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { IconButton } from "./IconButton";
 
 export type ResendVerificationEmailState = {
   result?: "sent" | "pending" | "VERIFICATION_EMAIL_COOLDOWN" | "CUSTOMER_NOT_PENDING" | "error";
@@ -31,19 +32,18 @@ export function ResendVerificationEmailButton({ customerId, action }: ResendVeri
   return (
     <form action={formAction}>
       <input type="hidden" name="customer_id" value={customerId} />
-      <button
+      <IconButton
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        aria-label="Resend verification email"
-        title="Resend verification email"
-        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait motion-reduce:transition-none"
-      >
-        <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="m3 6 9 7 9-7" />
-        </svg>
-      </button>
+        label="Resend verification email"
+        icon={
+          <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 6 9 7 9-7" />
+          </svg>
+        }
+      />
       {feedback && <p role={feedback.role}>{feedback.message}</p>}
     </form>
   );

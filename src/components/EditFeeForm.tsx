@@ -1,7 +1,11 @@
 "use client";
 
-import { cloneElement, useActionState } from "react";
-import type { AriaAttributes, ReactElement } from "react";
+import { useActionState, useId, useState } from "react";
+import { TextInput } from "./TextInput";
+import { CodeBoxesInput } from "./CodeBoxesInput";
+import { PrimaryButton } from "./PrimaryButton";
+import { IconButton } from "./IconButton";
+import { useDialogFocusTrap } from "./useDialogFocusTrap";
 import type { paths } from "@/types/api";
 
 export type EditFeeFormState = {
@@ -17,44 +21,11 @@ type EditFeeFormProps = {
 };
 
 const INITIAL_STATE: EditFeeFormState = {};
-const INPUT_CLASS_NAME =
-  "h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive";
 const typeLabels = { DEP: "Deposit", WDW: "Withdrawal" };
 const methodLabels = { cvu: "CVU", card: "Card", qr: "QR" };
 
 function formatDecimal(value: number): string {
   return `${Math.trunc(value / 100)}.${String(value % 100).padStart(2, "0")}`;
-}
-
-function Field({
-  label,
-  name,
-  errors,
-  children,
-}: {
-  label: string;
-  name: string;
-  errors?: string[];
-  children: ReactElement<AriaAttributes>;
-}) {
-  const error = errors?.join(" ");
-
-  return (
-    <div className="space-y-2">
-      <label htmlFor={name} className="block text-sm font-medium tracking-wide">
-        {label}
-      </label>
-      {cloneElement(children, {
-        "aria-invalid": Boolean(error),
-        "aria-describedby": error ? `${name}-error` : undefined,
-      })}
-      {error && (
-        <p id={`${name}-error`} className="text-sm text-destructive" aria-live="polite">
-          {error}
-        </p>
-      )}
-    </div>
-  );
 }
 
 export function EditFeeForm({ fee, action }: EditFeeFormProps) {
@@ -68,85 +39,104 @@ export function EditFeeForm({ fee, action }: EditFeeFormProps) {
 }
 
 function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
-  const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
+  const [open, setOpen] = useState(false);
+  const [state, formAction, pending] = useActionState(async (prevState: EditFeeFormState, formData: FormData) => {
+    const nextState = await action(prevState, formData);
+    if (nextState.fieldErrors?.fee_percentage || nextState.fieldErrors?.fee_fix) setOpen(false);
+    return nextState;
+  }, INITIAL_STATE);
+  const headingId = useId();
+  const dialogRef = useDialogFocusTrap(open, setOpen);
   const values = state.values;
 
   return (
-    <form action={formAction} className="space-y-6">
-      <dl className="space-y-4 text-sm">
-        <div className="space-y-2">
-          <dt className="font-medium tracking-wide">Type</dt>
-          <dd>{typeLabels[fee.type]}</dd>
-        </div>
-        <div className="space-y-2">
-          <dt className="font-medium tracking-wide">Method</dt>
-          <dd>{methodLabels[fee.method]}</dd>
-        </div>
-        <div className="space-y-2">
-          <dt className="font-medium tracking-wide">Customer</dt>
-          <dd className="break-words">{fee.customer_email ?? "Default"}</dd>
-        </div>
-      </dl>
+    <form action={formAction} onSubmit={() => setOpen(true)} className="min-w-0 space-y-6">
+      <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <span>{typeLabels[fee.type]}</span>{" · "}
+        <span>{methodLabels[fee.method]}</span>{" · "}
+        <span>{fee.customer_email ?? "Default"}</span>
+      </p>
 
-      <Field label="Percentage (%)" name="fee_percentage" errors={state.fieldErrors?.fee_percentage}>
-        <input
+      <div className="relative">
+        <TextInput
+          label="Percentage (%)"
+          error={state.fieldErrors?.fee_percentage?.join(" ")}
           key={values?.fee_percentage}
           id="fee_percentage"
           name="fee_percentage"
           type="text"
           inputMode="decimal"
           defaultValue={values?.fee_percentage ?? formatDecimal(fee.fee_percentage)}
+          className="h-16 pr-12 text-3xl! tabular-nums"
           required
-          className={INPUT_CLASS_NAME}
         />
-      </Field>
+        <span aria-hidden="true" className="pointer-events-none absolute right-5 top-11 text-xl text-muted-foreground">%</span>
+      </div>
 
-      <Field label="Fixed amount ($)" name="fee_fix" errors={state.fieldErrors?.fee_fix}>
-        <input
+      <div className="relative">
+        <TextInput
+          label="Fixed amount ($)"
+          error={state.fieldErrors?.fee_fix?.join(" ")}
           key={values?.fee_fix}
           id="fee_fix"
           name="fee_fix"
           type="text"
           inputMode="decimal"
           defaultValue={values?.fee_fix ?? formatDecimal(fee.fee_fix)}
+          className="h-16 pl-10 text-3xl! tabular-nums"
           required
-          className={INPUT_CLASS_NAME}
         />
-      </Field>
+        <span aria-hidden="true" className="pointer-events-none absolute left-5 top-11 text-xl text-muted-foreground">$</span>
+      </div>
 
-      <Field label="Authenticator code" name="code" errors={state.fieldErrors?.code}>
-        <input
+      <PrimaryButton type="button" pending={pending} pendingLabel="Save changes" onClick={() => setOpen(true)}>
+        Save changes
+      </PrimaryButton>
+
+      {open && <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/50" />}
+      <dialog
+        ref={dialogRef}
+        open={open}
+        aria-modal="true"
+        aria-labelledby={headingId}
+        onCancel={(event) => {
+          event.preventDefault();
+          setOpen(false);
+        }}
+        className="fixed inset-x-0 bottom-0 top-auto z-50 m-0 max-h-[90dvh] w-full max-w-none space-y-6 overflow-y-auto rounded-t-3xl border border-border bg-card p-6 text-foreground shadow-lg sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:h-fit sm:w-[calc(100%-2rem)] sm:max-w-lg sm:rounded-3xl"
+      >
+        <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-border sm:hidden" />
+        <div className="flex items-center justify-between gap-4">
+          <h2 id={headingId} className="font-display text-2xl font-semibold">Confirm changes</h2>
+          <IconButton label="Cancel" onClick={() => setOpen(false)} icon={
+            <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          } />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Enter the 6-digit code from your authenticator app. The new values apply right away.
+        </p>
+        <CodeBoxesInput
+          error={state.fieldErrors?.code?.join(" ")}
           key={values?.code}
           id="code"
-          name="code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
           defaultValue={values?.code ?? ""}
-          required
-          className={INPUT_CLASS_NAME}
         />
-      </Field>
 
-      {state.formError && (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          {state.formError}
-        </p>
-      )}
+        {state.formError && (
+          <p
+            role="alert"
+            className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {state.formError}
+          </p>
+        )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        aria-busy={pending}
-        className="h-11 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait motion-reduce:transition-none"
-      >
-        Save changes
-      </button>
+        <PrimaryButton type="submit" pending={pending} pendingLabel="Confirm and save">
+          Confirm and save
+        </PrimaryButton>
+      </dialog>
     </form>
   );
 }

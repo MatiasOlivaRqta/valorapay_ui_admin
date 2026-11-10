@@ -124,3 +124,16 @@ describe("FeesTable", () => {
     expect((reactivateAction.mock.calls[0][1] as FormData).get("id")).toBe("fee-9");
   });
 });
+
+describe("FeesTable status pill and edit icon", () => {
+  it("shows Active and Inactive as pills with a hidden dot and Edit as an icon link to the edit page", () => {
+    render(<FeesTable fees={[fee(), fee({ id: "fee-2", active: false, type: "WDW" })]} filtered={false} reactivateAction={vi.fn()} />);
+
+    const active = screen.getByText("Active");
+    const inactive = screen.getByText("Inactive");
+    expect(active.closest("span")?.querySelector("[aria-hidden='true']")).not.toBeNull();
+    expect(inactive.closest("span")?.querySelector("[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/fees/fee-1/edit");
+    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("title", "Edit");
+  });
+});

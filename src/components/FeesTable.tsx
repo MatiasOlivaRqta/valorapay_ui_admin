@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { IconButton } from "./IconButton";
+import { StatusPill } from "./StatusPill";
 import type { paths } from "@/types/api";
 import { ReactivateFeeButton, type ReactivateFeeState } from "./ReactivateFeeButton";
 
@@ -25,13 +26,13 @@ function formatAmount(cents: number): string {
 
 export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) {
   return (
-    <div className="mt-8 overflow-hidden rounded-md border border-border bg-card">
+    <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
       {fees.length === 0 ? (
         <p className="px-6 py-12 text-center text-sm text-muted-foreground">
           {filtered ? "No fees match these filters." : "No fees yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Fees</caption>
             <thead className="border-b border-border bg-muted">
@@ -53,20 +54,26 @@ export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) 
                   <td className="px-6 py-4">{methodLabels[fee.method]}</td>
                   <td className="px-6 py-4">{formatPercentage(fee.fee_percentage)}</td>
                   <td className="px-6 py-4">{formatAmount(fee.fee_fix)}</td>
-                  <td className={`px-6 py-4 font-medium ${fee.active ? "text-accent" : "text-muted-foreground"}`}>
-                    {fee.active ? "Active" : "Inactive"}
+                  <td className="px-6 py-4">
+                    <StatusPill tone={fee.active ? "success" : "neutral"}>
+                      {fee.active ? "Active" : "Inactive"}
+                    </StatusPill>
                   </td>
                   <td className="px-6 py-4">
                     {!fee.active && (fee.customer_id === null || fee.customer_active === true) && (
                       <ReactivateFeeButton feeId={fee.id} action={reactivateAction} />
                     )}
                     {fee.active && (
-                      <Link
+                      <IconButton
+                        label="Edit"
                         href={`/fees/${fee.id}/edit`}
-                        className="inline-flex min-h-11 items-center rounded-md font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                      >
-                        Edit
-                      </Link>
+                        icon={
+                          <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m16 3 5 5-12 12-6 1 1-6L16 3Z" />
+                            <path d="m14 5 5 5" />
+                          </svg>
+                        }
+                      />
                     )}
                   </td>
                 </tr>

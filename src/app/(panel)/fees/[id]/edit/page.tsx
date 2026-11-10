@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { withAdminSession } from "@/app/requireAdminSession";
@@ -24,7 +25,7 @@ function FormSkeleton() {
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className="space-y-2">
             <div className="h-5 w-28 rounded bg-muted" />
-            <div className="h-11 rounded-md bg-muted" />
+            <div className="h-11 rounded-full bg-muted" />
           </div>
         ))}
       </div>
@@ -60,13 +61,22 @@ async function FeeEditor({ params }: EditFeePageProps) {
 
 export default function EditFeePage({ params }: EditFeePageProps) {
   return (
-    <div className="min-h-dvh bg-background">
-      <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
-        <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">Fees</p>
-        <h1 className="mt-4 font-display text-[44px] leading-tight font-semibold break-words">
-          Edit fee
-        </h1>
-        <div className="mt-8 max-w-md">
+    <div className="min-h-dvh min-w-0 bg-background">
+      <main className="mx-auto w-full min-w-0 max-w-lg px-4 py-8 sm:py-12">
+        <Link
+          href="/fees"
+          className="-ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
+        >
+          <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          Back to fees
+        </Link>
+        <div className="relative mt-8 w-full min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-8">
+          <h1 className="mb-2 pr-14 font-display text-4xl sm:text-[44px] leading-tight font-semibold break-words">
+            Edit fee
+          </h1>
           <Suspense fallback={<FormSkeleton />}>
             <FeeEditor params={params} />
           </Suspense>

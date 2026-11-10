@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 function TableSkeleton() {
   return (
-    <div aria-busy="true" className="mt-8 overflow-hidden rounded-md border border-border bg-card">
+    <div aria-busy="true" className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
       <span role="status" className="sr-only">Loading...</span>
       <div aria-hidden="true" className="motion-safe:animate-pulse">
         <div className="h-14 border-b border-border bg-muted" />
@@ -32,16 +32,16 @@ function TableSkeleton() {
 
 export default function FeesPage({ searchParams }: FeesListProps) {
   return (
-    <div className="min-h-dvh bg-background">
-      <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
+    <div className="min-h-dvh min-w-0 bg-background">
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
         <p className="text-xs font-medium tracking-[0.2em] text-accent uppercase">Fees</p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="font-display text-[44px] leading-tight font-semibold break-words">Fees</h1>
-          <Link href="/fees/new" className="inline-flex h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none">
+          <h1 className="font-display text-4xl sm:text-[44px] leading-tight font-semibold break-words">Fees</h1>
+          <Link href="/fees/new" className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none">
             New fee
           </Link>
         </div>
-        <div className="mt-8">
+        <div className="mt-8 min-w-0">
           <Suspense fallback={<div className="h-18" />}>
             <CustomerPicker searchAction={searchCustomersAction} />
           </Suspense>

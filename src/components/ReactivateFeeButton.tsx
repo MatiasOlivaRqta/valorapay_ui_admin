@@ -28,6 +28,7 @@ export function ReactivateFeeButton({ feeId, action }: ReactivateFeeButtonProps)
       targetId={feeId}
       action={action}
       label="Reactivate"
+      triggerIcon="reactivate"
       pendingLabel="Reactivating…"
       confirmation="Reactivate this fee? It will apply again."
       successResult="reactivated"
