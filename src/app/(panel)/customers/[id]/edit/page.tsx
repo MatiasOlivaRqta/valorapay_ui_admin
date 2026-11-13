@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { withAdminSession } from "@/app/requireAdminSession";
@@ -89,19 +88,10 @@ async function CustomerEditor({ params }: EditCustomerPageProps) {
 
 export default function EditCustomerPage({ params }: EditCustomerPageProps) {
   return (
-    <div className="min-h-dvh min-w-0 bg-background">
-      <main className="mx-auto w-full min-w-0 max-w-lg px-4 py-8 sm:py-12">
-        <Link href="/customers" className="-ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none">
-          <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 12H5" />
-            <path d="m12 19-7-7 7-7" />
-          </svg>
-          Back to customers
-        </Link>
-        <Suspense fallback={<FormSkeleton />}>
-          <CustomerEditor params={params} />
-        </Suspense>
-      </main>
+    <div className="w-full min-w-0 max-w-lg">
+      <Suspense fallback={<FormSkeleton />}>
+        <CustomerEditor params={params} />
+      </Suspense>
     </div>
   );
 }

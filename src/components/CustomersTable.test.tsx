@@ -209,7 +209,7 @@ describe("CustomersTable deactivate action", () => {
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Reactivate"]);
   });
 
-  it("shows the edit action only for customers that are not deleted", () => {
+  it("shows a single view action to the customer details only for customers that are not deleted", () => {
     render(
       <CustomersTable
         resendAction={resendAction}
@@ -223,9 +223,9 @@ describe("CustomersTable deactivate action", () => {
       />,
     );
 
-    const editLinks = screen.getAllByRole("link", { name: "Edit" });
-    expect(editLinks).toHaveLength(2);
-    expect(editLinks.map((link) => link.getAttribute("href"))).toEqual(["/customers/customer-1/edit", "/customers/customer-2/edit"]);
+    const viewLinks = screen.getAllByRole("link", { name: "View" });
+    expect(viewLinks.map((link) => link.getAttribute("href"))).toEqual(["/customers/customer-1/edit", "/customers/customer-2/edit"]);
+    expect(screen.getAllByRole("link")).toHaveLength(2);
   });
 
   it("does not show the reactivate action for customers that are not deleted", () => {
