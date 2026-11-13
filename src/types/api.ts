@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/admin/customers/{customer}/cvus/{cvu}/alias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["cvus.changeCvuAlias"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/client/email/confirm": {
         parameters: {
             query?: never;
@@ -323,6 +339,10 @@ export interface components {
             name: string;
             email: string;
         };
+        /** ChangeCvuAliasRequest */
+        ChangeCvuAliasRequest: {
+            alias: string;
+        };
         /** ConfirmEmailRequest */
         ConfirmEmailRequest: {
             token: string;
@@ -558,6 +578,123 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "cvus.changeCvuAlias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+                cvu: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeCvuAliasRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "CVU alias changed.";
+                        data: components["schemas"]["CvuListResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description CVU not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description The alias is already taken. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "ALIAS_ALREADY_TAKEN";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            /** @description The bank is unavailable. Please try again. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "BANK_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
     "email.confirmEmail": {
         parameters: {
             query?: never;

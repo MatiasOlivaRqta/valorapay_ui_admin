@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { components } from "@/types/api";
 import { StatusPill } from "./StatusPill";
+import { ChangeAliasButton, type ChangeAliasState } from "./ChangeAliasButton";
 
 type CvuRow = components["schemas"]["CvuListResource"];
 
@@ -9,7 +10,13 @@ const currencyFormatter = new Intl.NumberFormat("es-AR", {
   currency: "ARS",
 });
 
-export function CvusTable({ cvus, filtered, clearHref }: { cvus: CvuRow[]; filtered?: boolean; clearHref?: string }) {
+export function CvusTable({ cvus, customerId, action, filtered, clearHref }: {
+  cvus: CvuRow[];
+  customerId: string;
+  action: (prevState: ChangeAliasState, formData: FormData) => Promise<ChangeAliasState>;
+  filtered?: boolean;
+  clearHref?: string;
+}) {
   if (cvus.length === 0) {
     return (
       <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
@@ -38,6 +45,7 @@ export function CvusTable({ cvus, filtered, clearHref }: { cvus: CvuRow[]; filte
               <th scope="col" className="px-6 py-4 font-medium">Balance</th>
               <th scope="col" className="px-6 py-4 font-medium">Status</th>
               <th scope="col" className="px-6 py-4 font-medium">Requested</th>
+              <th scope="col" className="px-6 py-4 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -54,6 +62,11 @@ export function CvusTable({ cvus, filtered, clearHref }: { cvus: CvuRow[]; filte
                 </td>
                 <td className="px-6 py-4">
                   {cvu.created_at === null ? "—" : new Date(cvu.created_at).toLocaleDateString("es-AR")}
+                </td>
+                <td className="px-6 py-4">
+                  <div className="flex flex-nowrap items-center gap-1">
+                    <ChangeAliasButton customerId={customerId} cvuId={cvu.id} currentAlias={cvu.alias} action={action} />
+                  </div>
                 </td>
               </tr>
             ))}
