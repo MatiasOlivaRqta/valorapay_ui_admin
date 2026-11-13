@@ -1,9 +1,22 @@
 import "server-only";
 
 import type { paths } from "@/types/api";
-import { apiPaginatedRequest } from "./apiClient";
+import { apiPaginatedRequest, apiRequest } from "./apiClient";
 
 type CustomerCvusResponse = paths["/admin/customers/{customer}/cvus"]["get"]["responses"][200]["content"]["application/json"];
+type OpenCustomerCvuResponse = paths["/admin/customers/{customer}/cvus"]["post"]["responses"][201]["content"]["application/json"];
+
+export function openCustomerCvu(
+  token: string,
+  customerId: string,
+  alias: string | null,
+): Promise<OpenCustomerCvuResponse["data"]> {
+  return apiRequest<OpenCustomerCvuResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/cvus`, {
+    method: "POST",
+    token,
+    body: { alias },
+  });
+}
 
 export function listCustomerCvus(
   token: string,
