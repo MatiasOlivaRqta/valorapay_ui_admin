@@ -22,8 +22,11 @@ export function listCustomerCvus(
   token: string,
   customerId: string,
   page: number,
+  filters?: { search?: string; active?: string },
 ): Promise<Pick<CustomerCvusResponse, "data" | "meta">> {
   const params = new URLSearchParams({ page: String(page) });
+  if (filters?.search) params.set("search", filters.search);
+  if (filters?.active) params.set("active", filters.active);
 
   return apiPaginatedRequest<CustomerCvusResponse["data"][number]>(
     `/admin/customers/${encodeURIComponent(customerId)}/cvus?${params.toString()}`,

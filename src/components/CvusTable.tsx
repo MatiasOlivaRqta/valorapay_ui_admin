@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { components } from "@/types/api";
 import { StatusPill } from "./StatusPill";
 
@@ -8,12 +9,17 @@ const currencyFormatter = new Intl.NumberFormat("es-AR", {
   currency: "ARS",
 });
 
-export function CvusTable({ cvus }: { cvus: CvuRow[] }) {
+export function CvusTable({ cvus, filtered, clearHref }: { cvus: CvuRow[]; filtered?: boolean; clearHref?: string }) {
   if (cvus.length === 0) {
     return (
       <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
         <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-          This customer has no CVUs yet
+          {filtered ? "No CVUs match these filters." : "This customer has no CVUs yet"}
+          {filtered && clearHref && (
+            <Link href={clearHref} className="ml-2 underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary">
+              Clear filters
+            </Link>
+          )}
         </p>
       </div>
     );
