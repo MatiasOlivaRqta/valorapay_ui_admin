@@ -1,0 +1,58 @@
+import type { ComponentProps } from "react";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { CvusTable } from "./CvusTable";
+
+type CvuRow = ComponentProps<typeof CvusTable>["cvus"][number];
+
+function cvu(overrides: Partial<CvuRow> = {}): CvuRow {
+  return {
+    id: "cvu-1",
+    cvu: "0000123400000000000011",
+    alias: "rio.mesa.nube",
+    provider: "A",
+    balance: 150,
+    active: true,
+    created_at: "2026-11-02T15:00:00+00:00",
+    ...overrides,
+  };
+}
+
+function rowOf(text: string) {
+  return screen.getByRole("cell", { name: text }).closest("tr") as HTMLTableRowElement;
+}
+
+describe("CvusTable", () => {
+  it('renders each CVU with alias or "No alias", bank, balance in ARS, status and requested date', () => {
+    render(
+      <CvusTable
+        cvus={[
+          cvu(),
+          cvu({ id: "cvu-2", cvu: "0000123400000000000022", alias: null, provider: "B", balance: 0, active: false }),
+        ]}
+      />,
+    );
+
+    const first = within(rowOf("0000123400000000000011"));
+    expect(first.getByText("rio.mesa.nube")).toBeInTheDocument();
+    expect(first.getByText("Bank A")).toBeInTheDocument();
+    expect(first.getByText(/^\$\s?1,50$/)).toBeInTheDocument();
+    expect(first.getByText("Active")).toBeInTheDocument();
+    expect(first.getByText("2/11/2026")).toBeInTheDocument();
+
+    const second = within(rowOf("0000123400000000000022"));
+    expect(second.getByText("No alias")).toBeInTheDocument();
+    expect(second.getByText("Bank B")).toBeInTheDocument();
+    expect(second.getByText(/^\$\s?0,00$/)).toBeInTheDocument();
+    expect(second.getByText("Inactive")).toBeInTheDocument();
+  });
+});
+
+describe("CvusTable empty state", () => {
+  it("shows the empty state when the customer has no CVUs", () => {
+    render(<CvusTable cvus={[]} />);
+
+    expect(screen.getByText("This customer has no CVUs yet")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+});

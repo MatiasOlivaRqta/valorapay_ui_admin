@@ -88,10 +88,10 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                   <td className="px-6 py-4">
                     <div className="flex flex-nowrap items-center gap-1">
                       {!customer.deleted_at && (
-                        <IconButton label="Edit" href={`/customers/${customer.id}/edit`} icon={
+                        <IconButton label="View" href={`/customers/${customer.id}/edit`} icon={
                           <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="m16 3 5 5-12 12-6 1 1-6L16 3Z" />
-                            <path d="m14 5 5 5" />
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                            <circle cx="12" cy="12" r="3" />
                           </svg>
                         } />
                       )}

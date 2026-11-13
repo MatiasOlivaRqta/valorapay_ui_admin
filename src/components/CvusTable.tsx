@@ -1,0 +1,59 @@
+import type { components } from "@/types/api";
+import { StatusPill } from "./StatusPill";
+
+type CvuRow = components["schemas"]["CvuListResource"];
+
+const currencyFormatter = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+});
+
+export function CvusTable({ cvus }: { cvus: CvuRow[] }) {
+  if (cvus.length === 0) {
+    return (
+      <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
+        <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+          This customer has no CVUs yet
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
+      <div className="max-w-full overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">CVUs</caption>
+          <thead className="border-b border-border bg-muted">
+            <tr>
+              <th scope="col" className="px-6 py-4 font-medium">CVU</th>
+              <th scope="col" className="px-6 py-4 font-medium">Alias</th>
+              <th scope="col" className="px-6 py-4 font-medium">Bank</th>
+              <th scope="col" className="px-6 py-4 font-medium">Balance</th>
+              <th scope="col" className="px-6 py-4 font-medium">Status</th>
+              <th scope="col" className="px-6 py-4 font-medium">Requested</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {cvus.map((cvu) => (
+              <tr key={cvu.id}>
+                <td className="px-6 py-4">{cvu.cvu}</td>
+                <td className="px-6 py-4">{cvu.alias || "No alias"}</td>
+                <td className="px-6 py-4">{cvu.provider === "A" ? "Bank A" : "Bank B"}</td>
+                <td className="px-6 py-4">{currencyFormatter.format(cvu.balance / 100)}</td>
+                <td className="px-6 py-4">
+                  <StatusPill tone={cvu.active ? "success" : "neutral"}>
+                    {cvu.active ? "Active" : "Inactive"}
+                  </StatusPill>
+                </td>
+                <td className="px-6 py-4">
+                  {cvu.created_at === null ? "—" : new Date(cvu.created_at).toLocaleDateString("es-AR")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
