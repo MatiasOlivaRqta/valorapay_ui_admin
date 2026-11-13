@@ -157,7 +157,7 @@ export interface paths {
         };
         get: operations["cvus.listCustomerCvus"];
         put?: never;
-        post?: never;
+        post: operations["cvus.openCustomerCvu"];
         delete?: never;
         options?: never;
         head?: never;
@@ -483,6 +483,10 @@ export interface components {
             two_factor: "setup" | "challenge";
             token: string;
             expires_at: string;
+        };
+        /** OpenCustomerCvuRequest */
+        OpenCustomerCvuRequest: {
+            alias?: string | null;
         };
         /** RequestPasswordLinkRequest */
         RequestPasswordLinkRequest: {
@@ -1624,6 +1628,20 @@ export interface operations {
                     };
                 };
             };
+            /** @description Customer not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_NOT_FOUND";
+                    };
+                };
+            };
             /** @description The given data was invalid. */
             422: {
                 headers: {
@@ -1638,6 +1656,138 @@ export interface operations {
                         errors: {
                             [key: string]: string[];
                         };
+                    };
+                };
+            };
+        };
+    };
+    "cvus.openCustomerCvu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OpenCustomerCvuRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "CVU created.";
+                        data: components["schemas"]["CvuListResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Customer not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description Only active customers with a CUIT can open a CVU.
+             *
+             *     The customer has no tax ID.
+             *
+             *     The alias is already taken.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_NOT_ACTIVE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_WITHOUT_TAX_ID";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "ALIAS_ALREADY_TAKEN";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            /** @description The bank is unavailable. Please try again. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "BANK_UNAVAILABLE";
                     };
                 };
             };
