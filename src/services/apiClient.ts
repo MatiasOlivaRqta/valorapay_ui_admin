@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 const REQUEST_TIMEOUT_MS = 10_000;
 
 type ApiRequestInit = {
-  method?: "GET" | "POST" | "DELETE" | "PATCH";
+  method?: "GET" | "POST" | "DELETE" | "PATCH" | "PUT";
   body?: unknown;
   token?: string;
 };

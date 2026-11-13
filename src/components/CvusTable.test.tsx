@@ -26,6 +26,8 @@ describe("CvusTable", () => {
   it('renders each CVU with alias or "No alias", bank, balance in ARS, status and requested date', () => {
     render(
       <CvusTable
+        customerId="customer-1"
+        action={async () => ({})}
         cvus={[
           cvu(),
           cvu({ id: "cvu-2", cvu: "0000123400000000000022", alias: null, provider: "B", balance: 0, active: false }),
@@ -50,7 +52,7 @@ describe("CvusTable", () => {
 
 describe("CvusTable empty state", () => {
   it("shows the empty state when the customer has no CVUs", () => {
-    render(<CvusTable cvus={[]} />);
+    render(<CvusTable cvus={[]} customerId="customer-1" action={async () => ({})} />);
 
     expect(screen.getByText("This customer has no CVUs yet")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -59,7 +61,7 @@ describe("CvusTable empty state", () => {
 
 describe("CvusTable with filters", () => {
   it('shows "No CVUs match these filters." with a Clear filters link when filtered', () => {
-    render(<CvusTable cvus={[]} filtered clearHref="/customers/customer-1/cvus" />);
+    render(<CvusTable cvus={[]} customerId="customer-1" action={async () => ({})} filtered clearHref="/customers/customer-1/cvus" />);
 
     expect(screen.getByText("No CVUs match these filters.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Clear filters" })).toHaveAttribute("href", "/customers/customer-1/cvus");

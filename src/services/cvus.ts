@@ -5,6 +5,20 @@ import { apiPaginatedRequest, apiRequest } from "./apiClient";
 
 type CustomerCvusResponse = paths["/admin/customers/{customer}/cvus"]["get"]["responses"][200]["content"]["application/json"];
 type OpenCustomerCvuResponse = paths["/admin/customers/{customer}/cvus"]["post"]["responses"][201]["content"]["application/json"];
+type ChangeCvuAliasResponse = paths["/admin/customers/{customer}/cvus/{cvu}/alias"]["put"]["responses"][200]["content"]["application/json"];
+
+export function changeCvuAlias(
+  token: string,
+  customerId: string,
+  cvuId: string,
+  alias: string,
+): Promise<ChangeCvuAliasResponse["data"]> {
+  return apiRequest<ChangeCvuAliasResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/cvus/${encodeURIComponent(cvuId)}/alias`, {
+    method: "PUT",
+    token,
+    body: { alias },
+  });
+}
 
 export function openCustomerCvu(
   token: string,
