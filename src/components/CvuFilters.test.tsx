@@ -39,9 +39,19 @@ describe("CvuFilters", () => {
     currentParams.value = "search=mesa&page=2";
     render(<CvuFilters customerId="customer-1" />);
 
-    const select = screen.getByRole("combobox", { name: "Status" });
-    fireEvent.change(select, { target: { value: within(select).getByRole<HTMLOptionElement>("option", { name: "Inactive" }).value } });
+    const group = screen.getByRole("group", { name: "Status" });
+    fireEvent.click(within(group).getByRole("button", { name: "Inactive" }));
 
     expect(replace).toHaveBeenCalledWith("/customers/customer-1/cvus?search=mesa&active=false");
+  });
+
+  it("marks the status from the URL as pressed", () => {
+    currentParams.value = "active=true";
+    render(<CvuFilters customerId="customer-1" />);
+
+    const group = screen.getByRole("group", { name: "Status" });
+
+    expect(within(group).getByRole("button", { name: "Active" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(group).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "false");
   });
 });

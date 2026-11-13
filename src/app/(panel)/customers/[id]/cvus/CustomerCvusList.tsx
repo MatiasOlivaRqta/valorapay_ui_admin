@@ -1,6 +1,7 @@
 import { redirect, unstable_rethrow } from "next/navigation";
 import { withAdminSession } from "@/app/requireAdminSession";
 import { CvusTable } from "@/components/CvusTable";
+import { CvuFilters } from "@/components/CvuFilters";
 import { NewCvuButton } from "@/components/NewCvuButton";
 import { Pagination } from "@/components/Pagination";
 import { ApiError } from "@/services/apiClient";
@@ -59,10 +60,10 @@ export async function CustomerCvusList({ params, searchParams }: CustomerCvusLis
 
   return (
     <div className="min-w-0">
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-        <p className="text-sm text-muted-foreground">{cvus.meta.total} CVUs · {customerName}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{cvus.meta.total} CVUs · {customerName}</p>
+      <CvuFilters customerId={id}>
         <NewCvuButton customerId={id} customerName={customerName} active={customer.active && !customer.deleted_at} action={openCvuAction} />
-      </div>
+      </CvuFilters>
       <CvusTable cvus={cvus.data} filtered={Boolean(search || active)} clearHref={pathname} />
       <Pagination current_page={cvus.meta.current_page} last_page={cvus.meta.last_page} pathname={pathname} search={search} active={active} />
     </div>

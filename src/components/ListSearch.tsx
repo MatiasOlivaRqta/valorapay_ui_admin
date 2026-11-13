@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 type ListSearchProps = {
   label: string;
   navigate: (changes: { search: string }) => void;
+  placeholder?: string;
+  className?: string;
 };
 
-export function ListSearch({ label, navigate }: ListSearchProps) {
+export function ListSearch({ label, navigate, placeholder, className }: ListSearchProps) {
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get("search") ?? "";
   const [search, setSearch] = useState(urlSearch);
@@ -29,6 +31,7 @@ export function ListSearch({ label, navigate }: ListSearchProps) {
       type="search"
       maxLength={100}
       aria-label={label}
+      placeholder={placeholder}
       value={search}
       onChange={(event) => {
         const text = event.target.value;
@@ -41,7 +44,7 @@ export function ListSearch({ label, navigate }: ListSearchProps) {
           navigate({ search: text });
         }, 300);
       }}
-      className="h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className={className ?? "h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"}
     />
   );
 }

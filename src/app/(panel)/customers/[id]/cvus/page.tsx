@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CvuFilters } from "@/components/CvuFilters";
 import { CustomerCvusList, type CustomerCvusListProps } from "./CustomerCvusList";
 
 export const metadata: Metadata = { title: "Customer CVUs" };
-
-async function CustomerCvuFilters({ params }: Pick<CustomerCvusListProps, "params">) {
-  const { id } = await params;
-  return <CvuFilters customerId={id} />;
-}
 
 function TableSkeleton() {
   return (
@@ -34,9 +28,6 @@ export default function CustomerCvusPage({ params, searchParams }: CustomerCvusL
   return (
     <>
       <h1 className="mt-4 font-display text-4xl leading-tight font-semibold break-words sm:text-[44px]">Customer CVUs</h1>
-      <Suspense fallback={<div className="mt-8 h-39 sm:h-18" />}>
-        <CustomerCvuFilters params={params} />
-      </Suspense>
       <Suspense fallback={<TableSkeleton />}>
         <CustomerCvusList params={params} searchParams={searchParams} />
       </Suspense>
