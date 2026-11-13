@@ -1573,6 +1573,8 @@ export interface operations {
             query?: {
                 page?: number;
                 per_page?: number;
+                search?: string | null;
+                active?: "true" | "false";
             };
             header?: never;
             path: {

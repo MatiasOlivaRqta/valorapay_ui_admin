@@ -56,3 +56,13 @@ describe("CvusTable empty state", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });
+
+describe("CvusTable with filters", () => {
+  it('shows "No CVUs match these filters." with a Clear filters link when filtered', () => {
+    render(<CvusTable cvus={[]} filtered clearHref="/customers/customer-1/cvus" />);
+
+    expect(screen.getByText("No CVUs match these filters.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Clear filters" })).toHaveAttribute("href", "/customers/customer-1/cvus");
+    expect(screen.queryByText("This customer has no CVUs yet")).not.toBeInTheDocument();
+  });
+});

@@ -67,3 +67,11 @@ describe("Pagination with filters", () => {
     );
   });
 });
+
+describe("Pagination on the CVUs tab", () => {
+  it("keeps search and active in the CVU page links", () => {
+    render(<Pagination current_page={2} last_page={3} pathname="/customers/customer-1/cvus" search="mesa" active="false" />);
+
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/customers/customer-1/cvus?search=mesa&active=false&page=3");
+  });
+});
