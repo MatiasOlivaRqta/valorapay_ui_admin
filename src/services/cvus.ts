@@ -6,6 +6,23 @@ import { apiPaginatedRequest, apiRequest } from "./apiClient";
 type CustomerCvusResponse = paths["/admin/customers/{customer}/cvus"]["get"]["responses"][200]["content"]["application/json"];
 type OpenCustomerCvuResponse = paths["/admin/customers/{customer}/cvus"]["post"]["responses"][201]["content"]["application/json"];
 type ChangeCvuAliasResponse = paths["/admin/customers/{customer}/cvus/{cvu}/alias"]["put"]["responses"][200]["content"]["application/json"];
+type DeactivateCvuResponse = paths["/admin/customers/{customer}/cvus/{cvu}/deactivate"]["post"]["responses"][200]["content"]["application/json"];
+type ReactivateCvuResponse = paths["/admin/customers/{customer}/cvus/{cvu}/reactivate"]["post"]["responses"][200]["content"]["application/json"];
+
+export function deactivateCvu(token: string, customerId: string, cvuId: string, code: string): Promise<DeactivateCvuResponse["data"]> {
+  return apiRequest<DeactivateCvuResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/cvus/${encodeURIComponent(cvuId)}/deactivate`, {
+    method: "POST",
+    token,
+    body: { code },
+  });
+}
+
+export function reactivateCvu(token: string, customerId: string, cvuId: string): Promise<ReactivateCvuResponse["data"]> {
+  return apiRequest<ReactivateCvuResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/cvus/${encodeURIComponent(cvuId)}/reactivate`, {
+    method: "POST",
+    token,
+  });
+}
 
 export function changeCvuAlias(
   token: string,
