@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { components } from "@/types/api";
 import { StatusPill } from "./StatusPill";
 import { ChangeAliasButton, type ChangeAliasState } from "./ChangeAliasButton";
+import { DeactivateCvuButton, type DeactivateCvuState } from "./DeactivateCvuButton";
+import { ReactivateCvuButton, type ReactivateCvuState } from "./ReactivateCvuButton";
 
 type CvuRow = components["schemas"]["CvuListResource"];
 
@@ -10,10 +12,12 @@ const currencyFormatter = new Intl.NumberFormat("es-AR", {
   currency: "ARS",
 });
 
-export function CvusTable({ cvus, customerId, action, filtered, clearHref }: {
+export function CvusTable({ cvus, customerId, action, deactivateAction, reactivateAction, filtered, clearHref }: {
   cvus: CvuRow[];
   customerId: string;
   action: (prevState: ChangeAliasState, formData: FormData) => Promise<ChangeAliasState>;
+  deactivateAction: (prevState: DeactivateCvuState, formData: FormData) => Promise<DeactivateCvuState>;
+  reactivateAction: (prevState: ReactivateCvuState, formData: FormData) => Promise<ReactivateCvuState>;
   filtered?: boolean;
   clearHref?: string;
 }) {
@@ -66,6 +70,11 @@ export function CvusTable({ cvus, customerId, action, filtered, clearHref }: {
                 <td className="px-6 py-4">
                   <div className="flex flex-nowrap items-center gap-1">
                     <ChangeAliasButton customerId={customerId} cvuId={cvu.id} currentAlias={cvu.alias} action={action} />
+                    {cvu.active ? (
+                      <DeactivateCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={deactivateAction} />
+                    ) : (
+                      <ReactivateCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={reactivateAction} />
+                    )}
                   </div>
                 </td>
               </tr>

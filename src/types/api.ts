@@ -116,6 +116,22 @@ export interface paths {
         patch: operations["customers.updateCustomer"];
         trace?: never;
     };
+    "/admin/customers/{customer}/cvus/{cvu}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cvus.deactivateCvu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/fees/{id}/deactivate": {
         parameters: {
             query?: never;
@@ -226,6 +242,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["customers.reactivateCustomer"];
+        trace?: never;
+    };
+    "/admin/customers/{customer}/cvus/{cvu}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cvus.reactivateCvu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/admin/fees/{id}/reactivate": {
@@ -437,6 +469,10 @@ export interface components {
             balance: number;
             active: boolean;
             created_at: string | null;
+        };
+        /** DeactivateCvuRequest */
+        DeactivateCvuRequest: {
+            code: string;
         };
         /** DeactivateFeeRequest */
         DeactivateFeeRequest: {
@@ -1475,6 +1511,148 @@ export interface operations {
             };
         };
     };
+    "cvus.deactivateCvu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+                cvu: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeactivateCvuRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "CVU deactivated.";
+                        data: components["schemas"]["CvuListResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description CVU not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description The customer is deactivated.
+             *
+             *     The CVU is already inactive.
+             *
+             *     Two-factor authentication is not enabled.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_DEACTIVATED";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_ALREADY_INACTIVE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TWO_FACTOR_NOT_ENABLED";
+                    };
+                };
+            };
+            /**
+             * @description Invalid two-factor code.
+             *
+             *     The given data was invalid.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "INVALID_TWO_FACTOR_CODE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            /** @description Too many wrong codes. Try again later. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TOO_MANY_TWO_FACTOR_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
     "fees.deactivateFee": {
         parameters: {
             query?: never;
@@ -2131,6 +2309,97 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "CUSTOMER_NOT_DEACTIVATED";
+                    };
+                };
+            };
+        };
+    };
+    "cvus.reactivateCvu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+                cvu: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "CVU reactivated.";
+                        data: components["schemas"]["CvuListResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description CVU not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description The customer is deactivated.
+             *
+             *     The CVU is already active.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_DEACTIVATED";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_ALREADY_ACTIVE";
                     };
                 };
             };

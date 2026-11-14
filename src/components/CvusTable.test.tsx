@@ -27,7 +27,7 @@ describe("CvusTable", () => {
     render(
       <CvusTable
         customerId="customer-1"
-        action={async () => ({})}
+        action={async () => ({})} deactivateAction={async () => ({})} reactivateAction={async () => ({})}
         cvus={[
           cvu(),
           cvu({ id: "cvu-2", cvu: "0000123400000000000022", alias: null, provider: "B", balance: 0, active: false }),
@@ -52,7 +52,7 @@ describe("CvusTable", () => {
 
 describe("CvusTable empty state", () => {
   it("shows the empty state when the customer has no CVUs", () => {
-    render(<CvusTable cvus={[]} customerId="customer-1" action={async () => ({})} />);
+    render(<CvusTable cvus={[]} customerId="customer-1" action={async () => ({})} deactivateAction={async () => ({})} reactivateAction={async () => ({})} />);
 
     expect(screen.getByText("This customer has no CVUs yet")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -61,10 +61,34 @@ describe("CvusTable empty state", () => {
 
 describe("CvusTable with filters", () => {
   it('shows "No CVUs match these filters." with a Clear filters link when filtered', () => {
-    render(<CvusTable cvus={[]} customerId="customer-1" action={async () => ({})} filtered clearHref="/customers/customer-1/cvus" />);
+    render(<CvusTable cvus={[]} customerId="customer-1" action={async () => ({})} deactivateAction={async () => ({})} reactivateAction={async () => ({})} filtered clearHref="/customers/customer-1/cvus" />);
 
     expect(screen.getByText("No CVUs match these filters.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Clear filters" })).toHaveAttribute("href", "/customers/customer-1/cvus");
     expect(screen.queryByText("This customer has no CVUs yet")).not.toBeInTheDocument();
+  });
+});
+
+describe("CvusTable status actions", () => {
+  it("shows deactivate for active CVUs and reactivate for inactive ones", () => {
+    render(
+      <CvusTable
+        customerId="customer-1"
+        action={async () => ({})}
+        deactivateAction={async () => ({})}
+        reactivateAction={async () => ({})}
+        cvus={[cvu(), cvu({ id: "cvu-2", cvu: "0000123400000000000022", active: false })]}
+      />,
+    );
+
+    const active = within(rowOf("0000123400000000000011"));
+    expect(active.getByRole("button", { name: "Deactivate CVU" })).toBeInTheDocument();
+    expect(active.queryByRole("button", { name: "Reactivate CVU" })).not.toBeInTheDocument();
+    expect(active.getByRole("button", { name: "Change alias" })).toBeInTheDocument();
+
+    const inactive = within(rowOf("0000123400000000000022"));
+    expect(inactive.getByRole("button", { name: "Reactivate CVU" })).toBeInTheDocument();
+    expect(inactive.queryByRole("button", { name: "Deactivate CVU" })).not.toBeInTheDocument();
+    expect(inactive.getByRole("button", { name: "Change alias" })).toBeInTheDocument();
   });
 });
