@@ -27,6 +27,7 @@ describe("CustomersTable", () => {
             active: true,
             transfer: false,
             deleted_at: null,
+            cvu_creation_failed: false,
           },
         ]}
         total={42}
@@ -55,7 +56,7 @@ describe("CustomersTable with a search", () => {
 });
 
 describe("CustomersTable status and transfers", () => {
-  const customer: components["schemas"]["CustomerResource"] = {
+  const customer: components["schemas"]["CustomerListResource"] = {
     id: "customer-1",
     type: "C",
     nick: null,
@@ -69,7 +70,25 @@ describe("CustomersTable status and transfers", () => {
     active: true,
     transfer: true,
     deleted_at: null,
+    cvu_creation_failed: false,
   };
+
+  it('shows "CVU missing" only for customers whose CVU creation failed', () => {
+    render(
+      <CustomersTable
+        resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}
+        customers={[
+          { ...customer, cvu_creation_failed: true },
+          { ...customer, id: "customer-2", first_name: "Grace", last_name: "Hopper", cvu_creation_failed: false },
+        ]}
+        total={2}
+      />,
+    );
+
+    const rows = screen.getAllByRole("row");
+    expect(within(rows[1]).getByText("CVU missing")).toBeInTheDocument();
+    expect(within(rows[2]).queryByText("CVU missing")).not.toBeInTheDocument();
+  });
 
   it("shows the transfers column", () => {
     render(
@@ -127,7 +146,7 @@ describe("CustomersTable with filters", () => {
 });
 
 describe("CustomersTable resend action", () => {
-  const pending: components["schemas"]["CustomerResource"] = {
+  const pending: components["schemas"]["CustomerListResource"] = {
     id: "customer-1",
     type: "B",
     nick: "Acme",
@@ -141,6 +160,7 @@ describe("CustomersTable resend action", () => {
     active: false,
     transfer: false,
     deleted_at: null,
+    cvu_creation_failed: false,
   };
 
   it("shows the resend button only for inactive, non-deleted customers", () => {
@@ -163,7 +183,7 @@ describe("CustomersTable resend action", () => {
 });
 
 describe("CustomersTable deactivate action", () => {
-  const customer: components["schemas"]["CustomerResource"] = {
+  const customer: components["schemas"]["CustomerListResource"] = {
     id: "customer-1",
     type: "B",
     nick: "Acme",
@@ -177,6 +197,7 @@ describe("CustomersTable deactivate action", () => {
     active: false,
     transfer: false,
     deleted_at: null,
+    cvu_creation_failed: false,
   };
 
   it("shows the deactivate action only for customers that are not deleted", () => {
@@ -243,7 +264,7 @@ describe("CustomersTable deactivate action", () => {
 });
 
 describe("CustomersTable avatar and status pill", () => {
-  const base: components["schemas"]["CustomerResource"] = {
+  const base: components["schemas"]["CustomerListResource"] = {
     id: "customer-1",
     type: "C",
     nick: null,
@@ -257,9 +278,10 @@ describe("CustomersTable avatar and status pill", () => {
     active: true,
     transfer: false,
     deleted_at: null,
+    cvu_creation_failed: false,
   };
 
-  function renderTable(customers: components["schemas"]["CustomerResource"][]) {
+  function renderTable(customers: components["schemas"]["CustomerListResource"][]) {
     render(
       <CustomersTable
         resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}

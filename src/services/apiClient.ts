@@ -10,14 +10,16 @@ type ApiRequestInit = {
   token?: string;
 };
 
-type PaginatedResponse<T> = {
+type PaginationMeta = {
+  current_page: number;
+  per_page: number;
+  total: number;
+  last_page: number;
+};
+
+type PaginatedResponse<T, M extends PaginationMeta = PaginationMeta> = {
   data: T[];
-  meta: {
-    current_page: number;
-    per_page: number;
-    total: number;
-    last_page: number;
-  };
+  meta: M;
 };
 
 export class ApiError extends Error {
@@ -40,11 +42,11 @@ export async function apiRequest<T>(
   return envelope.data;
 }
 
-export async function apiPaginatedRequest<T>(
+export async function apiPaginatedRequest<T, M extends PaginationMeta = PaginationMeta>(
   path: string,
   init?: ApiRequestInit,
-): Promise<PaginatedResponse<T>> {
-  const envelope = await requestEnvelope<PaginatedResponse<T>>(path, init);
+): Promise<PaginatedResponse<T, M>> {
+  const envelope = await requestEnvelope<PaginatedResponse<T, M>>(path, init);
   return { data: envelope.data, meta: envelope.meta };
 }
 

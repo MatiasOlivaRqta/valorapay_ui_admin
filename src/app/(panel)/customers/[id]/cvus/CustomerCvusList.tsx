@@ -4,6 +4,7 @@ import { CvusTable } from "@/components/CvusTable";
 import { CvuFilters } from "@/components/CvuFilters";
 import { NewCvuButton } from "@/components/NewCvuButton";
 import { Pagination } from "@/components/Pagination";
+import { PendingCvuNotice } from "@/components/PendingCvuNotice";
 import { ApiError } from "@/services/apiClient";
 import { listCustomerCvus } from "@/services/cvus";
 import { getCustomer } from "@/services/customers";
@@ -61,6 +62,7 @@ export async function CustomerCvusList({ params, searchParams }: CustomerCvusLis
   return (
     <div className="min-w-0">
       <p className="mt-2 text-sm text-muted-foreground">{cvus.meta.total} CVUs · {customerName}</p>
+      <PendingCvuNotice pendingCvu={cvus.meta.pending_cvu} />
       <CvuFilters customerId={id}>
         <NewCvuButton customerId={id} customerName={customerName} active={customer.active && !customer.deleted_at} action={openCvuAction} />
       </CvuFilters>
