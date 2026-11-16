@@ -57,7 +57,8 @@ export async function deactivateCustomerAction(
     if (error instanceof ApiError && (
       error.code === "CUSTOMER_ALREADY_DEACTIVATED" || error.code === "CUSTOMER_NOT_FOUND" ||
       error.code === "INVALID_TWO_FACTOR_CODE" || error.code === "TOO_MANY_TWO_FACTOR_ATTEMPTS" ||
-      error.code === "VALIDATION_ERROR" || error.code === "BANK_UNAVAILABLE"
+      error.code === "VALIDATION_ERROR" || error.code === "BANK_UNAVAILABLE" ||
+      error.code === "CUSTOMER_DEACTIVATION_IN_PROGRESS"
     )) {
       return { result: error.code };
     }

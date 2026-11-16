@@ -1567,7 +1567,11 @@ export interface operations {
                     };
                 };
             };
-            /** @description Customer already deactivated. */
+            /**
+             * @description Customer already deactivated.
+             *
+             *     Another admin is already deactivating this customer. Please try again in a moment.
+             */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1578,6 +1582,11 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "CUSTOMER_ALREADY_DEACTIVATED";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_DEACTIVATION_IN_PROGRESS";
                     };
                 };
             };

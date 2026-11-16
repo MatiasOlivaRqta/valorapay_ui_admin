@@ -55,6 +55,7 @@ describe("deactivateCustomerAction", () => {
     ["TOO_MANY_TWO_FACTOR_ATTEMPTS", 429],
     ["VALIDATION_ERROR", 422],
     ["BANK_UNAVAILABLE", 502],
+    ["CUSTOMER_DEACTIVATION_IN_PROGRESS", 409],
   ])("returns %s without refreshing", async (code, status) => {
     deactivateCustomer.mockRejectedValue(new ApiError("API message", status, code));
 

@@ -66,6 +66,7 @@ describe("DeactivateCustomerButton", () => {
     ["CUSTOMER_NOT_FOUND", "This customer no longer exists."],
     ["INVALID_TWO_FACTOR_CODE", /code/i],
     ["BANK_UNAVAILABLE", /bank/i],
+    ["CUSTOMER_DEACTIVATION_IN_PROGRESS", /already deactivating/i],
     ["error", "Something went wrong. Please try again."],
   ])("shows the error for %s", async (result, message) => {
     const action = vi.fn().mockResolvedValue({ result });
