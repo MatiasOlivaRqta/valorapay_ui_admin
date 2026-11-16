@@ -3,8 +3,10 @@ import { StatusPill } from "./StatusPill";
 import type { paths } from "@/types/api";
 import { ReactivateFeeButton, type ReactivateFeeState } from "./ReactivateFeeButton";
 
+type FeeListItem = paths["/admin/fees"]["get"]["responses"][200]["content"]["application/json"]["data"][number];
+
 type FeesTableProps = {
-  fees: paths["/admin/fees"]["get"]["responses"][200]["content"]["application/json"]["data"];
+  fees: (Omit<FeeListItem, "cvu"> & Partial<Pick<FeeListItem, "cvu">>)[];
   filtered: boolean;
   reactivateAction: (
     prevState: ReactivateFeeState,
@@ -38,6 +40,7 @@ export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) 
             <thead className="border-b border-border bg-muted">
               <tr>
                 <th scope="col" className="px-6 py-4 font-medium">Customer</th>
+                <th scope="col" className="px-6 py-4 font-medium">Account</th>
                 <th scope="col" className="px-6 py-4 font-medium">Type</th>
                 <th scope="col" className="px-6 py-4 font-medium">Method</th>
                 <th scope="col" className="px-6 py-4 font-medium">Percentage</th>
@@ -50,6 +53,7 @@ export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) 
               {fees.map((fee) => (
                 <tr key={fee.id}>
                   <td className="px-6 py-4">{fee.customer_email ?? "Default"}</td>
+                  <td className="px-6 py-4">{fee.cvu ?? "—"}</td>
                   <td className="px-6 py-4">{typeLabels[fee.type]}</td>
                   <td className="px-6 py-4">{methodLabels[fee.method]}</td>
                   <td className="px-6 py-4">{formatPercentage(fee.fee_percentage)}</td>

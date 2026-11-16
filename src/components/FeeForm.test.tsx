@@ -22,7 +22,7 @@ const searchAna = () => vi.fn().mockResolvedValue([{ id: "customer-1", email: "a
 describe("FeeForm customer", () => {
   it("submits the picked customer id", async () => {
     const action = vi.fn().mockResolvedValue({});
-    render(<FeeForm action={action} searchAction={searchAna()} />);
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={searchAna()} />);
 
     await pickCustomer("ana@valorepay.test");
     submit();
@@ -34,7 +34,7 @@ describe("FeeForm customer", () => {
 
   it("submits an empty customer id when no customer is picked", async () => {
     const action = vi.fn().mockResolvedValue({});
-    render(<FeeForm action={action} searchAction={vi.fn()} />);
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} />);
 
     submit();
 
@@ -48,7 +48,7 @@ describe("FeeForm customer", () => {
       values: { type: "DEP", method: "cvu", fee_percentage: "1.50", fee_fix: "10.00", customer_id: "customer-1", customer_email: "ana@valorepay.test" },
       fieldErrors: { customer_id: ["This customer cannot receive new fees."] },
     });
-    render(<FeeForm action={action} searchAction={searchAna()} />);
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={searchAna()} />);
 
     await pickCustomer("ana@valorepay.test");
     submit();
@@ -59,7 +59,7 @@ describe("FeeForm customer", () => {
 
   it("clears the picked customer after saving", async () => {
     const action = vi.fn().mockResolvedValue({ saved: true });
-    render(<FeeForm action={action} searchAction={searchAna()} />);
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={searchAna()} />);
 
     await pickCustomer("ana@valorepay.test");
     submit();
@@ -81,7 +81,7 @@ function selectedValue(group: string) {
 
 describe("FeeForm", () => {
   it("offers the allowed types and methods", () => {
-    render(<FeeForm action={vi.fn()} searchAction={vi.fn()} />);
+    render(<FeeForm action={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} />);
 
     const typeOptions = optionValues("Type");
     const methodOptions = optionValues("Method");
@@ -97,7 +97,7 @@ describe("FeeForm", () => {
       values: { type: "WDW", method: "qr", fee_percentage: "1.505", fee_fix: "10.00" },
       fieldErrors: { fee_percentage: ["Enter a percentage between 0 and 100 with up to 2 decimals."] },
     });
-    render(<FeeForm action={action} searchAction={vi.fn()} />);
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} />);
 
     submit();
 
@@ -112,7 +112,7 @@ describe("FeeForm", () => {
     const action = vi.fn().mockResolvedValue({
       formError: "An active default fee already exists for this type and method.",
     });
-    render(<FeeForm action={action} searchAction={vi.fn()} />);
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} />);
 
     submit();
 
@@ -121,7 +121,7 @@ describe("FeeForm", () => {
 
   it("shows the success message and clears the form after saving", async () => {
     const action = vi.fn().mockResolvedValue({ saved: true });
-    render(<FeeForm action={action} searchAction={vi.fn()} />);
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} />);
     fireEvent.click(screen.getByRole("radio", { name: "Withdrawal" }));
     fireEvent.change(screen.getByLabelText("Percentage (%)"), { target: { value: "1.50" } });
     fireEvent.change(screen.getByLabelText("Fixed amount ($)"), { target: { value: "10.00" } });
@@ -139,15 +139,47 @@ describe("FeeForm success message after navigating away", () => {
   it("does not show Fee created. again when the page is hidden and shown again", async () => {
     const action = vi.fn().mockResolvedValue({ saved: true });
     const { rerender } = render(
-      <Activity mode="visible"><FeeForm action={action} searchAction={vi.fn()} /></Activity>,
+      <Activity mode="visible"><FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} /></Activity>,
     );
 
     submit();
     expect(await screen.findByRole("status")).toHaveTextContent("Fee created.");
 
-    rerender(<Activity mode="hidden"><FeeForm action={action} searchAction={vi.fn()} /></Activity>);
-    rerender(<Activity mode="visible"><FeeForm action={action} searchAction={vi.fn()} /></Activity>);
+    rerender(<Activity mode="hidden"><FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} /></Activity>);
+    rerender(<Activity mode="visible"><FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} /></Activity>);
 
     expect(screen.queryByText("Fee created.")).not.toBeInTheDocument();
+  });
+});
+
+describe("FeeForm account", () => {
+  it("offers the customer's active accounts and sends the picked one", async () => {
+    const action = vi.fn().mockResolvedValue({});
+    const cvusAction = vi.fn().mockResolvedValue([{ id: "cvu-1", cvu: "0000123400000000000011" }]);
+    render(<FeeForm action={action} cvusAction={cvusAction} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    const account = await screen.findByRole("option", { name: "0000123400000000000011" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Account" }), { target: { value: "cvu-1" } });
+    submit();
+
+    expect(account).toBeInTheDocument();
+    expect(cvusAction).toHaveBeenCalledWith("customer-1");
+    await vi.waitFor(() => expect(action).toHaveBeenCalled());
+    const formData = action.mock.calls[0][1] as FormData;
+    expect(formData.get("cvu_id")).toBe("cvu-1");
+  });
+
+  it("shows the account field error", async () => {
+    const action = vi.fn().mockResolvedValue({
+      values: { type: "DEP", method: "cvu", fee_percentage: "1.50", fee_fix: "10.00", customer_id: "customer-1", customer_email: "ana@valorepay.test", cvu_id: "cvu-1" },
+      fieldErrors: { cvu_id: ["This account cannot receive new fees."] },
+    });
+    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([{ id: "cvu-1", cvu: "0000123400000000000011" }])} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    submit();
+
+    expect(await screen.findByText("This account cannot receive new fees.")).toBeInTheDocument();
   });
 });

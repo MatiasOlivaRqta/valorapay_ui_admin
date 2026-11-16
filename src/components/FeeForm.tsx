@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { SegmentedControl } from "./SegmentedControl";
 import { TextInput } from "./TextInput";
+import { SelectInput } from "./SelectInput";
 import { PrimaryButton } from "./PrimaryButton";
 import { CustomerSearchBox } from "./CustomerSearchBox";
 import type { CustomerMatch } from "./CustomerSearchBox";
@@ -17,14 +18,45 @@ export type FeeFormState = {
 type FeeFormProps = {
   action: (prevState: FeeFormState, formData: FormData) => Promise<FeeFormState>;
   searchAction: (text: string) => Promise<CustomerMatch[]>;
+  cvusAction: (customerId: string) => Promise<{ id: string; cvu: string }[]>;
 };
 
 const INITIAL_STATE: FeeFormState = {};
 
-export function FeeForm({ action, searchAction }: FeeFormProps) {
+export function FeeForm({ action, searchAction, cvusAction }: FeeFormProps) {
   const [formKey, setFormKey] = useState(0);
   const [customer, setCustomer] = useState<CustomerMatch | null>(null);
   const [showSaved, setShowSaved] = useState(false);
+  const [cvuId, setCvuId] = useState("");
+  const [accountRequest, setAccountRequest] = useState(0);
+  const [accounts, setAccounts] = useState<{
+    customerId: string;
+    items: { id: string; cvu: string }[];
+    error: boolean;
+  } | null>(null);
+  const customerId = customer?.id ?? "";
+  const customerAccounts = accounts?.customerId === customerId ? accounts : null;
+
+  useEffect(() => {
+    if (!customerId) return;
+    let cancelled = false;
+    cvusAction(customerId).then(
+      (items) => {
+        if (!cancelled) setAccounts({ customerId, items, error: false });
+      },
+      () => {
+        if (!cancelled) setAccounts({ customerId, items: [], error: true });
+      },
+    );
+    return () => { cancelled = true; };
+  }, [customerId, cvusAction, accountRequest]);
+
+  function selectCustomer(nextCustomer: CustomerMatch | null): void {
+    setCustomer(nextCustomer);
+    setCvuId("");
+    setAccounts(null);
+    setAccountRequest((request) => request + 1);
+  }
 
   useEffect(() => () => setShowSaved(false), []);
 
@@ -35,9 +67,12 @@ export function FeeForm({ action, searchAction }: FeeFormProps) {
       if (nextState.saved) {
         setFormKey((key) => key + 1);
         setCustomer(null);
+        setCvuId("");
+        setAccounts(null);
       } else if (nextState.values) {
         const { customer_id, customer_email } = nextState.values;
         setCustomer(customer_id ? { id: customer_id, email: customer_email ?? "" } : null);
+        setCvuId(nextState.values.cvu_id ?? "");
       }
       return nextState;
     },
@@ -58,7 +93,7 @@ export function FeeForm({ action, searchAction }: FeeFormProps) {
       )}
       <div className="space-y-2">
         <div className="relative [&_input[role=combobox]]:pl-11">
-          <CustomerSearchBox searchAction={searchAction} value={customer} onSelect={setCustomer} />
+          <CustomerSearchBox searchAction={searchAction} value={customer} onSelect={selectCustomer} />
           <span aria-hidden="true" className="pointer-events-none absolute left-4 top-7 flex h-11 items-center text-muted-foreground">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
               <circle cx="10.5" cy="10.5" r="6.5" />
@@ -75,6 +110,29 @@ export function FeeForm({ action, searchAction }: FeeFormProps) {
           </p>
         )}
       </div>
+
+      <SelectInput
+        id="cvu_id"
+        name="cvu_id"
+        label="Account"
+        value={cvuId}
+        onChange={(event) => setCvuId(event.target.value)}
+        disabled={!customerId || !customerAccounts?.items.length}
+        error={state.fieldErrors?.cvu_id?.join(" ")}
+        options={[
+          { value: "", label: "All accounts" },
+          ...(customerAccounts?.items.map(({ id, cvu }) => ({ value: id, label: cvu })) ?? []),
+        ]}
+      />
+      {customerId && !customerAccounts && (
+        <p role="status" className="text-sm text-muted-foreground">Loading accounts…</p>
+      )}
+      {customerAccounts?.error && (
+        <p role="status" className="text-sm text-destructive">Could not load accounts. Please select the customer again.</p>
+      )}
+      {customerId && customerAccounts && !customerAccounts.error && customerAccounts.items.length === 0 && (
+        <p className="text-sm text-muted-foreground">This customer has no active accounts.</p>
+      )}
 
       <SegmentedControl
         label="Type"

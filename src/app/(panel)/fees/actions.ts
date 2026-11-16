@@ -6,6 +6,7 @@ import { withAdminSession } from "@/app/requireAdminSession";
 import type { ReactivateFeeState } from "@/components/ReactivateFeeButton";
 import { ApiError } from "@/services/apiClient";
 import { listCustomers } from "@/services/customers";
+import { listCustomerCvus } from "@/services/cvus";
 import { reactivateFee } from "@/services/fees";
 import type { components } from "@/types/api";
 
@@ -52,4 +53,23 @@ export async function searchActiveCustomersAction(
   text: string,
 ): Promise<Pick<components["schemas"]["CustomerResource"], "id" | "email">[]> {
   return searchCustomersAction(text, { activeOnly: true });
+}
+
+export async function listCustomerActiveCvusAction(
+  customerId: string,
+): Promise<{ id: string; cvu: string }[]> {
+  if (!customerId.trim()) return [];
+
+  return withAdminSession(async (token) => {
+    const accounts: { id: string; cvu: string }[] = [];
+    let page = 1;
+    let lastPage = 1;
+    do {
+      const cvus = await listCustomerCvus(token, customerId, page, { active: "true" });
+      accounts.push(...cvus.data.map(({ id, cvu }) => ({ id, cvu })));
+      lastPage = cvus.meta.last_page;
+      page += 1;
+    } while (page <= lastPage);
+    return accounts;
+  });
 }

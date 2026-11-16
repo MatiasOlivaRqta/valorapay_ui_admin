@@ -420,6 +420,8 @@ export interface components {
         CreateFeeRequest: {
             /** Format: uuid */
             customer_id?: string | null;
+            /** Format: uuid */
+            cvu_id?: string | null;
             /** @enum {string} */
             type: "DEP" | "WDW";
             /** @enum {string} */
@@ -530,6 +532,7 @@ export interface components {
             customer_email: string | null;
             customer_active: boolean | null;
             cvu_id: string | null;
+            cvu: string | null;
             /** @enum {string} */
             type: "DEP" | "WDW";
             /** @enum {string} */

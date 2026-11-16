@@ -132,4 +132,28 @@ describe("createFeeAction", () => {
 
     expect(state.formError).toBe("Something went wrong. Please try again.");
   });
+
+  it("sends the picked account", async () => {
+    createFee.mockResolvedValue({});
+    const formData = feeFormData("1.50", "10.00");
+    formData.set("customer_id", "customer-1");
+    formData.set("cvu_id", "cvu-1");
+
+    await createFeeAction({}, formData);
+
+    expect(createFee.mock.calls[0][1]).toMatchObject({ customer_id: "customer-1", cvu_id: "cvu-1" });
+  });
+
+  it("shows CVU_NOT_AVAILABLE_FOR_FEE as an account field error and keeps the values", async () => {
+    createFee.mockRejectedValue(new ApiError("The account cannot receive new fees.", 422, "CVU_NOT_AVAILABLE_FOR_FEE"));
+    const formData = feeFormData("1.50", "10.00");
+    formData.set("customer_id", "customer-1");
+    formData.set("customer_email", "ana@valorepay.test");
+    formData.set("cvu_id", "cvu-1");
+
+    const state = await createFeeAction({}, formData);
+
+    expect(state.fieldErrors?.cvu_id).toEqual(["This account cannot receive new fees."]);
+    expect(state.values).toMatchObject({ customer_id: "customer-1", cvu_id: "cvu-1" });
+  });
 });

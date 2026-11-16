@@ -18,6 +18,7 @@ export async function createFeeAction(
     fee_fix: String(formData.get("fee_fix") ?? ""),
     customer_id: String(formData.get("customer_id") ?? ""),
     customer_email: String(formData.get("customer_email") ?? ""),
+    cvu_id: String(formData.get("cvu_id") ?? ""),
   };
   const percentage = parseFeeDecimal(values.fee_percentage);
   const fixedAmount = parseFeeDecimal(values.fee_fix);
@@ -46,6 +47,7 @@ export async function createFeeAction(
     fee_percentage: percentage,
     fee_fix: fixedAmount,
     ...(values.customer_id ? { customer_id: values.customer_id } : {}),
+    ...(values.customer_id && values.cvu_id ? { cvu_id: values.cvu_id } : {}),
   };
 
   try {
@@ -53,6 +55,13 @@ export async function createFeeAction(
     return { saved: true };
   } catch (error) {
     unstable_rethrow(error);
+
+    if (error instanceof ApiError && error.code === "CVU_NOT_AVAILABLE_FOR_FEE") {
+      return {
+        values,
+        fieldErrors: { cvu_id: ["This account cannot receive new fees."] },
+      };
+    }
 
     if (error instanceof ApiError && error.code === "CUSTOMER_NOT_ELIGIBLE") {
       return {
