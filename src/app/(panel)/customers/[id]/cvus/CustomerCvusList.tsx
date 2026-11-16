@@ -8,7 +8,7 @@ import { PendingCvuNotice } from "@/components/PendingCvuNotice";
 import { ApiError } from "@/services/apiClient";
 import { listCustomerCvus } from "@/services/cvus";
 import { getCustomer } from "@/services/customers";
-import { changeCvuAliasAction, deactivateCvuAction, openCvuAction, reactivateCvuAction } from "./actions";
+import { changeCvuAliasAction, closeCvuAction, deactivateCvuAction, openCvuAction, reactivateCvuAction } from "./actions";
 
 export type CustomerCvusListProps = {
   params: Promise<{ id: string }>;
@@ -66,7 +66,7 @@ export async function CustomerCvusList({ params, searchParams }: CustomerCvusLis
       <CvuFilters customerId={id}>
         <NewCvuButton customerId={id} customerName={customerName} active={customer.active && !customer.deleted_at} action={openCvuAction} />
       </CvuFilters>
-      <CvusTable cvus={cvus.data} customerId={id} action={changeCvuAliasAction} deactivateAction={deactivateCvuAction} reactivateAction={reactivateCvuAction} filtered={Boolean(search || active)} clearHref={pathname} />
+      <CvusTable cvus={cvus.data} customerId={id} action={changeCvuAliasAction} deactivateAction={deactivateCvuAction} reactivateAction={reactivateCvuAction} closeAction={closeCvuAction} filtered={Boolean(search || active)} clearHref={pathname} />
       <Pagination current_page={cvus.meta.current_page} last_page={cvus.meta.last_page} pathname={pathname} search={search} active={active} />
     </div>
   );

@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/customers/{customer}/cvus/{cvu}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cvus.closeCvu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/client/email/confirm": {
         parameters: {
             query?: never;
@@ -375,6 +391,10 @@ export interface components {
         ChangeCvuAliasRequest: {
             alias: string;
         };
+        /** CloseCvuRequest */
+        CloseCvuRequest: {
+            code: string;
+        };
         /** ConfirmEmailRequest */
         ConfirmEmailRequest: {
             token: string;
@@ -487,6 +507,7 @@ export interface components {
             provider: "A" | "B";
             balance: number;
             active: boolean;
+            closed_at: string | null;
             created_at: string | null;
         };
         /** DeactivateCvuRequest */
@@ -731,6 +752,155 @@ export interface operations {
                         errors: {
                             [key: string]: string[];
                         };
+                    };
+                };
+            };
+            /** @description The bank is unavailable. Please try again. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "BANK_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    "cvus.closeCvu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+                cvu: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseCvuRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "CVU closed.";
+                        data: components["schemas"]["CvuListResource"];
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description CVU not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_NOT_FOUND";
+                    };
+                };
+            };
+            /**
+             * @description The CVU is already closed.
+             *
+             *     Two-factor authentication is not enabled.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_ALREADY_CLOSED";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TWO_FACTOR_NOT_ENABLED";
+                    };
+                };
+            };
+            /**
+             * @description Invalid two-factor code.
+             *
+             *     The given data was invalid.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "INVALID_TWO_FACTOR_CODE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            /** @description Too many wrong codes. Try again later. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "TOO_MANY_TWO_FACTOR_ATTEMPTS";
                     };
                 };
             };

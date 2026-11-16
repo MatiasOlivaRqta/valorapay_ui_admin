@@ -14,6 +14,7 @@ function cvu(overrides: Partial<CvuRow> = {}): CvuRow {
     balance: 150,
     active: true,
     created_at: "2026-11-02T15:00:00+00:00",
+    closed_at: null,
     ...overrides,
   };
 }
@@ -77,6 +78,7 @@ describe("CvusTable status actions", () => {
         action={async () => ({})}
         deactivateAction={async () => ({})}
         reactivateAction={async () => ({})}
+        closeAction={async () => ({})}
         cvus={[cvu(), cvu({ id: "cvu-2", cvu: "0000123400000000000022", active: false })]}
       />,
     );
@@ -90,5 +92,30 @@ describe("CvusTable status actions", () => {
     expect(inactive.getByRole("button", { name: "Reactivate CVU" })).toBeInTheDocument();
     expect(inactive.queryByRole("button", { name: "Deactivate CVU" })).not.toBeInTheDocument();
     expect(inactive.getByRole("button", { name: "Change alias" })).toBeInTheDocument();
+  });
+});
+
+describe("CvusTable closed CVUs", () => {
+  it('shows "Closed" without actions for a closed CVU and "Close CVU" for open ones', () => {
+    render(
+      <CvusTable
+        customerId="customer-1"
+        action={async () => ({})}
+        deactivateAction={async () => ({})}
+        reactivateAction={async () => ({})}
+        closeAction={async () => ({})}
+        cvus={[
+          cvu(),
+          cvu({ id: "cvu-2", cvu: "0000123400000000000022", active: false, closed_at: "2026-11-16T10:00:00+00:00" }),
+        ]}
+      />,
+    );
+
+    const open = within(rowOf("0000123400000000000011"));
+    expect(open.getByRole("button", { name: "Close CVU" })).toBeInTheDocument();
+
+    const closed = within(rowOf("0000123400000000000022"));
+    expect(closed.getByText("Closed")).toBeInTheDocument();
+    expect(closed.queryByRole("button")).not.toBeInTheDocument();
   });
 });

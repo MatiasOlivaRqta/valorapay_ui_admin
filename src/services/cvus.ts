@@ -8,6 +8,15 @@ type OpenCustomerCvuResponse = paths["/admin/customers/{customer}/cvus"]["post"]
 type ChangeCvuAliasResponse = paths["/admin/customers/{customer}/cvus/{cvu}/alias"]["put"]["responses"][200]["content"]["application/json"];
 type DeactivateCvuResponse = paths["/admin/customers/{customer}/cvus/{cvu}/deactivate"]["post"]["responses"][200]["content"]["application/json"];
 type ReactivateCvuResponse = paths["/admin/customers/{customer}/cvus/{cvu}/reactivate"]["post"]["responses"][200]["content"]["application/json"];
+type CloseCvuResponse = paths["/admin/customers/{customer}/cvus/{cvu}/close"]["post"]["responses"][200]["content"]["application/json"];
+
+export function closeCvu(token: string, customerId: string, cvuId: string, code: string): Promise<CloseCvuResponse["data"]> {
+  return apiRequest<CloseCvuResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/cvus/${encodeURIComponent(cvuId)}/close`, {
+    method: "POST",
+    token,
+    body: { code },
+  });
+}
 
 export function deactivateCvu(token: string, customerId: string, cvuId: string, code: string): Promise<DeactivateCvuResponse["data"]> {
   return apiRequest<DeactivateCvuResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}/cvus/${encodeURIComponent(cvuId)}/deactivate`, {
