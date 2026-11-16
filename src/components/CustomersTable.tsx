@@ -6,7 +6,7 @@ import { ReactivateCustomerButton, type ReactivateCustomerState } from "./Reacti
 import { ResendVerificationEmailButton, type ResendVerificationEmailState } from "./ResendVerificationEmailButton";
 
 type CustomersTableProps = {
-  customers: components["schemas"]["CustomerResource"][];
+  customers: components["schemas"]["CustomerListResource"][];
   total: number;
   reactivateAction: (
     prevState: ReactivateCustomerState,
@@ -24,12 +24,12 @@ type CustomersTableProps = {
   filtered?: boolean;
 };
 
-function getCustomerStatus(customer: components["schemas"]["CustomerResource"]) {
+function getCustomerStatus(customer: components["schemas"]["CustomerListResource"]) {
   if (customer.deleted_at) return "Deleted";
   return customer.active ? "Active" : "Inactive";
 }
 
-function getCustomerName(customer: components["schemas"]["CustomerResource"]) {
+function getCustomerName(customer: components["schemas"]["CustomerListResource"]) {
   if (customer.type === "B") return customer.nick;
   return `${customer.first_name} ${customer.last_name}`;
 }
@@ -74,6 +74,9 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                           : `${customer.first_name?.charAt(0) ?? ""}${customer.last_name?.charAt(0) ?? ""}`.toUpperCase()}
                       </span>
                       {getCustomerName(customer)}
+                      {customer.cvu_creation_failed && (
+                        <StatusPill tone="destructive">CVU missing</StatusPill>
+                      )}
                     </div>
                   </td>
                   <td className="px-6 py-4 text-muted-foreground">{customer.email}</td>

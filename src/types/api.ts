@@ -436,6 +436,25 @@ export interface components {
          * @enum {string}
          */
         CustomerDeletedFilter: "without" | "only" | "with";
+        /** CustomerListResource */
+        CustomerListResource: {
+            id: string;
+            /** @enum {string} */
+            type: "B" | "C";
+            nick: string | null;
+            first_name: string | null;
+            last_name: string | null;
+            dob: string | null;
+            /** @enum {string|null} */
+            gender: "male" | "female" | "other" | "not_specified" | null;
+            is_pep: boolean;
+            email_verified_at: string | null;
+            email: string;
+            active: boolean;
+            transfer: boolean;
+            deleted_at: string | null;
+            cvu_creation_failed: boolean;
+        };
         /** CustomerResource */
         CustomerResource: {
             id: string;
@@ -894,7 +913,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Customers.";
-                        data: components["schemas"]["CustomerResource"][];
+                        data: components["schemas"]["CustomerListResource"][];
                         meta: {
                             current_page: number;
                             per_page: number;
@@ -1913,6 +1932,12 @@ export interface operations {
                             per_page: number;
                             total: number;
                             last_page: number;
+                            pending_cvu: {
+                                /** @enum {string} */
+                                status: "pending" | "failed";
+                                attempts: number;
+                                last_attempt_at: string;
+                            } | null;
                         };
                     };
                 };

@@ -91,7 +91,7 @@ export function listCustomers(
   if (filters.transfer) params.set("transfer", filters.transfer);
   if (filters.active) params.set("active", filters.active);
 
-  return apiPaginatedRequest<components["schemas"]["CustomerResource"]>(
+  return apiPaginatedRequest<components["schemas"]["CustomerListResource"]>(
     `/admin/customers?${params.toString()}`,
     { token },
   );

@@ -59,7 +59,7 @@ export function listCustomerCvus(
   if (filters?.search) params.set("search", filters.search);
   if (filters?.active) params.set("active", filters.active);
 
-  return apiPaginatedRequest<CustomerCvusResponse["data"][number]>(
+  return apiPaginatedRequest<CustomerCvusResponse["data"][number], CustomerCvusResponse["meta"]>(
     `/admin/customers/${encodeURIComponent(customerId)}/cvus?${params.toString()}`,
     { token },
   );
