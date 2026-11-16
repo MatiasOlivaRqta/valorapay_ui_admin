@@ -7,8 +7,42 @@ import type { NewCvuState } from "@/components/NewCvuButton";
 import type { ChangeAliasState } from "@/components/ChangeAliasButton";
 import type { DeactivateCvuState } from "@/components/DeactivateCvuButton";
 import type { ReactivateCvuState } from "@/components/ReactivateCvuButton";
+import type { CloseCvuState } from "@/components/CloseCvuButton";
 import { ApiError } from "@/services/apiClient";
-import { changeCvuAlias, deactivateCvu, openCustomerCvu, reactivateCvu } from "@/services/cvus";
+import { changeCvuAlias, closeCvu, deactivateCvu, openCustomerCvu, reactivateCvu } from "@/services/cvus";
+
+export async function closeCvuAction(
+  _prevState: CloseCvuState,
+  formData: FormData,
+): Promise<CloseCvuState> {
+  const customerIdValue = formData.get("customerId");
+  const customerId = typeof customerIdValue === "string" ? customerIdValue : "";
+  const cvuIdValue = formData.get("cvuId");
+  const cvuId = typeof cvuIdValue === "string" ? cvuIdValue : "";
+  const codeValue = formData.get("code");
+  const code = typeof codeValue === "string" ? codeValue : "";
+
+  try {
+    await withAdminSession((token) => closeCvu(token, customerId, cvuId, code));
+    revalidatePath(`/customers/${customerId}/cvus`);
+    return { result: "closed" };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    if (error instanceof ApiError && (
+      error.code === "INVALID_TWO_FACTOR_CODE" ||
+      error.code === "TOO_MANY_TWO_FACTOR_ATTEMPTS" ||
+      error.code === "VALIDATION_ERROR" ||
+      error.code === "CVU_ALREADY_CLOSED" ||
+      error.code === "CVU_NOT_FOUND" ||
+      error.code === "BANK_UNAVAILABLE"
+    )) {
+      return { result: error.code };
+    }
+
+    return { result: "error" };
+  }
+}
 
 export async function deactivateCvuAction(
   _prevState: DeactivateCvuState,

@@ -4,6 +4,7 @@ import { StatusPill } from "./StatusPill";
 import { ChangeAliasButton, type ChangeAliasState } from "./ChangeAliasButton";
 import { DeactivateCvuButton, type DeactivateCvuState } from "./DeactivateCvuButton";
 import { ReactivateCvuButton, type ReactivateCvuState } from "./ReactivateCvuButton";
+import { CloseCvuButton, type CloseCvuState } from "./CloseCvuButton";
 
 type CvuRow = components["schemas"]["CvuListResource"];
 
@@ -12,12 +13,13 @@ const currencyFormatter = new Intl.NumberFormat("es-AR", {
   currency: "ARS",
 });
 
-export function CvusTable({ cvus, customerId, action, deactivateAction, reactivateAction, filtered, clearHref }: {
+export function CvusTable({ cvus, customerId, action, deactivateAction, reactivateAction, closeAction, filtered, clearHref }: {
   cvus: CvuRow[];
   customerId: string;
   action: (prevState: ChangeAliasState, formData: FormData) => Promise<ChangeAliasState>;
   deactivateAction: (prevState: DeactivateCvuState, formData: FormData) => Promise<DeactivateCvuState>;
   reactivateAction: (prevState: ReactivateCvuState, formData: FormData) => Promise<ReactivateCvuState>;
+  closeAction?: (prevState: CloseCvuState, formData: FormData) => Promise<CloseCvuState>;
   filtered?: boolean;
   clearHref?: string;
 }) {
@@ -60,22 +62,23 @@ export function CvusTable({ cvus, customerId, action, deactivateAction, reactiva
                 <td className="px-6 py-4">{cvu.provider === "A" ? "Bank A" : "Bank B"}</td>
                 <td className="px-6 py-4">{currencyFormatter.format(cvu.balance / 100)}</td>
                 <td className="px-6 py-4">
-                  <StatusPill tone={cvu.active ? "success" : "neutral"}>
-                    {cvu.active ? "Active" : "Inactive"}
+                  <StatusPill tone={!cvu.closed_at && cvu.active ? "success" : "neutral"}>
+                    {cvu.closed_at ? "Closed" : cvu.active ? "Active" : "Inactive"}
                   </StatusPill>
                 </td>
                 <td className="px-6 py-4">
                   {cvu.created_at === null ? "—" : new Date(cvu.created_at).toLocaleDateString("es-AR")}
                 </td>
                 <td className="px-6 py-4">
-                  <div className="flex flex-nowrap items-center gap-1">
+                  {!cvu.closed_at && <div className="flex flex-nowrap items-center gap-1">
                     <ChangeAliasButton customerId={customerId} cvuId={cvu.id} currentAlias={cvu.alias} action={action} />
                     {cvu.active ? (
                       <DeactivateCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={deactivateAction} />
                     ) : (
                       <ReactivateCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={reactivateAction} />
                     )}
-                  </div>
+                    {closeAction && <CloseCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={closeAction} />}
+                  </div>}
                 </td>
               </tr>
             ))}
