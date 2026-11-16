@@ -137,3 +137,12 @@ describe("FeesTable status pill and edit icon", () => {
     expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("title", "Edit");
   });
 });
+
+describe("FeesTable account", () => {
+  it("shows the CVU number of an account fee in the Account column", () => {
+    render(<FeesTable fees={[fee({ customer_id: "customer-1", customer_email: "ana@valorepay.test", customer_active: true, cvu_id: "cvu-1", cvu: "0000123400000000000011" })]} filtered={false} reactivateAction={vi.fn()} />);
+
+    expect(screen.getByRole("columnheader", { name: "Account" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "0000123400000000000011" })).toBeInTheDocument();
+  });
+});
