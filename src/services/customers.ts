@@ -52,10 +52,13 @@ export function reactivateCustomer(
 export function deactivateCustomer(
   token: string,
   customerId: string,
+  cvuFate: components["schemas"]["CvuFate"],
+  code?: string,
 ): Promise<DeactivateCustomerResponse["data"]> {
   return apiRequest<DeactivateCustomerResponse["data"]>(`/admin/customers/${encodeURIComponent(customerId)}`, {
     method: "DELETE",
     token,
+    body: { cvu_fate: cvuFate, ...(code !== undefined ? { code } : {}) },
   });
 }
 
