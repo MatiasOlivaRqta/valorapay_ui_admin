@@ -54,3 +54,17 @@ describe("ReactivateCvuButton", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/deactivated/i);
   });
 });
+
+describe("ReactivateCvuButton reopening", () => {
+  it("reopens without the previous error", async () => {
+    renderButton(vi.fn().mockResolvedValue({ result: "error" }));
+    const dialog = openConfirmation();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    const reopened = openConfirmation();
+
+    expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
+  });
+});

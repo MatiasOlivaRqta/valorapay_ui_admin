@@ -40,6 +40,8 @@ export function EditFeeForm({ fee, action }: EditFeeFormProps) {
 
 function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
   const [open, setOpen] = useState(false);
+  const [dismissedState, setDismissedState] = useState<EditFeeFormState>();
+  const [dialogSession, setDialogSession] = useState(0);
   const [state, formAction, pending] = useActionState(async (prevState: EditFeeFormState, formData: FormData) => {
     const nextState = await action(prevState, formData);
     if (nextState.fieldErrors?.fee_percentage || nextState.fieldErrors?.fee_fix) setOpen(false);
@@ -47,6 +49,12 @@ function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
   }, INITIAL_STATE);
   const headingId = useId();
   const dialogRef = useDialogFocusTrap(open, setOpen);
+  const dialogState = state === dismissedState ? INITIAL_STATE : state;
+  const openDialog = () => {
+    setDismissedState(state);
+    setDialogSession((session) => session + 1);
+    setOpen(true);
+  };
   const values = state.values;
 
   return (
@@ -89,7 +97,7 @@ function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
         <span aria-hidden="true" className="pointer-events-none absolute left-5 top-11 text-xl text-muted-foreground">$</span>
       </div>
 
-      <PrimaryButton type="button" pending={pending} pendingLabel="Save changes" onClick={() => setOpen(true)}>
+      <PrimaryButton type="button" pending={pending} pendingLabel="Save changes" onClick={openDialog}>
         Save changes
       </PrimaryButton>
 
@@ -118,18 +126,18 @@ function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
           Enter the 6-digit code from your authenticator app. The new values apply right away.
         </p>
         <CodeBoxesInput
-          error={state.fieldErrors?.code?.join(" ")}
-          key={values?.code}
+          error={dialogState.fieldErrors?.code?.join(" ")}
+          key={`${dialogSession}-${dialogState.values?.code ?? ""}`}
           id="code"
-          defaultValue={values?.code ?? ""}
+          defaultValue={dialogState.values?.code ?? ""}
         />
 
-        {state.formError && (
+        {dialogState.formError && (
           <p
             role="alert"
             className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           >
-            {state.formError}
+            {dialogState.formError}
           </p>
         )}
 

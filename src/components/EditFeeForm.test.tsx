@@ -129,3 +129,20 @@ describe("EditFeeForm amount errors from the server", () => {
     expect(screen.getByRole("dialog", { name: "Confirm changes" })).toBeInTheDocument();
   });
 });
+
+describe("EditFeeForm reopening", () => {
+  it("reopens the Confirm changes sheet without the previous error and with an empty code", async () => {
+    const action = vi.fn().mockResolvedValue({ formError: "This fee no longer exists." });
+    render(<EditFeeForm fee={customerFee} action={action} />);
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    fireEvent.change(screen.getByLabelText("Authenticator code"), { target: { value: "123456" } });
+    submit();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Confirm changes" })).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Authenticator code")).toHaveValue("");
+  });
+});

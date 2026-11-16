@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { NewCvuButton, type NewCvuState } from "./NewCvuButton";
 
@@ -57,5 +57,20 @@ describe("NewCvuButton dialog", () => {
     expect(screen.getByRole("dialog", { name: "New CVU" })).toHaveAccessibleDescription("Opens a new account in Bank A for Avery Romero.");
     expect(screen.getByLabelText("Alias")).toHaveAccessibleDescription(/6–20 lowercase letters, numbers, dots or hyphens/);
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+});
+
+describe("NewCvuButton reopening", () => {
+  it("reopens without the previous error and with an empty alias", async () => {
+    const action = renderButton();
+    action.mockResolvedValue({ result: "ALIAS_ALREADY_TAKEN" });
+    submitAlias("acme.pagos");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "New CVU" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Alias")).toHaveValue("");
   });
 });
