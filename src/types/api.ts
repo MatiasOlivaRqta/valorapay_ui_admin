@@ -498,6 +498,11 @@ export interface components {
          * @enum {string}
          */
         CustomerType: "B" | "C";
+        /**
+         * CvuFate
+         * @enum {string}
+         */
+        CvuFate: "receive_only" | "close";
         /** CvuListResource */
         CvuListResource: {
             id: string;
@@ -1496,7 +1501,10 @@ export interface operations {
     };
     "customers.deactivateCustomer": {
         parameters: {
-            query?: never;
+            query: {
+                cvu_fate: components["schemas"]["CvuFate"];
+                code?: string | null;
+            };
             header?: never;
             path: {
                 customer: string;
@@ -1570,6 +1578,23 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "CUSTOMER_ALREADY_DEACTIVATED";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
                     };
                 };
             };

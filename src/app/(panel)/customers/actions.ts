@@ -39,16 +39,25 @@ export async function deactivateCustomerAction(
 ): Promise<DeactivateCustomerState> {
   const customerId = formData.get("id");
   const id = typeof customerId === "string" ? customerId : "";
+  const cvuFate = formData.get("cvu_fate");
+  const rawCode = formData.get("code");
+  const code = typeof rawCode === "string" ? rawCode : undefined;
+
+  if (cvuFate !== "receive_only" && cvuFate !== "close") {
+    return { result: "VALIDATION_ERROR" };
+  }
 
   try {
-    await withAdminSession((token) => deactivateCustomer(token, id));
+    await withAdminSession((token) => deactivateCustomer(token, id, cvuFate, code));
     revalidatePath("/customers");
     return { result: "deactivated" };
   } catch (error) {
     unstable_rethrow(error);
 
     if (error instanceof ApiError && (
-      error.code === "CUSTOMER_ALREADY_DEACTIVATED" || error.code === "CUSTOMER_NOT_FOUND"
+      error.code === "CUSTOMER_ALREADY_DEACTIVATED" || error.code === "CUSTOMER_NOT_FOUND" ||
+      error.code === "INVALID_TWO_FACTOR_CODE" || error.code === "TOO_MANY_TWO_FACTOR_ATTEMPTS" ||
+      error.code === "VALIDATION_ERROR" || error.code === "BANK_UNAVAILABLE"
     )) {
       return { result: error.code };
     }
