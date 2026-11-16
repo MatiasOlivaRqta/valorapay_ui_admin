@@ -47,3 +47,18 @@ describe("ReactivateCustomerButton", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
 });
+
+describe("ReactivateCustomerButton reopening", () => {
+  it("reopens without the previous error", async () => {
+    const action = vi.fn().mockResolvedValue({ result: "error" });
+    render(<ReactivateCustomerButton customerId="customer-1" customerName="Acme" action={action} />);
+    const dialog = openConfirmation();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    const reopened = openConfirmation();
+
+    expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
+  });
+});

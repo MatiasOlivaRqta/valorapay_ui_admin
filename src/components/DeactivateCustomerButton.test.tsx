@@ -79,3 +79,21 @@ describe("DeactivateCustomerButton", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
 });
+
+describe("DeactivateCustomerButton reopening", () => {
+  it("reopens without the previous error and without a choice", async () => {
+    const action = vi.fn().mockResolvedValue({ result: "INVALID_TWO_FACTOR_CODE" });
+    render(<DeactivateCustomerButton customerId="customer-1" customerName="Acme" action={action} />);
+    const dialog = openConfirmation();
+    fireEvent.click(within(dialog).getByRole("radio", { name: /close permanently/i }));
+    fireEvent.change(within(dialog).getByLabelText("Authenticator code"), { target: { value: "123456" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Deactivate" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    const reopened = openConfirmation();
+
+    expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
+    expect(within(reopened).getByRole("radio", { name: /close permanently/i })).not.toBeChecked();
+  });
+});

@@ -54,3 +54,20 @@ describe("DeactivateFeeForm confirmation sheet", () => {
     expect(screen.queryByRole("dialog", { name: "Deactivate fee" })).not.toBeInTheDocument();
   });
 });
+
+describe("DeactivateFeeForm reopening", () => {
+  it("reopens without the previous error and with an empty code", async () => {
+    const action = vi.fn().mockResolvedValue({ formError: "This fee is already inactive." });
+    render(<DeactivateFeeForm action={action} />);
+    fireEvent.click(screen.getByRole("button", { name: "Deactivate fee" }));
+    fireEvent.change(screen.getByLabelText("Authenticator code"), { target: { value: "123456" } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Deactivate fee" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Deactivate fee" })[0]);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Authenticator code")).toHaveValue("");
+  });
+});

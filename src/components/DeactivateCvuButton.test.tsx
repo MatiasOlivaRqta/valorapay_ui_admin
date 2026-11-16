@@ -61,3 +61,18 @@ describe("DeactivateCvuButton", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
 });
+
+describe("DeactivateCvuButton reopening", () => {
+  it("reopens without the previous error", async () => {
+    renderButton(vi.fn().mockResolvedValue({ result: "INVALID_TWO_FACTOR_CODE" }));
+    const dialog = openDialog();
+    submitCode(dialog);
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    const reopened = openDialog();
+
+    expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
+    expect(within(reopened).getByLabelText("Authenticator code")).toHaveValue("");
+  });
+});

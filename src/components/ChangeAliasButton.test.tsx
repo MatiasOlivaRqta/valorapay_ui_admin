@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ChangeAliasButton, type ChangeAliasState } from "./ChangeAliasButton";
 
@@ -49,5 +49,20 @@ describe("ChangeAliasButton", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});
+
+describe("ChangeAliasButton reopening", () => {
+  it("reopens without the previous error and with the current alias", async () => {
+    const action = renderButton();
+    action.mockResolvedValue({ result: "ALIAS_ALREADY_TAKEN" });
+    submitAlias("acme.nuevo");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change alias" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Alias" })).toHaveValue("acme.pagos");
   });
 });
