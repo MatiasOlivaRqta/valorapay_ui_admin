@@ -7,7 +7,7 @@ import { PrimaryButton } from "./PrimaryButton";
 import { useDialogFocusTrap } from "./useDialogFocusTrap";
 
 export type DeactivateCustomerState = {
-  result?: "deactivated" | "CUSTOMER_ALREADY_DEACTIVATED" | "CUSTOMER_NOT_FOUND" | "INVALID_TWO_FACTOR_CODE" | "TOO_MANY_TWO_FACTOR_ATTEMPTS" | "VALIDATION_ERROR" | "BANK_UNAVAILABLE" | "error";
+  result?: "deactivated" | "CUSTOMER_ALREADY_DEACTIVATED" | "CUSTOMER_NOT_FOUND" | "INVALID_TWO_FACTOR_CODE" | "TOO_MANY_TWO_FACTOR_ATTEMPTS" | "VALIDATION_ERROR" | "BANK_UNAVAILABLE" | "CUSTOMER_DEACTIVATION_IN_PROGRESS" | "error";
 };
 
 type DeactivateCustomerButtonProps = {
@@ -21,6 +21,7 @@ type DeactivateCustomerButtonProps = {
 
 const ERROR_MESSAGES = {
   CUSTOMER_ALREADY_DEACTIVATED: "This customer is already deactivated.",
+  CUSTOMER_DEACTIVATION_IN_PROGRESS: "Another admin is already deactivating this customer. Please try again in a moment.",
   CUSTOMER_NOT_FOUND: "This customer no longer exists.",
   INVALID_TWO_FACTOR_CODE: "The authenticator code is invalid. Please try again.",
   TOO_MANY_TWO_FACTOR_ATTEMPTS: "Too many attempts. Please try again later.",
