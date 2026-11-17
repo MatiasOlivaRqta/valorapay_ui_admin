@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { SegmentedControl } from "./SegmentedControl";
-import { TextInput } from "./TextInput";
+import { FeeAmountInput } from "./FeeAmountInput";
 import { SelectInput } from "./SelectInput";
 import { PrimaryButton } from "./PrimaryButton";
 import { CustomerSearchBox } from "./CustomerSearchBox";
@@ -167,7 +167,8 @@ export function FeeForm({ action, searchAction, cvusAction }: FeeFormProps) {
           { name: "fee_fix", label: "Fixed amount ($)", symbol: "$" },
         ].map(({ name, label, symbol }) => (
           <div key={name} className="relative min-w-0">
-            <TextInput
+            <FeeAmountInput
+              kind={name === "fee_percentage" ? "percentage" : "fixed"}
               label={label}
               error={state.fieldErrors?.[name]?.join(" ")}
               key={values?.[name]}

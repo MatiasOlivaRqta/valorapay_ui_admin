@@ -75,6 +75,13 @@ describe("updateFeeAction", () => {
     expect(state.fieldErrors?.fee_percentage).toHaveLength(1);
   });
 
+  it("rejects a fixed amount above 999999.99", async () => {
+    const state = await updateFeeAction("fee-1", {}, editFormData("2.75", "1000000.00"));
+
+    expect(updateFee).not.toHaveBeenCalled();
+    expect(state.fieldErrors?.fee_fix).toEqual(["Enter an amount between 0 and 999999.99 with up to 2 decimals."]);
+  });
+
   it.each([["10.001"], ["-5"], [""]])("rejects the fixed amount %s without calling the API", async (fixedAmount) => {
     const state = await updateFeeAction("fee-1", {}, editFormData("2.75", fixedAmount));
 
