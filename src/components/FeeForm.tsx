@@ -1,12 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { SegmentedControl } from "./SegmentedControl";
 import { FeeAmountInput } from "./FeeAmountInput";
-import { SearchBox } from "./SearchBox";
 import { PrimaryButton } from "./PrimaryButton";
-import { CustomerSearchBox } from "./CustomerSearchBox";
-import type { CustomerMatch } from "./CustomerSearchBox";
+import { FeeTargetFields } from "./FeeTargetFields";
+import type { FeeTargetFieldsProps } from "./FeeTargetFields";
 
 export type FeeFormState = {
   values?: Record<string, string>;
@@ -17,23 +15,15 @@ export type FeeFormState = {
 
 type FeeFormProps = {
   action: (prevState: FeeFormState, formData: FormData) => Promise<FeeFormState>;
-  searchAction: (text: string) => Promise<CustomerMatch[]>;
-  cvusAction: (customerId: string, text: string) => Promise<{ id: string; cvu: string; alias: string | null }[]>;
+  searchAction: FeeTargetFieldsProps["searchAction"];
+  cvusAction: FeeTargetFieldsProps["cvusAction"];
 };
 
 const INITIAL_STATE: FeeFormState = {};
 
 export function FeeForm({ action, searchAction, cvusAction }: FeeFormProps) {
   const [formKey, setFormKey] = useState(0);
-  const [customer, setCustomer] = useState<CustomerMatch | null>(null);
   const [showSaved, setShowSaved] = useState(false);
-  const [account, setAccount] = useState<{ id: string; label: string } | null>(null);
-  const customerId = customer?.id ?? "";
-
-  function selectCustomer(nextCustomer: CustomerMatch | null): void {
-    setCustomer(nextCustomer);
-    setAccount(null);
-  }
 
   useEffect(() => () => setShowSaved(false), []);
 
@@ -43,13 +33,6 @@ export function FeeForm({ action, searchAction, cvusAction }: FeeFormProps) {
       setShowSaved(Boolean(nextState.saved));
       if (nextState.saved) {
         setFormKey((key) => key + 1);
-        setCustomer(null);
-        setAccount(null);
-      } else if (nextState.values) {
-        const { customer_id, customer_email } = nextState.values;
-        setCustomer(customer_id ? { id: customer_id, email: customer_email ?? "" } : null);
-        const { cvu_id, cvu_label } = nextState.values;
-        setAccount(customer_id && cvu_id ? { id: cvu_id, label: cvu_label ?? "" } : null);
       }
       return nextState;
     },
@@ -68,81 +51,11 @@ export function FeeForm({ action, searchAction, cvusAction }: FeeFormProps) {
           Fee created.
         </p>
       )}
-      <div className="space-y-2">
-        <div className="relative [&_input[role=combobox]]:pl-11">
-          <CustomerSearchBox searchAction={searchAction} value={customer} onSelect={selectCustomer} />
-          <span aria-hidden="true" className="pointer-events-none absolute left-4 top-7 flex h-11 items-center text-muted-foreground">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="m16 16 4 4" />
-            </svg>
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground">Leave empty to create the default fee for every customer.</p>
-        <input type="hidden" name="customer_id" value={customer?.id ?? ""} />
-        <input type="hidden" name="customer_email" value={customer?.email ?? ""} />
-        {state.fieldErrors?.customer_id && (
-          <p id="customer_id-error" className="text-sm text-destructive" aria-live="polite">
-            {state.fieldErrors.customer_id.join(" ")}
-          </p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <SearchBox
-          key={customerId}
-          label="Account"
-          listLabel="Accounts"
-          searchOnFocus
-          noneLabel="All accounts"
-          optionLabel={(item) => item.label}
-          searchAction={async (text) => {
-            const matches = await cvusAction(customerId, text);
-            return matches.map(({ id, cvu, alias }) => ({
-              id,
-              label: alias ? `${cvu} · ${alias}` : cvu,
-            }));
-          }}
-          value={account}
-          onSelect={setAccount}
-          disabled={!customerId}
-          emptyMessage="No accounts match."
-          errorMessage="Could not search accounts. Please try again."
-        />
-        <input type="hidden" name="cvu_id" value={account?.id ?? ""} />
-        <input type="hidden" name="cvu_label" value={account?.label ?? ""} />
-        {state.fieldErrors?.cvu_id && (
-          <p id="cvu_id-error" className="text-sm text-destructive" aria-live="polite">
-            {state.fieldErrors.cvu_id.join(" ")}
-          </p>
-        )}
-      </div>
-
-      <SegmentedControl
-        label="Type"
-        error={state.fieldErrors?.type?.join(" ")}
-        key={values?.type}
-        id="type"
-        name="type"
-        defaultValue={values?.type ?? "DEP"}
-        options={[
-          { value: "DEP", label: "Deposit" },
-          { value: "WDW", label: "Withdrawal" },
-        ]}
-      />
-
-      <SegmentedControl
-        label="Method"
-        error={state.fieldErrors?.method?.join(" ")}
-        key={values?.method}
-        id="method"
-        name="method"
-        defaultValue={values?.method ?? "cvu"}
-        options={[
-          { value: "cvu", label: "CVU" },
-          { value: "card", label: "Card" },
-          { value: "qr", label: "QR" },
-        ]}
+      <FeeTargetFields
+        initialValues={values}
+        fieldErrors={state.fieldErrors}
+        searchAction={searchAction}
+        cvusAction={cvusAction}
       />
 
       <div className="grid grid-cols-2 gap-4">

@@ -571,6 +571,7 @@ export interface components {
             customer_id: string | null;
             customer_email: null;
             cvu_id: string | null;
+            cvu: null;
             /** @enum {string} */
             type: "DEP" | "WDW";
             /** @enum {string} */
@@ -640,6 +641,14 @@ export interface components {
         };
         /** UpdateFeeRequest */
         UpdateFeeRequest: {
+            /** Format: uuid */
+            customer_id: string | null;
+            /** Format: uuid */
+            cvu_id?: string | null;
+            /** @enum {string} */
+            type: "DEP" | "WDW";
+            /** @enum {string} */
+            method: "cvu" | "card" | "qr";
             fee_percentage: number;
             fee_fix: number;
             code: string;
@@ -3131,7 +3140,11 @@ export interface operations {
                     };
                 };
             };
-            /** @description Only active fees can be edited. */
+            /**
+             * @description Only active fees can be edited.
+             *
+             *     An active fee already exists for this type and method.
+             */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3142,11 +3155,22 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "FEE_NOT_ACTIVE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "ACTIVE_FEE_ALREADY_EXISTS";
                     };
                 };
             };
             /**
-             * @description Invalid two-factor code.
+             * @description An account fee requires a customer.
+             *
+             *     The customer cannot receive new fees.
+             *
+             *     The CVU is not available for this fee.
+             *
+             *     Invalid two-factor code.
              *
              *     The given data was invalid.
              */
@@ -3156,6 +3180,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_NOT_ELIGIBLE";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CVU_NOT_AVAILABLE_FOR_FEE";
+                    } | {
                         message: string;
                         data: null;
                         /** @enum {string} */

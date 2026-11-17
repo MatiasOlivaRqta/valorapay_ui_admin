@@ -2,6 +2,8 @@
 
 import { useActionState, useId, useState } from "react";
 import { FeeAmountInput } from "./FeeAmountInput";
+import { FeeTargetFields } from "./FeeTargetFields";
+import type { FeeTargetFieldsProps } from "./FeeTargetFields";
 import { CodeBoxesInput } from "./CodeBoxesInput";
 import { PrimaryButton } from "./PrimaryButton";
 import { IconButton } from "./IconButton";
@@ -16,35 +18,37 @@ export type EditFeeFormState = {
 
 type Fee = paths["/admin/fees"]["get"]["responses"][200]["content"]["application/json"]["data"][number];
 type EditFeeFormProps = {
-  fee: Pick<Fee, "id" | "type" | "method" | "customer_email" | "fee_percentage" | "fee_fix">;
+  fee: Pick<Fee, "id" | "type" | "method" | "customer_id" | "customer_email" | "cvu_id" | "cvu" | "fee_percentage" | "fee_fix">;
   action: (prevState: EditFeeFormState, formData: FormData) => Promise<EditFeeFormState>;
+  searchAction: FeeTargetFieldsProps["searchAction"];
+  cvusAction: FeeTargetFieldsProps["cvusAction"];
 };
 
 const INITIAL_STATE: EditFeeFormState = {};
-const typeLabels = { DEP: "Deposit", WDW: "Withdrawal" };
-const methodLabels = { cvu: "CVU", card: "Card", qr: "QR" };
 
 function formatDecimal(value: number): string {
   return `${Math.trunc(value / 100)}.${String(value % 100).padStart(2, "0")}`;
 }
 
-export function EditFeeForm({ fee, action }: EditFeeFormProps) {
+export function EditFeeForm({ fee, action, searchAction, cvusAction }: EditFeeFormProps) {
   return (
     <EditFeeFormBody
-      key={`${fee.id}-${fee.fee_percentage}-${fee.fee_fix}`}
+      key={JSON.stringify(fee)}
       fee={fee}
       action={action}
+      searchAction={searchAction}
+      cvusAction={cvusAction}
     />
   );
 }
 
-function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
+function EditFeeFormBody({ fee, action, searchAction, cvusAction }: EditFeeFormProps) {
   const [open, setOpen] = useState(false);
   const [dismissedState, setDismissedState] = useState<EditFeeFormState>();
   const [dialogSession, setDialogSession] = useState(0);
   const [state, formAction, pending] = useActionState(async (prevState: EditFeeFormState, formData: FormData) => {
     const nextState = await action(prevState, formData);
-    if (nextState.fieldErrors?.fee_percentage || nextState.fieldErrors?.fee_fix) setOpen(false);
+    if (Object.keys(nextState.fieldErrors ?? {}).some((field) => field !== "code")) setOpen(false);
     return nextState;
   }, INITIAL_STATE);
   const headingId = useId();
@@ -56,14 +60,26 @@ function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
     setOpen(true);
   };
   const values = state.values;
+  const [initialTargetValues] = useState(() => ({
+    customer_id: fee.customer_id ?? "",
+    customer_email: fee.customer_email ?? "",
+    cvu_id: fee.cvu_id ?? "",
+    cvu_label: fee.cvu ?? "",
+    type: fee.type,
+    method: fee.method,
+  }));
 
   return (
     <form action={formAction} onSubmit={() => setOpen(true)} className="min-w-0 space-y-6">
-      <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-        <span>{typeLabels[fee.type]}</span>{" · "}
-        <span>{methodLabels[fee.method]}</span>{" · "}
-        <span>{fee.customer_email ?? "Default"}</span>
-      </p>
+      <FeeTargetFields
+        initialValues={values ?? initialTargetValues}
+        fieldErrors={state.fieldErrors}
+        searchAction={searchAction}
+        cvusAction={cvusAction}
+      />
+      {!(values?.customer_email ?? fee.customer_email) && (
+        <p className="text-sm text-muted-foreground">Default</p>
+      )}
 
       <div className="relative">
         <FeeAmountInput

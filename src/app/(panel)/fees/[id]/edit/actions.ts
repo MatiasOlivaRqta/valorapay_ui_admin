@@ -17,6 +17,12 @@ export async function updateFeeAction(
   formData: FormData,
 ): Promise<EditFeeFormState> {
   const values = {
+    customer_id: String(formData.get("customer_id") ?? ""),
+    customer_email: String(formData.get("customer_email") ?? ""),
+    cvu_id: String(formData.get("cvu_id") ?? ""),
+    cvu_label: String(formData.get("cvu_label") ?? ""),
+    type: String(formData.get("type") ?? "DEP"),
+    method: String(formData.get("method") ?? "cvu"),
     fee_percentage: String(formData.get("fee_percentage") ?? ""),
     fee_fix: String(formData.get("fee_fix") ?? ""),
     code: String(formData.get("code") ?? ""),
@@ -44,6 +50,10 @@ export async function updateFeeAction(
 
   try {
     await withAdminSession((token) => updateFee(token, feeId, {
+      customer_id: values.customer_id || null,
+      ...(values.customer_id && values.cvu_id ? { cvu_id: values.cvu_id } : {}),
+      type: values.type as Parameters<typeof updateFee>[2]["type"],
+      method: values.method as Parameters<typeof updateFee>[2]["method"],
       fee_percentage: percentage,
       fee_fix: fixedAmount,
       code: values.code,
@@ -61,6 +71,18 @@ export async function updateFeeAction(
 
     if (error instanceof ApiError && error.code === "FEE_NOT_ACTIVE") {
       return { values, formError: "This fee is no longer active and can't be edited." };
+    }
+
+    if (error instanceof ApiError && error.code === "ACTIVE_FEE_ALREADY_EXISTS") {
+      return { values, formError: "An active fee already exists for this customer, account, type and method." };
+    }
+
+    if (error instanceof ApiError && error.code === "CUSTOMER_NOT_ELIGIBLE") {
+      return { values, fieldErrors: { customer_id: ["This customer cannot receive new fees."] } };
+    }
+
+    if (error instanceof ApiError && error.code === "CVU_NOT_AVAILABLE_FOR_FEE") {
+      return { values, fieldErrors: { cvu_id: ["This account cannot receive new fees."] } };
     }
 
     if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {

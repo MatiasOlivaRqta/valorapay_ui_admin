@@ -8,48 +8,53 @@ const customerFee = {
   id: "fee-1",
   type: "WDW" as const,
   method: "qr" as const,
+  customer_id: "customer-1",
   customer_email: "ana@valorepay.test",
+  cvu_id: "cvu-1",
+  cvu: "0000123400000000000011",
   fee_percentage: 150,
   fee_fix: 123456,
 };
+
+function selectedValue(group: string) {
+  return (within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", { checked: true }) as HTMLInputElement).value;
+}
 
 function submit() {
   fireEvent.submit(screen.getByRole("button", { name: "Save changes" }).closest("form") as HTMLFormElement);
 }
 
 describe("EditFeeForm", () => {
-  it("shows the current values with type, method and customer as read-only text", () => {
-    render(<EditFeeForm fee={customerFee} action={vi.fn()} />);
+  it("prefills customer, account, type and method", () => {
+    render(<EditFeeForm fee={customerFee} action={vi.fn()} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
-    expect(screen.getByText("Withdrawal")).toBeInTheDocument();
-    expect(screen.getByText("QR")).toBeInTheDocument();
-    expect(screen.getByText("ana@valorepay.test")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Customer" })).toHaveValue("ana@valorepay.test");
+    expect(screen.getByRole("combobox", { name: "Account" })).toHaveValue("0000123400000000000011");
+    expect(selectedValue("Type")).toBe("WDW");
+    expect(selectedValue("Method")).toBe("qr");
     expect(screen.getByLabelText("Percentage (%)")).toHaveValue("1.50");
     expect(screen.getByLabelText("Fixed amount ($)")).toHaveValue("1234.56");
     expect(screen.getByLabelText("Authenticator code")).toHaveValue("");
-    expect(screen.queryByLabelText("Type")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Method")).not.toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: "Customer" })).not.toBeInTheDocument();
   });
 
   it("shows the new values when the fee changes while the form stays mounted", () => {
-    const { rerender } = render(<EditFeeForm fee={customerFee} action={vi.fn()} />);
+    const { rerender } = render(<EditFeeForm fee={customerFee} action={vi.fn()} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
-    rerender(<EditFeeForm fee={{ ...customerFee, fee_percentage: 275, fee_fix: 50 }} action={vi.fn()} />);
+    rerender(<EditFeeForm fee={{ ...customerFee, fee_percentage: 275, fee_fix: 50 }} action={vi.fn()} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
     expect(screen.getByLabelText("Percentage (%)")).toHaveValue("2.75");
     expect(screen.getByLabelText("Fixed amount ($)")).toHaveValue("0.50");
   });
 
   it("shows Default for a fee without customer", () => {
-    render(<EditFeeForm fee={{ ...customerFee, customer_email: null }} action={vi.fn()} />);
+    render(<EditFeeForm fee={{ ...customerFee, customer_email: null }} action={vi.fn()} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
     expect(screen.getByText("Default")).toBeInTheDocument();
   });
 
   it("submits the edited amounts and the code", async () => {
     const action = vi.fn().mockResolvedValue({});
-    render(<EditFeeForm fee={customerFee} action={action} />);
+    render(<EditFeeForm fee={customerFee} action={action} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
     fireEvent.change(screen.getByLabelText("Percentage (%)"), { target: { value: "2.75" } });
     fireEvent.change(screen.getByLabelText("Fixed amount ($)"), { target: { value: "0.50" } });
     fireEvent.change(screen.getByLabelText("Authenticator code"), { target: { value: "123456" } });
@@ -68,7 +73,7 @@ describe("EditFeeForm", () => {
       values: { fee_percentage: "2.75", fee_fix: "0.50", code: "000000" },
       fieldErrors: { code: ["The code is not valid. Try again."] },
     });
-    render(<EditFeeForm fee={customerFee} action={action} />);
+    render(<EditFeeForm fee={customerFee} action={action} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
     submit();
 
@@ -80,7 +85,7 @@ describe("EditFeeForm", () => {
 
   it("shows the form error", async () => {
     const action = vi.fn().mockResolvedValue({ formError: "Only active fees can be edited." });
-    render(<EditFeeForm fee={customerFee} action={action} />);
+    render(<EditFeeForm fee={customerFee} action={action} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
     submit();
 
@@ -90,7 +95,7 @@ describe("EditFeeForm", () => {
 
 describe("EditFeeForm confirmation sheet", () => {
   it("hides the Confirm changes sheet on load, opens it with Save changes and closes it with Cancel", () => {
-    render(<EditFeeForm fee={customerFee} action={vi.fn()} />);
+    render(<EditFeeForm fee={customerFee} action={vi.fn()} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
     expect(screen.queryByRole("dialog", { name: "Confirm changes" })).not.toBeInTheDocument();
 
@@ -110,7 +115,7 @@ describe("EditFeeForm amount errors from the server", () => {
       values: { fee_percentage: "1.505", fee_fix: "10.00" },
       fieldErrors: { fee_percentage: ["Enter a percentage between 0 and 100 with up to 2 decimals."] },
     });
-    render(<EditFeeForm fee={customerFee} action={action} />);
+    render(<EditFeeForm fee={customerFee} action={action} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     submit();
@@ -122,7 +127,7 @@ describe("EditFeeForm amount errors from the server", () => {
 
   it("keeps the sheet open when only the code is wrong", async () => {
     const action = vi.fn().mockResolvedValue({ fieldErrors: { code: ["The code is invalid."] } });
-    render(<EditFeeForm fee={customerFee} action={action} />);
+    render(<EditFeeForm fee={customerFee} action={action} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     submit();
@@ -135,7 +140,7 @@ describe("EditFeeForm amount errors from the server", () => {
 describe("EditFeeForm reopening", () => {
   it("reopens the Confirm changes sheet without the previous error and with an empty code", async () => {
     const action = vi.fn().mockResolvedValue({ formError: "This fee no longer exists." });
-    render(<EditFeeForm fee={customerFee} action={action} />);
+    render(<EditFeeForm fee={customerFee} action={action} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     fireEvent.change(screen.getByLabelText("Authenticator code"), { target: { value: "123456" } });
     submit();
@@ -155,7 +160,7 @@ describe("EditFeeForm after navigating away", () => {
     const page = (mode: "visible" | "hidden") => (
       <Activity mode={mode}>
         <RemountOnHide>
-          <EditFeeForm fee={customerFee} action={action} />
+          <EditFeeForm fee={customerFee} action={action} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />
         </RemountOnHide>
       </Activity>
     );
