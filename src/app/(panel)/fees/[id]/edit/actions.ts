@@ -9,6 +9,8 @@ import { ApiError } from "@/services/apiClient";
 import { deactivateFee, updateFee } from "@/services/fees";
 import { parseFeeDecimal } from "../../parseFeeDecimal";
 
+const MAX_FIXED_AMOUNT_CENTS = 99999999;
+
 export async function updateFeeAction(
   feeId: string,
   _prevState: EditFeeFormState,
@@ -31,11 +33,11 @@ export async function updateFeeAction(
     };
   }
 
-  if (fixedAmount === null) {
+  if (fixedAmount === null || fixedAmount > MAX_FIXED_AMOUNT_CENTS) {
     return {
       values,
       fieldErrors: {
-        fee_fix: ["Enter an amount of 0 or more with up to 2 decimals."],
+        fee_fix: ["Enter an amount between 0 and 999999.99 with up to 2 decimals."],
       },
     };
   }

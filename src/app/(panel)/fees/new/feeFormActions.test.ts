@@ -67,6 +67,13 @@ describe("createFeeAction", () => {
     expect(state.values?.fee_percentage).toBe(percentage);
   });
 
+  it("rejects a fixed amount above 999999.99", async () => {
+    const state = await createFeeAction({}, feeFormData("1.50", "1000000.00"));
+
+    expect(createFee).not.toHaveBeenCalled();
+    expect(state.fieldErrors?.fee_fix).toEqual(["Enter an amount between 0 and 999999.99 with up to 2 decimals."]);
+  });
+
   it.each([["10.001"], ["-5"], ["ten"], [""]])("rejects the fixed amount %s without calling the API", async (fixedAmount) => {
     const state = await createFeeAction({}, feeFormData("1.50", fixedAmount));
 

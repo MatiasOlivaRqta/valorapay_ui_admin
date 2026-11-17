@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
-import { TextInput } from "./TextInput";
+import { FeeAmountInput } from "./FeeAmountInput";
 import { CodeBoxesInput } from "./CodeBoxesInput";
 import { PrimaryButton } from "./PrimaryButton";
 import { IconButton } from "./IconButton";
@@ -66,7 +66,8 @@ function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
       </p>
 
       <div className="relative">
-        <TextInput
+        <FeeAmountInput
+          kind="percentage"
           label="Percentage (%)"
           error={state.fieldErrors?.fee_percentage?.join(" ")}
           key={values?.fee_percentage}
@@ -82,7 +83,8 @@ function EditFeeFormBody({ fee, action }: EditFeeFormProps) {
       </div>
 
       <div className="relative">
-        <TextInput
+        <FeeAmountInput
+          kind="fixed"
           label="Fixed amount ($)"
           error={state.fieldErrors?.fee_fix?.join(" ")}
           key={values?.fee_fix}
