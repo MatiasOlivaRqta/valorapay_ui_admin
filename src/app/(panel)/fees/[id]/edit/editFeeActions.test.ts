@@ -38,6 +38,9 @@ describe("updateFeeAction", () => {
     await updateFeeAction("fee-1", {}, editFormData(percentage, fixedAmount));
 
     expect(updateFee).toHaveBeenCalledWith("token", "fee-1", {
+      customer_id: null,
+      type: "DEP",
+      method: "cvu",
       fee_percentage: basisPoints,
       fee_fix: cents,
       code: "123456",
@@ -131,5 +134,45 @@ describe("updateFeeAction", () => {
     const state = await updateFeeAction("fee-1", {}, editFormData("2.75", "0.50"));
 
     expect(state.formError).toBe("Something went wrong. Please try again.");
+  });
+  it("sends customer, account, type and method", async () => {
+    updateFee.mockResolvedValue({});
+    const formData = editFormData("2.75", "0.50");
+    formData.set("customer_id", "customer-1");
+    formData.set("cvu_id", "cvu-1");
+    formData.set("type", "WDW");
+    formData.set("method", "qr");
+
+    await updateFeeAction("fee-1", {}, formData);
+
+    expect(updateFee).toHaveBeenCalledWith("token", "fee-1", {
+      customer_id: "customer-1",
+      cvu_id: "cvu-1",
+      type: "WDW",
+      method: "qr",
+      fee_percentage: 275,
+      fee_fix: 50,
+      code: "123456",
+    });
+  });
+
+  it.each([
+    ["ACTIVE_FEE_ALREADY_EXISTS", 409, "formError", "An active fee already exists for this customer, account, type and method."],
+    ["CUSTOMER_NOT_ELIGIBLE", 422, "customer_id", "This customer cannot receive new fees."],
+    ["CVU_NOT_AVAILABLE_FOR_FEE", 422, "cvu_id", "This account cannot receive new fees."],
+  ])("maps %s to the right error and keeps the values", async (code, status, target, message) => {
+    updateFee.mockRejectedValue(new ApiError("Rejected.", status, code));
+    const formData = editFormData("2.75", "0.50");
+    formData.set("customer_id", "customer-1");
+    formData.set("customer_email", "ana@valorepay.test");
+
+    const state = await updateFeeAction("fee-1", {}, formData);
+
+    if (target === "formError") {
+      expect(state.formError).toBe(message);
+    } else {
+      expect(state.fieldErrors?.[target]).toEqual([message]);
+    }
+    expect(state.values).toMatchObject({ customer_id: "customer-1", customer_email: "ana@valorepay.test", type: "DEP", method: "cvu" });
   });
 });
