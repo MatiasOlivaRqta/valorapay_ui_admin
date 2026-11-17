@@ -6,9 +6,10 @@ import { ReactivateFeeButton, type ReactivateFeeState } from "./ReactivateFeeBut
 type FeeListItem = paths["/admin/fees"]["get"]["responses"][200]["content"]["application/json"]["data"][number];
 
 type FeesTableProps = {
-  fees: (Omit<FeeListItem, "cvu"> & Partial<Pick<FeeListItem, "cvu">>)[];
+  fees: (Omit<FeeListItem, "cvu" | "level"> & Partial<Pick<FeeListItem, "cvu" | "level">>)[];
   filtered: boolean;
-  reactivateAction: (
+  showLevel?: boolean;
+  reactivateAction?: (
     prevState: ReactivateFeeState,
     formData: FormData,
   ) => Promise<ReactivateFeeState>;
@@ -16,6 +17,7 @@ type FeesTableProps = {
 
 const typeLabels = { DEP: "Deposit", WDW: "Withdrawal" };
 const methodLabels = { cvu: "CVU", card: "Card", qr: "QR" };
+const levelLabels = { default: "Default", customer: "Customer", account: "Account" };
 
 function formatPercentage(basisPoints: number): string {
   return `${Math.trunc(basisPoints / 100)}.${String(basisPoints % 100).padStart(2, "0")}%`;
@@ -26,7 +28,7 @@ function formatAmount(cents: number): string {
   return `$${whole}.${String(cents % 100).padStart(2, "0")}`;
 }
 
-export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) {
+export function FeesTable({ fees, filtered, showLevel, reactivateAction }: FeesTableProps) {
   return (
     <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
       {fees.length === 0 ? (
@@ -39,6 +41,7 @@ export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) 
             <caption className="sr-only">Fees</caption>
             <thead className="border-b border-border bg-muted">
               <tr>
+                {showLevel && <th scope="col" className="px-6 py-4 font-medium">Level</th>}
                 <th scope="col" className="px-6 py-4 font-medium">Customer</th>
                 <th scope="col" className="px-6 py-4 font-medium">Account</th>
                 <th scope="col" className="px-6 py-4 font-medium">Type</th>
@@ -46,13 +49,14 @@ export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) 
                 <th scope="col" className="px-6 py-4 font-medium">Percentage</th>
                 <th scope="col" className="px-6 py-4 font-medium">Fixed amount</th>
                 <th scope="col" className="px-6 py-4 font-medium">Status</th>
-                <th scope="col" className="px-6 py-4 font-medium">Actions</th>
+                {reactivateAction && <th scope="col" className="px-6 py-4 font-medium">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {fees.map((fee) => (
                 <tr key={fee.id}>
-                  <td className="px-6 py-4">{fee.customer_email ?? "Default"}</td>
+                  {showLevel && <td className="px-6 py-4">{fee.level ? levelLabels[fee.level] : "—"}</td>}
+                  <td className="px-6 py-4">{fee.customer_email ?? (showLevel ? "—" : "Default")}</td>
                   <td className="px-6 py-4">{fee.cvu ?? "—"}</td>
                   <td className="px-6 py-4">{typeLabels[fee.type]}</td>
                   <td className="px-6 py-4">{methodLabels[fee.method]}</td>
@@ -63,7 +67,7 @@ export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) 
                       {fee.active ? "Active" : "Inactive"}
                     </StatusPill>
                   </td>
-                  <td className="px-6 py-4">
+                  {reactivateAction && <td className="px-6 py-4">
                     {!fee.active && (fee.customer_id === null || fee.customer_active === true) && (
                       <ReactivateFeeButton feeId={fee.id} action={reactivateAction} />
                     )}
@@ -79,7 +83,7 @@ export function FeesTable({ fees, filtered, reactivateAction }: FeesTableProps) 
                         }
                       />
                     )}
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>

@@ -8,6 +8,7 @@ export function CustomerTabs({ customerId }: { customerId: string }) {
   const tabs = [
     { label: "Details", href: `/customers/${customerId}/edit` },
     { label: "CVUs", href: `/customers/${customerId}/cvus` },
+    { label: "Fees", href: `/customers/${customerId}/fees` },
   ];
 
   return (

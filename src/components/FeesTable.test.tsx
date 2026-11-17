@@ -145,4 +145,25 @@ describe("FeesTable account", () => {
     expect(screen.getByRole("columnheader", { name: "Account" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "0000123400000000000011" })).toBeInTheDocument();
   });
+
+  it("shows the level column and hides reactivate without an action", () => {
+    render(
+      <FeesTable
+        fees={[
+          fee({ id: "fee-default", level: "default" }),
+          fee({ id: "fee-customer", level: "customer", customer_id: "customer-1", customer_email: "ana@valorepay.test", customer_active: true, active: false }),
+          fee({ id: "fee-account", level: "account", customer_id: "customer-1", customer_email: "ana@valorepay.test", customer_active: true, cvu_id: "cvu-1", cvu: "0000123400000000000011", method: "qr" }),
+        ]}
+        filtered={false}
+        showLevel
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Level" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Default" })).toBeInTheDocument();
+    expect(screen.getAllByRole("cell", { name: "Customer" })).toHaveLength(1);
+    expect(screen.getByRole("cell", { name: "Account" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /reactivate/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+  });
 });

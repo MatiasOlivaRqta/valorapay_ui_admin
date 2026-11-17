@@ -22,21 +22,27 @@ const activeOptions = [
   { value: "false", label: "Inactive" },
 ];
 
-export function FeeFilters() {
+type FeeFiltersProps = {
+  pathname?: string;
+  cvuOptions?: { value: string; label: string }[];
+};
+
+export function FeeFilters({ pathname = "/fees", cvuOptions }: FeeFiltersProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  function changeFilter(filter: "type" | "method" | "active", value: string): void {
+  function changeFilter(filter: "type" | "method" | "active" | "cvu_id", value: string): void {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("page");
     if (value) params.set(filter, value);
     else params.delete(filter);
     const query = params.toString();
-    router.replace(query ? `/fees?${query}` : "/fees");
+    router.replace(query ? `${pathname}?${query}` : pathname);
   }
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
+      {cvuOptions && <FilterSelect label="CVU" value={searchParams.get("cvu_id") ?? ""} options={[{ value: "", label: "All" }, ...cvuOptions]} onChange={(value) => changeFilter("cvu_id", value)} />}
       <FilterSelect label="Type" value={searchParams.get("type") ?? ""} options={typeOptions} onChange={(value) => changeFilter("type", value)} />
       <FilterSelect label="Method" value={searchParams.get("method") ?? ""} options={methodOptions} onChange={(value) => changeFilter("method", value)} />
       <FilterSelect label="Status" value={searchParams.get("active") ?? ""} options={activeOptions} onChange={(value) => changeFilter("active", value)} />

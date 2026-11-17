@@ -14,6 +14,7 @@ type PaginationProps = Pick<
   customer_email?: string;
   type?: string;
   method?: string;
+  cvu_id?: string;
 };
 
 const linkClassName =
@@ -22,7 +23,7 @@ const linkClassName =
 const disabledClassName =
   "inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground opacity-50";
 
-export function Pagination({ current_page, last_page, search, deleted, transfer, active, pathname = "/customers", customer_id, customer_email, type, method }: PaginationProps) {
+export function Pagination({ current_page, last_page, search, deleted, transfer, active, pathname = "/customers", customer_id, customer_email, type, method, cvu_id }: PaginationProps) {
   if (last_page <= 1) {
     return null;
   }
@@ -37,6 +38,7 @@ export function Pagination({ current_page, last_page, search, deleted, transfer,
     if (customer_email) params.set("customer_email", customer_email);
     if (type) params.set("type", type);
     if (method) params.set("method", method);
+    if (cvu_id) params.set("cvu_id", cvu_id);
     params.set("page", String(page));
     return `${pathname}?${params.toString()}`;
   }

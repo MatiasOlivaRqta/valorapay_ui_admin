@@ -212,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/customers/{customer}/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["fees.listCustomerFees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/auth/login": {
         parameters: {
             query?: never;
@@ -528,6 +544,8 @@ export interface components {
         /** FeeListResource */
         FeeListResource: {
             id: string;
+            /** @enum {string} */
+            level: "account" | "customer" | "default";
             customer_id: string | null;
             customer_email: string | null;
             customer_active: boolean | null;
@@ -2337,6 +2355,89 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "BANK_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    "fees.listCustomerFees": {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+                cvu_id?: string;
+                type?: components["schemas"]["FeeType"];
+                method?: components["schemas"]["FeeMethod"];
+                active?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Fees.";
+                        data: components["schemas"]["FeeListResource"][];
+                        meta: {
+                            current_page: number;
+                            per_page: number;
+                            total: number;
+                            last_page: number;
+                        };
+                    };
+                };
+            };
+            /** @description Unauthenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "FORBIDDEN";
+                    };
+                };
+            };
+            /** @description The given data was invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
                     };
                 };
             };
