@@ -55,21 +55,16 @@ export async function searchActiveCustomersAction(
   return searchCustomersAction(text, { activeOnly: true });
 }
 
-export async function listCustomerActiveCvusAction(
+export async function searchCustomerActiveCvusAction(
   customerId: string,
-): Promise<{ id: string; cvu: string }[]> {
+  text: string,
+): Promise<{ id: string; cvu: string; alias: string | null }[]> {
+  const search = text.trim();
   if (!customerId.trim()) return [];
 
   return withAdminSession(async (token) => {
-    const accounts: { id: string; cvu: string }[] = [];
-    let page = 1;
-    let lastPage = 1;
-    do {
-      const cvus = await listCustomerCvus(token, customerId, page, { active: "true" });
-      accounts.push(...cvus.data.map(({ id, cvu }) => ({ id, cvu })));
-      lastPage = cvus.meta.last_page;
-      page += 1;
-    } while (page <= lastPage);
-    return accounts;
+    const filters = search ? { search, active: "true" } : { active: "true" };
+    const cvus = await listCustomerCvus(token, customerId, 1, filters);
+    return cvus.data.map(({ id, cvu, alias }) => ({ id, cvu, alias }));
   });
 }

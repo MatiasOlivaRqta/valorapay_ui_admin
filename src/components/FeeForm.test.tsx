@@ -154,34 +154,113 @@ describe("FeeForm success message after navigating away", () => {
 });
 
 describe("FeeForm account", () => {
-  it("offers the customer's active accounts and sends the picked one", async () => {
+  async function searchAccount(text: string) {
+    vi.useFakeTimers();
+    fireEvent.change(screen.getByRole("combobox", { name: "Account" }), { target: { value: text } });
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    vi.useRealTimers();
+  }
+
+  it("searches the customer's active accounts and sends the picked one", async () => {
     const action = vi.fn().mockResolvedValue({});
-    const cvusAction = vi.fn().mockResolvedValue([{ id: "cvu-1", cvu: "0000123400000000000011" }]);
+    const cvusAction = vi.fn().mockResolvedValue([
+      { id: "cvu-1", cvu: "0000123400000000000011", alias: "ana.casa" },
+      { id: "cvu-2", cvu: "0000123400000000000012", alias: null },
+    ]);
     render(<FeeForm action={action} cvusAction={cvusAction} searchAction={searchAna()} />);
 
     await pickCustomer("ana@valorepay.test");
-    const account = await screen.findByRole("option", { name: "0000123400000000000011" });
-    fireEvent.change(screen.getByRole("combobox", { name: "Account" }), { target: { value: "cvu-1" } });
+    await searchAccount("0000");
+    expect(cvusAction).toHaveBeenCalledWith("customer-1", "0000");
+    expect(await screen.findByRole("option", { name: "0000123400000000000012" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "0000123400000000000011 · ana.casa" }));
     submit();
 
-    expect(account).toBeInTheDocument();
-    expect(cvusAction).toHaveBeenCalledWith("customer-1");
     await vi.waitFor(() => expect(action).toHaveBeenCalled());
     const formData = action.mock.calls[0][1] as FormData;
+    expect(formData.get("customer_id")).toBe("customer-1");
     expect(formData.get("cvu_id")).toBe("cvu-1");
+  });
+
+  it("shows All accounts and the first active accounts when opening Account without typing", async () => {
+    const cvusAction = vi.fn().mockResolvedValue([
+      { id: "cvu-1", cvu: "0000123400000000000011", alias: "ana.casa" },
+      { id: "cvu-2", cvu: "0000123400000000000012", alias: null },
+    ]);
+    render(<FeeForm action={vi.fn()} cvusAction={cvusAction} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    fireEvent.focus(screen.getByRole("combobox", { name: "Account" }));
+
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual([
+      "All accounts",
+      "0000123400000000000011 · ana.casa",
+      "0000123400000000000012",
+    ]);
+    expect(cvusAction).toHaveBeenCalledWith("customer-1", "");
+  });
+
+  it("creates the fee without an account when All accounts is picked", async () => {
+    const action = vi.fn().mockResolvedValue({});
+    const cvusAction = vi.fn().mockResolvedValue([{ id: "cvu-1", cvu: "0000123400000000000011", alias: "ana.casa" }]);
+    render(<FeeForm action={action} cvusAction={cvusAction} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    await searchAccount("0011");
+    fireEvent.click(await screen.findByRole("option", { name: "0000123400000000000011 · ana.casa" }));
+    fireEvent.focus(screen.getByRole("combobox", { name: "Account" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Account" }), { target: { value: "" } });
+    fireEvent.click(await screen.findByRole("option", { name: "All accounts" }));
+    submit();
+
+    await vi.waitFor(() => expect(action).toHaveBeenCalled());
+    const formData = action.mock.calls[0][1] as FormData;
+    expect(formData.get("customer_id")).toBe("customer-1");
+    expect(formData.get("cvu_id") ?? "").toBe("");
+  });
+
+  it("shows No accounts match. when nothing matches", async () => {
+    render(<FeeForm action={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    await searchAccount("9999");
+
+    expect(await screen.findByText("No accounts match.")).toBeInTheDocument();
+  });
+
+  it("shows the search error and still allows creating without an account", async () => {
+    const action = vi.fn().mockResolvedValue({});
+    render(<FeeForm action={action} cvusAction={vi.fn().mockRejectedValue(new Error("down"))} searchAction={searchAna()} />);
+
+    await pickCustomer("ana@valorepay.test");
+    await searchAccount("0000");
+    expect(await screen.findByText("Could not search accounts. Please try again.")).toBeInTheDocument();
+    submit();
+
+    await vi.waitFor(() => expect(action).toHaveBeenCalled());
+    const formData = action.mock.calls[0][1] as FormData;
+    expect(formData.get("customer_id")).toBe("customer-1");
+    expect(formData.get("cvu_id") ?? "").toBe("");
   });
 
   it("shows the account field error", async () => {
     const action = vi.fn().mockResolvedValue({
-      values: { type: "DEP", method: "cvu", fee_percentage: "1.50", fee_fix: "10.00", customer_id: "customer-1", customer_email: "ana@valorepay.test", cvu_id: "cvu-1" },
+      values: { type: "DEP", method: "cvu", fee_percentage: "1.50", fee_fix: "10.00", customer_id: "customer-1", customer_email: "ana@valorepay.test", cvu_id: "cvu-1", cvu_label: "0000123400000000000011 · ana.casa" },
       fieldErrors: { cvu_id: ["This account cannot receive new fees."] },
     });
-    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([{ id: "cvu-1", cvu: "0000123400000000000011" }])} searchAction={searchAna()} />);
+    const cvusAction = vi.fn().mockResolvedValue([{ id: "cvu-1", cvu: "0000123400000000000011", alias: "ana.casa" }]);
+    render(<FeeForm action={action} cvusAction={cvusAction} searchAction={searchAna()} />);
 
     await pickCustomer("ana@valorepay.test");
+    await searchAccount("0011");
+    fireEvent.click(await screen.findByRole("option", { name: "0000123400000000000011 · ana.casa" }));
     submit();
 
     expect(await screen.findByText("This account cannot receive new fees.")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Account" })).toHaveValue("0000123400000000000011 · ana.casa");
   });
 });
 

@@ -21,6 +21,7 @@ export async function createFeeAction(
     customer_id: String(formData.get("customer_id") ?? ""),
     customer_email: String(formData.get("customer_email") ?? ""),
     cvu_id: String(formData.get("cvu_id") ?? ""),
+    cvu_label: String(formData.get("cvu_label") ?? ""),
   };
   const percentage = parseFeeDecimal(values.fee_percentage);
   const fixedAmount = parseFeeDecimal(values.fee_fix);
