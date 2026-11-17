@@ -31,6 +31,26 @@ export function listFees(
   );
 }
 
+type CustomerFeesResponse = paths["/admin/customers/{customer}/fees"]["get"]["responses"][200]["content"]["application/json"];
+
+export function listCustomerFees(
+  token: string,
+  customerId: string,
+  page: number,
+  filters: { cvu_id?: string; type?: string; method?: string; active?: string } = {},
+): Promise<Pick<CustomerFeesResponse, "data" | "meta">> {
+  const params = new URLSearchParams({ page: String(page) });
+  if (filters.cvu_id) params.set("cvu_id", filters.cvu_id);
+  if (filters.type) params.set("type", filters.type);
+  if (filters.method) params.set("method", filters.method);
+  if (filters.active) params.set("active", filters.active);
+
+  return apiPaginatedRequest<CustomerFeesResponse["data"][number]>(
+    `/admin/customers/${encodeURIComponent(customerId)}/fees?${params.toString()}`,
+    { token },
+  );
+}
+
 type CreateFeeOperation = paths["/admin/fees"]["post"];
 type CreateFeeBody = CreateFeeOperation["requestBody"]["content"]["application/json"];
 type CreateFeeResponse = CreateFeeOperation["responses"][201]["content"]["application/json"];

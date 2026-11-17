@@ -32,4 +32,15 @@ describe("CustomerTabs", () => {
     expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "CVUs" })).not.toHaveAttribute("aria-current");
   });
+
+  it("shows the Fees tab and marks it current", () => {
+    navigation.pathname = "/customers/customer-1/fees";
+
+    render(<CustomerTabs customerId="customer-1" />);
+
+    const fees = screen.getByRole("link", { name: "Fees" });
+    expect(fees).toHaveAttribute("href", "/customers/customer-1/fees");
+    expect(fees).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "CVUs" })).not.toHaveAttribute("aria-current");
+  });
 });

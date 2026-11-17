@@ -62,11 +62,12 @@ export function listCustomerCvus(
   token: string,
   customerId: string,
   page: number,
-  filters?: { search?: string; active?: string },
+  filters?: { search?: string; active?: string; per_page?: number },
 ): Promise<Pick<CustomerCvusResponse, "data" | "meta">> {
   const params = new URLSearchParams({ page: String(page) });
   if (filters?.search) params.set("search", filters.search);
   if (filters?.active) params.set("active", filters.active);
+  if (filters?.per_page !== undefined) params.set("per_page", String(filters.per_page));
 
   return apiPaginatedRequest<CustomerCvusResponse["data"][number], CustomerCvusResponse["meta"]>(
     `/admin/customers/${encodeURIComponent(customerId)}/cvus?${params.toString()}`,

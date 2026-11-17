@@ -75,3 +75,11 @@ describe("Pagination on the CVUs tab", () => {
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/customers/customer-1/cvus?search=mesa&active=false&page=3");
   });
 });
+
+describe("Pagination with customer fee filters", () => {
+  it("keeps cvu_id in the page links", () => {
+    render(<Pagination current_page={2} last_page={3} pathname="/customers/customer-1/fees" type="DEP" cvu_id="cvu-1" />);
+
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/customers/customer-1/fees?type=DEP&cvu_id=cvu-1&page=3");
+  });
+});

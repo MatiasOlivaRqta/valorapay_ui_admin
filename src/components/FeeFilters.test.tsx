@@ -61,4 +61,27 @@ describe("FeeFilters", () => {
     expect(screen.getByRole("combobox", { name: "Method" })).toHaveValue("qr");
     expect(screen.getByRole("combobox", { name: "Status" })).toHaveValue("false");
   });
+
+  it("shows the CVU filter and sets cvu_id in the URL", () => {
+    currentParams.value = "type=DEP&page=2";
+    render(
+      <FeeFilters
+        pathname="/customers/customer-1/fees"
+        cvuOptions={[
+          { value: "cvu-1", label: "0000123400000000000011" },
+          { value: "cvu-2", label: "0000123400000000000022" },
+        ]}
+      />,
+    );
+
+    choose("CVU", "0000123400000000000022");
+
+    expect(replace).toHaveBeenCalledWith("/customers/customer-1/fees?type=DEP&cvu_id=cvu-2");
+  });
+
+  it("does not show the CVU filter without CVU options", () => {
+    render(<FeeFilters />);
+
+    expect(screen.queryByRole("combobox", { name: "CVU" })).not.toBeInTheDocument();
+  });
 });
