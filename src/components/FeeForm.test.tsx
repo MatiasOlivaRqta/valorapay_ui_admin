@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Activity } from "react";
 import { FeeForm } from "./FeeForm";
+import { RemountOnHide } from "./RemountOnHide";
 
 function submit() {
   fireEvent.submit(screen.getByRole("button", { name: "Create fee" }).closest("form") as HTMLFormElement);
@@ -181,5 +182,35 @@ describe("FeeForm account", () => {
     submit();
 
     expect(await screen.findByText("This account cannot receive new fees.")).toBeInTheDocument();
+  });
+});
+
+describe("FeeForm after navigating away", () => {
+  it("starts empty after the route is hidden and shown again", async () => {
+    const action = vi.fn().mockResolvedValue({
+      values: { type: "WDW", method: "qr", fee_percentage: "1.50", fee_fix: "10.00", customer_id: "customer-1", customer_email: "ana@valorepay.test" },
+      formError: "An active fee already exists for this customer, type and method.",
+    });
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <RemountOnHide>
+          <FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={searchAna()} />
+        </RemountOnHide>
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    await pickCustomer("ana@valorepay.test");
+    submit();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    rerender(page("hidden"));
+    rerender(page("visible"));
+
+    expect(screen.getByRole("combobox", { name: "Customer" })).toHaveValue("");
+    expect(selectedValue("Type")).toBe("DEP");
+    expect(selectedValue("Method")).toBe("cvu");
+    expect(screen.getByLabelText("Percentage (%)")).toHaveValue("0");
+    expect(screen.getByLabelText("Fixed amount ($)")).toHaveValue("0");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

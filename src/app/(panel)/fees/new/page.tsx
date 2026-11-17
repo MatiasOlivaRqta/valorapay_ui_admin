@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FeeForm } from "@/components/FeeForm";
+import { RemountOnHide } from "@/components/RemountOnHide";
 import { createFeeAction } from "./actions";
 import { listCustomerActiveCvusAction, searchActiveCustomersAction } from "../actions";
 
@@ -26,7 +27,9 @@ export default function NewFeePage() {
           New fee
         </h1>
         <div className="mt-8 w-full min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-8">
-          <FeeForm action={createFeeAction} searchAction={searchActiveCustomersAction} cvusAction={listCustomerActiveCvusAction} />
+          <RemountOnHide>
+            <FeeForm action={createFeeAction} searchAction={searchActiveCustomersAction} cvusAction={listCustomerActiveCvusAction} />
+          </RemountOnHide>
         </div>
       </main>
     </div>
