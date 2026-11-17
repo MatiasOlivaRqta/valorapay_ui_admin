@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Activity } from "react";
 import { EditFeeForm } from "./EditFeeForm";
+import { RemountOnHide } from "./RemountOnHide";
 
 const customerFee = {
   id: "fee-1",
@@ -144,5 +146,30 @@ describe("EditFeeForm reopening", () => {
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Authenticator code")).toHaveValue("");
+  });
+});
+
+describe("EditFeeForm after navigating away", () => {
+  it("shows the saved values after the route is hidden and shown again", async () => {
+    const action = vi.fn().mockResolvedValue({ formError: "Only active fees can be edited." });
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <RemountOnHide>
+          <EditFeeForm fee={customerFee} action={action} />
+        </RemountOnHide>
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    fireEvent.change(screen.getByLabelText("Percentage (%)"), { target: { value: "9.99" } });
+    fireEvent.change(screen.getByLabelText("Fixed amount ($)"), { target: { value: "7.00" } });
+    submit();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    rerender(page("hidden"));
+    rerender(page("visible"));
+
+    expect(screen.getByLabelText("Percentage (%)")).toHaveValue("1.50");
+    expect(screen.getByLabelText("Fixed amount ($)")).toHaveValue("1234.56");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

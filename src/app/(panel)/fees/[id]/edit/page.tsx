@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { withAdminSession } from "@/app/requireAdminSession";
 import { EditFeeForm } from "@/components/EditFeeForm";
 import { DeactivateFeeForm } from "@/components/DeactivateFeeForm";
+import { RemountOnHide } from "@/components/RemountOnHide";
 import { ApiError } from "@/services/apiClient";
 import { getFee } from "@/services/fees";
 import { deactivateFeeAction, updateFeeAction } from "./actions";
@@ -52,10 +53,10 @@ async function FeeEditor({ params }: EditFeePageProps) {
   }
 
   return (
-    <>
+    <RemountOnHide>
       <EditFeeForm fee={fee} action={updateFeeAction.bind(null, id)} />
       <DeactivateFeeForm action={deactivateFeeAction.bind(null, id)} />
-    </>
+    </RemountOnHide>
   );
 }
 
