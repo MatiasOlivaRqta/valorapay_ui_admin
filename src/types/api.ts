@@ -469,11 +469,6 @@ export interface components {
             deleted_at: string | null;
             verification_link_sent: boolean;
         };
-        /**
-         * CustomerDeletedFilter
-         * @enum {string}
-         */
-        CustomerDeletedFilter: "without" | "only" | "with";
         /** CustomerListResource */
         CustomerListResource: {
             id: string;
@@ -511,6 +506,11 @@ export interface components {
             transfer: boolean;
             deleted_at: string | null;
         };
+        /**
+         * CustomerStatusFilter
+         * @enum {string}
+         */
+        CustomerStatusFilter: "active" | "pending" | "deactivated";
         /**
          * CustomerType
          * @enum {string}
@@ -1100,9 +1100,8 @@ export interface operations {
                 page?: number;
                 per_page?: number;
                 search?: string | null;
-                deleted?: components["schemas"]["CustomerDeletedFilter"];
+                status?: components["schemas"]["CustomerStatusFilter"];
                 transfer?: "true" | "false";
-                active?: "true" | "false";
             };
             header?: never;
             path?: never;
@@ -1600,6 +1599,8 @@ export interface operations {
             /**
              * @description Customer already deactivated.
              *
+             *     Only active customers can be deactivated.
+             *
              *     Another admin is already deactivating this customer. Please try again in a moment.
              */
             409: {
@@ -1612,6 +1613,11 @@ export interface operations {
                         data: null;
                         /** @enum {string} */
                         code: "CUSTOMER_ALREADY_DEACTIVATED";
+                    } | {
+                        message: string;
+                        data: null;
+                        /** @enum {string} */
+                        code: "CUSTOMER_NOT_ACTIVE";
                     } | {
                         message: string;
                         data: null;

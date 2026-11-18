@@ -104,7 +104,7 @@ describe("CustomersTable status and transfers", () => {
     expect(screen.getByRole("cell", { name: "No" })).toBeInTheDocument();
   });
 
-  it("shows Deleted as the status of a deleted customer", () => {
+  it("shows Deactivated as the status of a deactivated customer", () => {
     render(
       <CustomersTable
         resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction}
@@ -113,8 +113,8 @@ describe("CustomersTable status and transfers", () => {
       />,
     );
 
-    expect(screen.getByRole("cell", { name: "Deleted" })).toBeInTheDocument();
-    expect(screen.queryByRole("cell", { name: "Active" })).not.toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Deactivated" })).toBeInTheDocument();
+    expect(screen.queryByRole("cell", { name: "Deleted" })).not.toBeInTheDocument();
   });
 
   it("shows the nick as the name of a type B customer", () => {
@@ -200,21 +200,43 @@ describe("CustomersTable deactivate action", () => {
     cvu_creation_failed: false,
   };
 
-  it("shows the deactivate action only for customers that are not deleted", () => {
+  it("hides Deactivate and Reactivate for an inactive customer, keeping View and resend", () => {
+    render(
+      <CustomersTable
+        resendAction={resendAction}
+        deactivateAction={deactivateAction} reactivateAction={reactivateAction}
+        customers={[customer]}
+        total={1}
+      />,
+    );
+
+    const row = within(screen.getByText("Acme").closest("tr") as HTMLTableRowElement);
+    expect(row.queryByRole("button", { name: "Deactivate" })).not.toBeInTheDocument();
+    expect(row.queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
+    expect(row.getByRole("link", { name: "View" })).toBeInTheDocument();
+    expect(row.getByRole("button", { name: "Resend verification email" })).toBeInTheDocument();
+  });
+
+  it("shows Deactivate for an active customer and Reactivate for a deleted one", () => {
     render(
       <CustomersTable
         resendAction={resendAction}
         deactivateAction={deactivateAction} reactivateAction={reactivateAction}
         customers={[
-          customer,
           { ...customer, id: "customer-2", nick: "Active Co", active: true },
           { ...customer, id: "customer-3", nick: "Deleted Co", deleted_at: "2026-02-01T10:00:00+00:00" },
         ]}
-        total={3}
+        total={2}
       />,
     );
 
-    expect(screen.getAllByRole("button", { name: "Deactivate" })).toHaveLength(2);
+    const active = within(screen.getByText("Active Co").closest("tr") as HTMLTableRowElement);
+    expect(active.getByRole("button", { name: "Deactivate" })).toBeInTheDocument();
+    expect(active.queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
+
+    const deleted = within(screen.getByText("Deleted Co").closest("tr") as HTMLTableRowElement);
+    expect(deleted.getByRole("button", { name: "Reactivate" })).toBeInTheDocument();
+    expect(deleted.queryByRole("button", { name: "Deactivate" })).not.toBeInTheDocument();
   });
 
   it("shows only the reactivate action for a deleted customer", () => {
@@ -311,7 +333,7 @@ describe("CustomersTable avatar and status pill", () => {
 
     const rows = screen.getAllByRole("row").slice(1);
     expect(within(rows[0]).getByText("Active")).toBeVisible();
-    expect(within(rows[1]).getByText("Inactive")).toBeVisible();
-    expect(within(rows[2]).getByText("Deleted")).toBeVisible();
+    expect(within(rows[1]).getByText("Pending")).toBeVisible();
+    expect(within(rows[2]).getByText("Deactivated")).toBeVisible();
   });
 });

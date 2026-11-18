@@ -24,29 +24,36 @@ describe("CustomerFilters", () => {
     resetCustomerListNavigation();
   });
 
-  it("adds the chosen filter and drops the page", () => {
-    currentParams.value = "page=3";
+  it("shows a single Status filter with All, Active, Pending and Deactivated", () => {
     render(<CustomerFilters />);
 
-    choose("Deleted", "Deleted");
-
-    expect(replace).toHaveBeenCalledWith("/customers?deleted=only");
+    const status = screen.getByRole("combobox", { name: "Status" });
+    expect(within(status).getAllByRole("option").map((option) => option.textContent)).toEqual(["All", "Active", "Pending", "Deactivated"]);
+    expect(screen.queryByRole("combobox", { name: "Deleted" })).not.toBeInTheDocument();
   });
 
-  it("keeps the search and the other filter", () => {
+  it("applies the status filter, keeps the others and drops the page", () => {
     currentParams.value = "search=ana&transfer=false&page=2";
     render(<CustomerFilters />);
 
-    choose("Deleted", "Deleted");
+    choose("Status", "Deactivated");
 
-    expect(replace).toHaveBeenCalledWith("/customers?search=ana&deleted=only&transfer=false");
+    expect(replace).toHaveBeenCalledWith("/customers?search=ana&transfer=false&status=deactivated");
   });
 
-  it("removes the deleted filter from the URL when its default is chosen", () => {
-    currentParams.value = "deleted=only&transfer=true";
+  it("filters pending customers with status=pending", () => {
     render(<CustomerFilters />);
 
-    choose("Deleted", "Not deleted");
+    choose("Status", "Pending");
+
+    expect(replace).toHaveBeenCalledWith("/customers?status=pending");
+  });
+
+  it("removes the status filter from the URL when All is chosen", () => {
+    currentParams.value = "status=active&transfer=true";
+    render(<CustomerFilters />);
+
+    choose("Status", "All");
 
     expect(replace).toHaveBeenCalledWith("/customers?transfer=true");
   });
@@ -56,24 +63,6 @@ describe("CustomerFilters", () => {
     render(<CustomerFilters />);
 
     choose("Transfers", "All");
-
-    expect(replace).toHaveBeenCalledWith("/customers");
-  });
-
-  it("applies the status filter, keeps the others and drops the page", () => {
-    currentParams.value = "search=ana&transfer=false&page=2";
-    render(<CustomerFilters />);
-
-    choose("Status", "Inactive");
-
-    expect(replace).toHaveBeenCalledWith("/customers?search=ana&transfer=false&active=false");
-  });
-
-  it("removes the status filter from the URL when All is chosen", () => {
-    currentParams.value = "active=false";
-    render(<CustomerFilters />);
-
-    choose("Status", "All");
 
     expect(replace).toHaveBeenCalledWith("/customers");
   });

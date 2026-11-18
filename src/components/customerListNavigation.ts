@@ -12,9 +12,8 @@ export function resetCustomerListNavigation() {
 export function useCustomerListNavigation() {
   return useListNavigation("/customers", [
     { name: "search", default: "" },
-    { name: "deleted", default: "without" },
     { name: "transfer", default: "" },
-    { name: "active", default: "" },
+    { name: "status", default: "" },
   ]);
 }
 
