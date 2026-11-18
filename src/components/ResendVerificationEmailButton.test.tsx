@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ResendVerificationEmailButton } from "./ResendVerificationEmailButton";
 
@@ -41,5 +41,62 @@ describe("ResendVerificationEmailButton", () => {
     clickResend();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+
+  it("shows the sent notice with title and detail", async () => {
+    const action = vi.fn().mockResolvedValue({ result: "sent" });
+    render(<ResendVerificationEmailButton customerId="customer-1" action={action} />);
+
+    clickResend();
+
+    const notice = await screen.findByRole("status");
+    expect(notice).toHaveTextContent("Verification email sent.");
+    expect(notice).toHaveTextContent("The customer will receive a new link in a few minutes.");
+  });
+
+  it("hides the notice when the dismiss button is clicked", async () => {
+    const action = vi.fn().mockResolvedValue({ result: "sent" });
+    render(<ResendVerificationEmailButton customerId="customer-1" action={action} />);
+
+    clickResend();
+    await screen.findByRole("status");
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("hides the success notice after 5 seconds", async () => {
+    const action = vi.fn().mockResolvedValue({ result: "sent" });
+    render(<ResendVerificationEmailButton customerId="customer-1" action={action} />);
+
+    vi.useFakeTimers();
+    try {
+      clickResend();
+      await act(async () => {});
+      act(() => vi.advanceTimersByTime(4999));
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the error notice until it is dismissed", async () => {
+    const action = vi.fn().mockResolvedValue({ result: "error" });
+    render(<ResendVerificationEmailButton customerId="customer-1" action={action} />);
+
+    vi.useFakeTimers();
+    try {
+      clickResend();
+      await act(async () => {});
+      act(() => vi.advanceTimersByTime(60000));
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

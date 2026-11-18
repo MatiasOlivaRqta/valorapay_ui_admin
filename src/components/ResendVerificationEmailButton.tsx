@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ActionToast } from "./ActionToast";
 import { IconButton } from "./IconButton";
 
 export type ResendVerificationEmailState = {
@@ -20,17 +21,32 @@ type ResendVerificationEmailButtonProps = {
 const INITIAL_STATE: ResendVerificationEmailState = {};
 
 const RESULT_MESSAGES = {
-  sent: { role: "status", message: "Verification email sent." },
-  pending: { role: "status", message: "The link is still pending. Try again." },
-  VERIFICATION_EMAIL_COOLDOWN: { role: "alert", message: "Wait a minute before resending." },
-  CUSTOMER_NOT_PENDING: { role: "alert", message: "This customer is no longer pending verification." },
-  error: { role: "alert", message: "Something went wrong. Please try again." },
+  sent: { role: "status", variant: "success", title: "Verification email sent.", detail: "The customer will receive a new link in a few minutes.", autoClose: true },
+  pending: { role: "status", variant: "warning", title: "The link is still pending. Try again.", detail: "Wait a moment and try again.", autoClose: true },
+  VERIFICATION_EMAIL_COOLDOWN: { role: "alert", variant: "warning", title: "Wait a minute before resending.", detail: "A verification email was sent recently.", autoClose: false },
+  CUSTOMER_NOT_PENDING: { role: "alert", variant: "warning", title: "This customer is no longer pending verification.", detail: "There is nothing left to verify.", autoClose: false },
+  error: { role: "alert", variant: "error", title: "Something went wrong. Please try again.", detail: "The email was not sent.", autoClose: false },
 } as const;
 
 export function ResendVerificationEmailButton({ customerId, action, asMenuItem = false }: ResendVerificationEmailButtonProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
+  const [visible, setVisible] = useState(0);
+  const lastResult = useRef({ state: INITIAL_STATE, id: 0 });
   const feedback = state.result ? RESULT_MESSAGES[state.result] : undefined;
-  const feedbackMessage = feedback && <p role={feedback.role} className={asMenuItem ? "fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl border border-border bg-card p-4 text-sm text-foreground shadow-lg" : undefined}>{feedback.message}</p>;
+
+  useEffect(() => {
+    if (state !== lastResult.current.state) {
+      lastResult.current = { state, id: lastResult.current.id + 1 };
+      setVisible(feedback ? lastResult.current.id : 0);
+    }
+    const timer = feedback?.autoClose ? setTimeout(() => setVisible(0), 5000) : undefined;
+    return () => {
+      clearTimeout(timer);
+      setVisible(0);
+    };
+  }, [state, feedback]);
+
+  const feedbackMessage = visible && feedback ? <ActionToast key={visible} {...feedback} onDismiss={() => setVisible(0)} /> : null;
 
   return (
     <form action={formAction}>
