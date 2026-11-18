@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState } from "react";
 import { FeeAmountInput } from "./FeeAmountInput";
 import { PrimaryButton } from "./PrimaryButton";
 import { FeeTargetFields } from "./FeeTargetFields";
@@ -10,7 +10,6 @@ export type FeeFormState = {
   values?: Record<string, string>;
   fieldErrors?: Record<string, string[]>;
   formError?: string;
-  saved?: boolean;
 };
 
 type FeeFormProps = {
@@ -22,35 +21,14 @@ type FeeFormProps = {
 const INITIAL_STATE: FeeFormState = {};
 
 export function FeeForm({ action, searchAction, cvusAction }: FeeFormProps) {
-  const [formKey, setFormKey] = useState(0);
-  const [showSaved, setShowSaved] = useState(false);
-
-  useEffect(() => () => setShowSaved(false), []);
-
   const [state, formAction, pending] = useActionState(
-    async (prevState: FeeFormState, formData: FormData) => {
-      const nextState = await action(prevState, formData);
-      setShowSaved(Boolean(nextState.saved));
-      if (nextState.saved) {
-        setFormKey((key) => key + 1);
-      }
-      return nextState;
-    },
+    action,
     INITIAL_STATE,
   );
   const values = state.values;
 
   return (
-    <form key={formKey} action={formAction} className="min-w-0 space-y-6">
-      {state.saved && showSaved && (
-        <p role="status" className="flex items-center gap-2 rounded-2xl bg-success/15 px-4 py-3 text-sm text-success">
-          <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="m8 12 3 3 5-6" />
-          </svg>
-          Fee created.
-        </p>
-      )}
+    <form action={formAction} className="min-w-0 space-y-6">
       <FeeTargetFields
         initialValues={values}
         fieldErrors={state.fieldErrors}

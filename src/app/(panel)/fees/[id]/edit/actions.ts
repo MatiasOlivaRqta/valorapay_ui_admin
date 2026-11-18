@@ -2,6 +2,7 @@
 
 import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { withAdminSession } from "@/app/requireAdminSession";
 import type { EditFeeFormState } from "@/components/EditFeeForm";
 import type { DeactivateFeeFormState } from "@/components/DeactivateFeeForm";
@@ -92,6 +93,7 @@ export async function updateFeeAction(
     return { values, formError: "Something went wrong. Please try again." };
   }
 
+  (await cookies()).set("fee_notice", "updated", { maxAge: 10, path: "/", sameSite: "lax" });
   revalidatePath("/fees", "layout");
   redirect("/fees");
 }

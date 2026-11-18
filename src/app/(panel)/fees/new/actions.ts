@@ -1,6 +1,8 @@
 "use server";
 
-import { unstable_rethrow } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { withAdminSession } from "@/app/requireAdminSession";
 import type { FeeFormState } from "@/components/FeeForm";
 import { ApiError } from "@/services/apiClient";
@@ -55,7 +57,6 @@ export async function createFeeAction(
 
   try {
     await withAdminSession((token) => createFee(token, body));
-    return { saved: true };
   } catch (error) {
     unstable_rethrow(error);
 
@@ -86,4 +87,8 @@ export async function createFeeAction(
 
     return { values, formError: "Something went wrong. Please try again." };
   }
+
+  (await cookies()).set("fee_notice", "created", { maxAge: 10, path: "/", sameSite: "lax" });
+  revalidatePath("/fees", "layout");
+  redirect("/fees");
 }

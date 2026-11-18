@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/services/apiClient";
 
-const { updateFee, redirect, revalidatePath } = vi.hoisted(() => ({ updateFee: vi.fn(), redirect: vi.fn(), revalidatePath: vi.fn() }));
+const { setCookie, updateFee, redirect, revalidatePath } = vi.hoisted(() => ({ setCookie: vi.fn(), updateFee: vi.fn(), redirect: vi.fn(), revalidatePath: vi.fn() }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ headers: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: vi.fn(), cookies: async () => ({ set: setCookie }) }));
 vi.mock("@/services/fees", () => ({ updateFee }));
 vi.mock("@/app/requireAdminSession", () => ({
   withAdminSession: (callback: (token: string) => Promise<unknown>) => callback("token"),
@@ -63,11 +63,12 @@ describe("updateFeeAction", () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("goes back to the fees list after saving", async () => {
+  it("goes back to the fees list with the updated notice after saving", async () => {
     updateFee.mockResolvedValue({});
 
     await updateFeeAction("fee-1", {}, editFormData("2.75", "0.50"));
 
+    expect(setCookie).toHaveBeenCalledWith("fee_notice", "updated", expect.objectContaining({ maxAge: 10, path: "/" }));
     expect(redirect).toHaveBeenCalledWith("/fees");
   });
 
