@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CvusTable } from "./CvusTable";
 
@@ -70,8 +70,13 @@ describe("CvusTable with filters", () => {
   });
 });
 
-describe("CvusTable status actions", () => {
-  it("shows deactivate for active CVUs and reactivate for inactive ones", () => {
+function openMenu(row: HTMLTableRowElement) {
+  fireEvent.click(within(row).getByRole("button", { name: "CVU actions" }));
+  return within(within(row).getByRole("menu"));
+}
+
+describe("CvusTable actions menu", () => {
+  function renderTable(rows: CvuRow[]) {
     render(
       <CvusTable
         customerId="customer-1"
@@ -79,43 +84,38 @@ describe("CvusTable status actions", () => {
         deactivateAction={async () => ({})}
         reactivateAction={async () => ({})}
         closeAction={async () => ({})}
-        cvus={[cvu(), cvu({ id: "cvu-2", cvu: "0000123400000000000022", active: false })]}
+        cvus={rows}
       />,
     );
+  }
 
-    const active = within(rowOf("0000123400000000000011"));
-    expect(active.getByRole("button", { name: "Deactivate CVU" })).toBeInTheDocument();
-    expect(active.queryByRole("button", { name: "Reactivate CVU" })).not.toBeInTheDocument();
-    expect(active.getByRole("button", { name: "Change alias" })).toBeInTheDocument();
+  it('offers "Change alias", "Deactivate" and "Close CVU" for an active CVU', () => {
+    renderTable([cvu()]);
 
-    const inactive = within(rowOf("0000123400000000000022"));
-    expect(inactive.getByRole("button", { name: "Reactivate CVU" })).toBeInTheDocument();
-    expect(inactive.queryByRole("button", { name: "Deactivate CVU" })).not.toBeInTheDocument();
-    expect(inactive.getByRole("button", { name: "Change alias" })).toBeInTheDocument();
+    const row = rowOf("0000123400000000000011");
+    const menu = openMenu(row);
+    expect(menu.getByRole("menuitem", { name: "Change alias" })).toBeInTheDocument();
+    expect(menu.getByRole("menuitem", { name: "Deactivate" })).toBeInTheDocument();
+    expect(menu.getByRole("menuitem", { name: "Close CVU" })).toBeInTheDocument();
+    expect(menu.queryByRole("menuitem", { name: "Reactivate" })).not.toBeInTheDocument();
+    expect(within(row).queryByRole("button", { name: "Change alias" })).not.toBeInTheDocument();
   });
-});
 
-describe("CvusTable closed CVUs", () => {
-  it('shows "Closed" without actions for a closed CVU and "Close CVU" for open ones', () => {
-    render(
-      <CvusTable
-        customerId="customer-1"
-        action={async () => ({})}
-        deactivateAction={async () => ({})}
-        reactivateAction={async () => ({})}
-        closeAction={async () => ({})}
-        cvus={[
-          cvu(),
-          cvu({ id: "cvu-2", cvu: "0000123400000000000022", active: false, closed_at: "2026-11-16T10:00:00+00:00" }),
-        ]}
-      />,
-    );
+  it('offers "Change alias", "Reactivate" and "Close CVU" for an inactive CVU', () => {
+    renderTable([cvu({ active: false })]);
 
-    const open = within(rowOf("0000123400000000000011"));
-    expect(open.getByRole("button", { name: "Close CVU" })).toBeInTheDocument();
+    const menu = openMenu(rowOf("0000123400000000000011"));
+    expect(menu.getByRole("menuitem", { name: "Change alias" })).toBeInTheDocument();
+    expect(menu.getByRole("menuitem", { name: "Reactivate" })).toBeInTheDocument();
+    expect(menu.getByRole("menuitem", { name: "Close CVU" })).toBeInTheDocument();
+    expect(menu.queryByRole("menuitem", { name: "Deactivate" })).not.toBeInTheDocument();
+  });
 
-    const closed = within(rowOf("0000123400000000000022"));
+  it('shows no "CVU actions" button for a closed CVU', () => {
+    renderTable([cvu({ active: false, closed_at: "2026-11-16T10:00:00+00:00" })]);
+
+    const closed = within(rowOf("0000123400000000000011"));
     expect(closed.getByText("Closed")).toBeInTheDocument();
-    expect(closed.queryByRole("button")).not.toBeInTheDocument();
+    expect(closed.queryByRole("button", { name: "CVU actions" })).not.toBeInTheDocument();
   });
 });

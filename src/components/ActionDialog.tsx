@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useState, type AriaRole, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { IconButton } from "./IconButton";
 import { PrimaryButton } from "./PrimaryButton";
 import { useDialogFocusTrap } from "./useDialogFocusTrap";
@@ -9,7 +10,7 @@ type Feedback = { role: AriaRole; message: string };
 type ActionDialogProps<State extends { result?: string }> = {
   triggerLabel: string;
   triggerIcon?: ReactNode;
-  tone?: "default" | "destructive";
+  tone?: "default" | "destructive" | "warning" | "success";
   title: ReactNode;
   description?: ReactNode;
   action: (prevState: State, formData: FormData) => Promise<State>;
@@ -19,7 +20,7 @@ type ActionDialogProps<State extends { result?: string }> = {
   pendingLabel: string;
   children?: (state: State, pending: boolean) => ReactNode;
   appearance?: "default" | "editor" | "confirmation";
-  triggerStyle?: "default" | "primary";
+  triggerStyle?: "default" | "primary" | "menuitem";
   triggerPending?: boolean;
   submitDisabled?: boolean;
   onOpen?: () => void;
@@ -121,16 +122,18 @@ export function ActionDialog<State extends { result?: string }>(props: ActionDia
 
   return (
     <div className={confirmation ? undefined : "shrink-0"}>
-      {props.triggerStyle === "primary" ? (
+      {props.triggerStyle === "menuitem" ? (
+        <button type="button" role="menuitem" tabIndex={-1} disabled={pending} aria-busy={pending} className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait ${props.tone === "destructive" ? "text-destructive" : props.tone === "warning" ? "text-primary" : props.tone === "success" ? "text-success" : "text-foreground"}`} onClick={openDialog}>{props.triggerIcon}{props.triggerLabel}</button>
+      ) : props.triggerStyle === "primary" ? (
         <PrimaryButton type="button" pending={pending} pendingLabel={props.pendingLabel} className="inline-flex items-center justify-center gap-2 px-5" onClick={openDialog}>
           {props.triggerIcon}{props.triggerLabel}
         </PrimaryButton>
       ) : props.triggerIcon ? (
-        <IconButton label={props.triggerLabel} tone={props.tone} disabled={props.triggerPending === false ? undefined : pending} aria-busy={props.triggerPending === false ? undefined : pending} onClick={openDialog} icon={props.triggerIcon} />
+        <IconButton label={props.triggerLabel} tone={props.tone === "destructive" ? "destructive" : "default"} disabled={props.triggerPending === false ? undefined : pending} aria-busy={props.triggerPending === false ? undefined : pending} onClick={openDialog} icon={props.triggerIcon} />
       ) : (
         <button type="button" disabled={pending} aria-busy={pending} className={SECONDARY_BUTTON} onClick={openDialog}>{props.triggerLabel}</button>
       )}
-      {open && (
+      {open && createPortal(
         <>
           <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/50" />
           <dialog ref={dialogRef} open aria-modal="true" aria-labelledby={headingId} aria-describedby={props.description ? descriptionId : undefined} onCancel={(event) => {
@@ -149,7 +152,8 @@ export function ActionDialog<State extends { result?: string }>(props: ActionDia
             ) : <>{heading}{description}</>}
             <ActionDialogForm props={props} onClose={closeDialog} onPendingChange={setPending} onFeedback={setFeedback} />
           </dialog>
-        </>
+        </>,
+        document.body,
       )}
       {!open && confirmation && <DialogFeedback feedback={feedback} appearance="confirmation" />}
     </div>

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { components } from "@/types/api";
 import { StatusPill } from "./StatusPill";
-import { ChangeAliasButton, type ChangeAliasState } from "./ChangeAliasButton";
-import { DeactivateCvuButton, type DeactivateCvuState } from "./DeactivateCvuButton";
-import { ReactivateCvuButton, type ReactivateCvuState } from "./ReactivateCvuButton";
-import { CloseCvuButton, type CloseCvuState } from "./CloseCvuButton";
+import type { ChangeAliasState } from "./ChangeAliasButton";
+import type { DeactivateCvuState } from "./DeactivateCvuButton";
+import type { ReactivateCvuState } from "./ReactivateCvuButton";
+import type { CloseCvuState } from "./CloseCvuButton";
+import { CvuActionsMenu } from "./CvuActionsMenu";
 
 type CvuRow = components["schemas"]["CvuListResource"];
 
@@ -71,13 +72,7 @@ export function CvusTable({ cvus, customerId, action, deactivateAction, reactiva
                 </td>
                 <td className="px-6 py-4">
                   {!cvu.closed_at && <div className="flex flex-nowrap items-center gap-1">
-                    <ChangeAliasButton customerId={customerId} cvuId={cvu.id} currentAlias={cvu.alias} action={action} />
-                    {cvu.active ? (
-                      <DeactivateCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={deactivateAction} />
-                    ) : (
-                      <ReactivateCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={reactivateAction} />
-                    )}
-                    {closeAction && <CloseCvuButton customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} action={closeAction} />}
+                    <CvuActionsMenu customerId={customerId} cvuId={cvu.id} cvuNumber={cvu.cvu} currentAlias={cvu.alias} aliasAction={action} active={cvu.active} deactivateAction={deactivateAction} reactivateAction={reactivateAction} closeAction={closeAction} />
                   </div>}
                 </td>
               </tr>

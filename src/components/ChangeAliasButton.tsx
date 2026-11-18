@@ -8,6 +8,7 @@ export type ChangeAliasState = {
 };
 
 type ChangeAliasButtonProps = {
+  asMenuItem?: boolean;
   customerId: string;
   cvuId: string;
   currentAlias: string | null;
@@ -22,17 +23,17 @@ const ERROR_MESSAGES = {
   error: "Something went wrong. Please try again.",
 };
 
-export function ChangeAliasButton({ customerId, cvuId, currentAlias, action }: ChangeAliasButtonProps) {
+export function ChangeAliasButton({ customerId, cvuId, currentAlias, action, asMenuItem = false }: ChangeAliasButtonProps) {
   const aliasId = useId();
   const hintId = useId();
 
   return (
     <ActionDialog<ChangeAliasState>
+      triggerStyle={asMenuItem ? "menuitem" : "default"}
       triggerLabel="Change alias"
       triggerIcon={
-        <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        <svg aria-hidden="true" className={asMenuItem ? "size-[18px] shrink-0 text-muted-foreground" : "size-5"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {asMenuItem ? <><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></> : <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>}
         </svg>
       }
       appearance="editor"
