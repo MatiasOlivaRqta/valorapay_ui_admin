@@ -58,16 +58,6 @@ describe("FeeForm customer", () => {
     expect(screen.getByRole("combobox", { name: "Customer" })).toHaveValue("ana@valorepay.test");
   });
 
-  it("clears the picked customer after saving", async () => {
-    const action = vi.fn().mockResolvedValue({ saved: true });
-    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={searchAna()} />);
-
-    await pickCustomer("ana@valorepay.test");
-    submit();
-
-    expect(await screen.findByRole("status")).toHaveTextContent("Fee created.");
-    expect(screen.getByRole("combobox", { name: "Customer" })).toHaveValue("");
-  });
 });
 
 function optionValues(group: string) {
@@ -120,37 +110,6 @@ describe("FeeForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("An active default fee already exists for this type and method.");
   });
 
-  it("shows the success message and clears the form after saving", async () => {
-    const action = vi.fn().mockResolvedValue({ saved: true });
-    render(<FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} />);
-    fireEvent.click(screen.getByRole("radio", { name: "Withdrawal" }));
-    fireEvent.change(screen.getByLabelText("Percentage (%)"), { target: { value: "1.50" } });
-    fireEvent.change(screen.getByLabelText("Fixed amount ($)"), { target: { value: "10.00" } });
-
-    submit();
-
-    expect(await screen.findByRole("status")).toHaveTextContent("Fee created.");
-    expect(selectedValue("Type")).toBe("DEP");
-    expect(screen.getByLabelText("Percentage (%)")).toHaveValue("0");
-    expect(screen.getByLabelText("Fixed amount ($)")).toHaveValue("0");
-  });
-});
-
-describe("FeeForm success message after navigating away", () => {
-  it("does not show Fee created. again when the page is hidden and shown again", async () => {
-    const action = vi.fn().mockResolvedValue({ saved: true });
-    const { rerender } = render(
-      <Activity mode="visible"><FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} /></Activity>,
-    );
-
-    submit();
-    expect(await screen.findByRole("status")).toHaveTextContent("Fee created.");
-
-    rerender(<Activity mode="hidden"><FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} /></Activity>);
-    rerender(<Activity mode="visible"><FeeForm action={action} cvusAction={vi.fn().mockResolvedValue([])} searchAction={vi.fn()} /></Activity>);
-
-    expect(screen.queryByText("Fee created.")).not.toBeInTheDocument();
-  });
 });
 
 describe("FeeForm account", () => {

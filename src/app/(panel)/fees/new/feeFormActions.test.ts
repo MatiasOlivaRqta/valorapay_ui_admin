@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/services/apiClient";
 
-const { createFee } = vi.hoisted(() => ({ createFee: vi.fn() }));
+const { setCookie, createFee, redirect, revalidatePath } = vi.hoisted(() => ({ setCookie: vi.fn(), createFee: vi.fn(), redirect: vi.fn(), revalidatePath: vi.fn() }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ headers: vi.fn() }));
+vi.mock("next/headers", () => ({ headers: vi.fn(), cookies: async () => ({ set: setCookie }) }));
 vi.mock("@/services/fees", () => ({ createFee }));
 vi.mock("@/app/requireAdminSession", () => ({
   withAdminSession: (callback: (token: string) => Promise<unknown>) => callback("token"),
 }));
-vi.mock("next/navigation", () => ({ redirect: vi.fn(), unstable_rethrow: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect, unstable_rethrow: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath }));
 
 import { createFeeAction } from "./actions";
 
@@ -46,12 +47,24 @@ describe("createFeeAction", () => {
     });
   });
 
-  it("returns the saved state with a cleared form", async () => {
+  it("goes back to the fees list with the created notice after saving", async () => {
     createFee.mockResolvedValue({});
+
+    await createFeeAction({}, feeFormData("1.50", "10.00"));
+
+    expect(revalidatePath).toHaveBeenCalledWith("/fees", "layout");
+    expect(setCookie).toHaveBeenCalledWith("fee_notice", "created", expect.objectContaining({ maxAge: 10, path: "/" }));
+    expect(redirect).toHaveBeenCalledWith("/fees");
+  });
+
+  it("does not redirect when the create fails", async () => {
+    createFee.mockRejectedValue(new ApiError("Internal error.", 500, "INTERNAL_ERROR"));
 
     const state = await createFeeAction({}, feeFormData("1.50", "10.00"));
 
-    expect(state).toEqual({ saved: true });
+    expect(redirect).not.toHaveBeenCalled();
+    expect(state.formError).toBe("Something went wrong. Please try again.");
+    expect(state.values).toMatchObject({ fee_percentage: "1.50", fee_fix: "10.00" });
   });
 
   it.each([

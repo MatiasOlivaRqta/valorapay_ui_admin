@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CustomerPicker } from "@/components/CustomerPicker";
 import { FeeFilters } from "@/components/FeeFilters";
+import { FeeNotice } from "@/components/FeeNotice";
 import { FeesList, type FeesListProps } from "./FeesList";
 import { searchCustomersAction } from "./actions";
 
@@ -51,6 +52,7 @@ export default function FeesPage({ searchParams }: FeesListProps) {
             <FeeFilters />
           </Suspense>
         </div>
+        <FeeNotice />
         <Suspense fallback={<TableSkeleton />}>
           <FeesList searchParams={searchParams} />
         </Suspense>
