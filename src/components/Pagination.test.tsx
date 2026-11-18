@@ -50,11 +50,11 @@ describe("Pagination without a search", () => {
 
 describe("Pagination with filters", () => {
   it("keeps the filters in its links, after the search and before the page", () => {
-    render(<Pagination current_page={1} last_page={3} search="ana" deleted="only" transfer="false" />);
+    render(<Pagination current_page={1} last_page={3} search="ana" status="deactivated" transfer="false" />);
 
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
-      "/customers?search=ana&deleted=only&transfer=false&page=2",
+      "/customers?search=ana&status=deactivated&transfer=false&page=2",
     );
   });
 

@@ -13,9 +13,8 @@ type CustomersPageProps = {
   searchParams: Promise<{
     page?: string | string[];
     search?: string | string[];
-    deleted?: string | string[];
     transfer?: string | string[];
-    active?: string | string[];
+    status?: string | string[];
     link?: string | string[];
     email?: string | string[];
   }>;

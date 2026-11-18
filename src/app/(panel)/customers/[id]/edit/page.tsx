@@ -57,7 +57,7 @@ async function CustomerEditor({ params }: EditCustomerPageProps) {
           <h1 className="font-display text-4xl leading-tight font-semibold break-words sm:text-[44px]">Edit customer</h1>
           <p className="text-sm break-words text-muted-foreground">{customer.email}</p>
           <StatusPill tone={customer.deleted_at ? "destructive" : customer.active ? "success" : "neutral"}>
-            {customer.deleted_at ? "Deleted" : customer.active ? "Active" : "Inactive"}
+            {customer.deleted_at ? "Deactivated" : customer.active ? "Active" : "Pending"}
           </StatusPill>
         </div>
       </header>

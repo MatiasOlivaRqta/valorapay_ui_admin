@@ -25,8 +25,8 @@ type CustomersTableProps = {
 };
 
 function getCustomerStatus(customer: components["schemas"]["CustomerListResource"]) {
-  if (customer.deleted_at) return "Deleted";
-  return customer.active ? "Active" : "Inactive";
+  if (customer.deleted_at) return "Deactivated";
+  return customer.active ? "Active" : "Pending";
 }
 
 function getCustomerName(customer: components["schemas"]["CustomerListResource"]) {
@@ -104,7 +104,7 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                       {!customer.active && !customer.deleted_at && (
                         <ResendVerificationEmailButton customerId={customer.id} action={resendAction} />
                       )}
-                      {!customer.deleted_at && (
+                      {customer.active && !customer.deleted_at && (
                         <DeactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={deactivateAction} />
                       )}
                     </div>

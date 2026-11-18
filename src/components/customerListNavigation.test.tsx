@@ -40,10 +40,10 @@ describe("customer list navigation", () => {
   it("keeps the first filter when the second changes before the URL updates", () => {
     render(controls());
 
-    choose("Deleted", "only");
+    choose("Status", "deactivated");
     choose("Transfers", "false");
 
-    expect(replace).toHaveBeenLastCalledWith("/customers?deleted=only&transfer=false");
+    expect(replace).toHaveBeenLastCalledWith("/customers?transfer=false&status=deactivated");
   });
 
   it("keeps a search in flight when a filter changes", () => {
@@ -66,22 +66,22 @@ describe("customer list navigation", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search customers" }), {
       target: { value: "ana" },
     });
-    choose("Deleted", "only");
+    choose("Status", "deactivated");
     act(() => {
       vi.advanceTimersByTime(300);
     });
 
-    expect(replace).toHaveBeenLastCalledWith("/customers?search=ana&deleted=only");
+    expect(replace).toHaveBeenLastCalledWith("/customers?search=ana&status=deactivated");
   });
 
   it("uses the URL again once the navigation finished", () => {
     const { rerender } = render(controls());
 
-    choose("Deleted", "only");
+    choose("Status", "deactivated");
     currentParams.value = "transfer=true";
     rerender(controls());
-    choose("Deleted", "with");
+    choose("Status", "pending");
 
-    expect(replace).toHaveBeenLastCalledWith("/customers?deleted=with&transfer=true");
+    expect(replace).toHaveBeenLastCalledWith("/customers?transfer=true&status=pending");
   });
 });

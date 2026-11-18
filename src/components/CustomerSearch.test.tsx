@@ -98,7 +98,7 @@ describe("CustomerSearch", () => {
   });
 
   it("keeps the filters and drops the page when the text changes", () => {
-    currentParams.value = "deleted=only&transfer=false&page=3";
+    currentParams.value = "status=deactivated&transfer=false&page=3";
     render(<CustomerSearch />);
 
     type("ana");
@@ -106,11 +106,11 @@ describe("CustomerSearch", () => {
       vi.advanceTimersByTime(300);
     });
 
-    expect(replace).toHaveBeenCalledWith("/customers?search=ana&deleted=only&transfer=false");
+    expect(replace).toHaveBeenCalledWith("/customers?search=ana&transfer=false&status=deactivated");
   });
 
   it("keeps the filters when the text is cleared", () => {
-    currentParams.value = "search=ana&deleted=only&transfer=false";
+    currentParams.value = "search=ana&transfer=false&status=deactivated";
     render(<CustomerSearch />);
 
     type("");
@@ -118,6 +118,6 @@ describe("CustomerSearch", () => {
       vi.advanceTimersByTime(300);
     });
 
-    expect(replace).toHaveBeenCalledWith("/customers?deleted=only&transfer=false");
+    expect(replace).toHaveBeenCalledWith("/customers?transfer=false&status=deactivated");
   });
 });
