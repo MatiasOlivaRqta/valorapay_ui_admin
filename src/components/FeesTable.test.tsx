@@ -110,7 +110,7 @@ describe("FeesTable", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Fee actions" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Reactivate fee" }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Reactivate" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Reactivate fee now" }));
 
     await vi.waitFor(() => expect(reactivateAction).toHaveBeenCalledTimes(1));
     expect((reactivateAction.mock.calls[0][1] as FormData).get("id")).toBe("fee-9");
