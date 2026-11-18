@@ -88,7 +88,7 @@ export function FeeActionsMenu({ feeId, title, active, reactivateAction, deactiv
             View
           </Link>
           {deactivateAction && <DeactivateFeeButton feeId={feeId} action={deactivateAction} asMenuItem />}
-          </> : <ReactivateFeeButton feeId={feeId} action={reactivateAction} asMenuItem />}
+          </> : <ReactivateFeeButton feeId={feeId} feeLabel={title} action={reactivateAction} asMenuItem />}
         </div>
       </div>
     </div>

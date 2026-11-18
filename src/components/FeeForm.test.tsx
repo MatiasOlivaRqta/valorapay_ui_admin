@@ -252,3 +252,11 @@ describe("FeeForm after navigating away", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("FeeForm cancel", () => {
+  it("links Cancel back to the fees list", () => {
+    render(<FeeForm action={vi.fn()} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
+
+    expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/fees");
+  });
+});

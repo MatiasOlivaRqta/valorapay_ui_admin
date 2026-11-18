@@ -67,7 +67,7 @@ async function FeeEditor({ params }: EditFeePageProps) {
 export default function EditFeePage({ params }: EditFeePageProps) {
   return (
     <div className="min-h-dvh min-w-0 bg-background">
-      <main className="mx-auto w-full min-w-0 max-w-lg px-4 py-8 sm:py-12">
+      <main className="mx-auto w-full min-w-0 max-w-3xl px-4 py-8 sm:py-12">
         <Link
           href="/fees"
           className="-ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
@@ -82,6 +82,7 @@ export default function EditFeePage({ params }: EditFeePageProps) {
           <h1 className="mb-2 pr-14 font-display text-4xl sm:text-[44px] leading-tight font-semibold break-words">
             Edit fee
           </h1>
+          <p className="mt-2 text-sm text-muted-foreground">Configure transaction commission rules for deposits or withdrawals.</p>
           <Suspense fallback={<FormSkeleton />}>
             <FeeEditor params={params} />
           </Suspense>

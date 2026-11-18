@@ -178,3 +178,11 @@ describe("EditFeeForm after navigating away", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("EditFeeForm cancel", () => {
+  it("links Cancel back to the fees list", () => {
+    render(<EditFeeForm fee={customerFee} action={vi.fn()} searchAction={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} />);
+
+    expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/fees");
+  });
+});

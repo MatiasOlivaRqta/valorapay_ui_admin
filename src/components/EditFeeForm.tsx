@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
-import { FeeAmountInput } from "./FeeAmountInput";
-import { FeeTargetFields } from "./FeeTargetFields";
+import Link from "next/link";
+import { FeeFormFields } from "./FeeFormFields";
 import type { FeeTargetFieldsProps } from "./FeeTargetFields";
 import { CodeBoxesInput } from "./CodeBoxesInput";
 import { PrimaryButton } from "./PrimaryButton";
@@ -71,53 +71,28 @@ function EditFeeFormBody({ fee, action, searchAction, cvusAction }: EditFeeFormP
 
   return (
     <form action={formAction} onSubmit={() => setOpen(true)} className="min-w-0 space-y-6">
-      <FeeTargetFields
+      <FeeFormFields
         initialValues={values ?? initialTargetValues}
         fieldErrors={state.fieldErrors}
         searchAction={searchAction}
         cvusAction={cvusAction}
+        percentageDefaultValue={values?.fee_percentage ?? formatDecimal(fee.fee_percentage)}
+        percentageKey={values?.fee_percentage}
+        fixedDefaultValue={values?.fee_fix ?? formatDecimal(fee.fee_fix)}
+        fixedKey={values?.fee_fix}
       />
       {!(values?.customer_email ?? fee.customer_email) && (
         <p className="text-sm text-muted-foreground">Default</p>
       )}
 
-      <div className="relative">
-        <FeeAmountInput
-          kind="percentage"
-          label="Percentage (%)"
-          error={state.fieldErrors?.fee_percentage?.join(" ")}
-          key={values?.fee_percentage}
-          id="fee_percentage"
-          name="fee_percentage"
-          type="text"
-          inputMode="decimal"
-          defaultValue={values?.fee_percentage ?? formatDecimal(fee.fee_percentage)}
-          className="h-16 pr-12 text-3xl! tabular-nums"
-          required
-        />
-        <span aria-hidden="true" className="pointer-events-none absolute right-5 top-11 text-xl text-muted-foreground">%</span>
+      <div className="flex justify-end gap-3">
+        <Link href="/fees" className="inline-flex min-h-11 items-center justify-center rounded-full bg-muted px-4 py-3 text-sm font-semibold text-foreground hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card">
+          Cancel
+        </Link>
+        <PrimaryButton type="button" pending={pending} className="w-auto!" pendingLabel="Save changes" onClick={openDialog}>
+          Save changes
+        </PrimaryButton>
       </div>
-
-      <div className="relative">
-        <FeeAmountInput
-          kind="fixed"
-          label="Fixed amount ($)"
-          error={state.fieldErrors?.fee_fix?.join(" ")}
-          key={values?.fee_fix}
-          id="fee_fix"
-          name="fee_fix"
-          type="text"
-          inputMode="decimal"
-          defaultValue={values?.fee_fix ?? formatDecimal(fee.fee_fix)}
-          className="h-16 pl-10 text-3xl! tabular-nums"
-          required
-        />
-        <span aria-hidden="true" className="pointer-events-none absolute left-5 top-11 text-xl text-muted-foreground">$</span>
-      </div>
-
-      <PrimaryButton type="button" pending={pending} pendingLabel="Save changes" onClick={openDialog}>
-        Save changes
-      </PrimaryButton>
 
       {open && <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/50" />}
       <dialog
