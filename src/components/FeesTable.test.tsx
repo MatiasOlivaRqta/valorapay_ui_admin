@@ -23,36 +23,45 @@ function fee(overrides: Partial<FeeRow> = {}): FeeRow {
 }
 
 function rowOf(text: string) {
-  return screen.getByRole("cell", { name: text }).closest("tr") as HTMLTableRowElement;
+  return screen.getByText(text).closest("tr") as HTMLTableRowElement;
 }
 
 describe("FeesTable", () => {
-  it("shows Default for a fee without customer, with its type, method, percentage, fixed amount and state", () => {
-    render(<FeesTable fees={[fee()]} filtered={false} reactivateAction={vi.fn()} />);
-
-    const row = within(rowOf("Default"));
-    expect(row.getByText("Deposit")).toBeInTheDocument();
-    expect(row.getByText("CVU")).toBeInTheDocument();
-    expect(row.getByText("1.50%")).toBeInTheDocument();
-    expect(row.getByText("$10.00")).toBeInTheDocument();
-    expect(row.getByText("Active")).toBeInTheDocument();
-  });
-
-  it("shows the customer email for a customer fee", () => {
+  it("groups customer and account, type and method, and the fee breakdown in each row", () => {
     render(
       <FeesTable
-        fees={[fee({ id: "fee-2", customer_id: "customer-1", customer_email: "ana@valorepay.test", type: "WDW", method: "qr", fee_percentage: 7, fee_fix: 123456, active: false })]}
+        fees={[
+          fee(),
+          fee({ id: "fee-2", customer_id: "customer-1", customer_email: "ana@valorepay.test", customer_active: true, cvu_id: "cvu-1", cvu: "0000123400000000000011", type: "WDW", method: "qr", fee_percentage: 7, fee_fix: 123456, active: false }),
+        ]}
         filtered={false}
         reactivateAction={vi.fn()}
       />,
     );
 
-    const row = within(rowOf("ana@valorepay.test"));
-    expect(row.getByText("Withdrawal")).toBeInTheDocument();
-    expect(row.getByText("QR")).toBeInTheDocument();
-    expect(row.getByText("0.07%")).toBeInTheDocument();
-    expect(row.getByText("$1,234.56")).toBeInTheDocument();
-    expect(row.getByText("Inactive")).toBeInTheDocument();
+    expect(screen.getAllByRole("columnheader").map((header) => header.textContent?.trim())).toEqual([
+      "Customer & Account",
+      "Transaction / Method",
+      "Fee breakdown",
+      "Status",
+      "Actions",
+    ]);
+
+    const defaultRow = within(rowOf("— (Default global)"));
+    expect(defaultRow.getByText("Global default (all accounts)")).toBeInTheDocument();
+    expect(defaultRow.getByText("Deposit")).toBeInTheDocument();
+    expect(defaultRow.getByText("CVU")).toBeInTheDocument();
+    expect(defaultRow.getByText("1.50%")).toBeInTheDocument();
+    expect(defaultRow.getByText("$10.00")).toBeInTheDocument();
+    expect(defaultRow.getByText("Active")).toBeInTheDocument();
+
+    const accountRow = within(rowOf("ana@valorepay.test"));
+    expect(accountRow.getByText("Acc: 0000123400000000000011")).toBeInTheDocument();
+    expect(accountRow.getByText("Withdrawal")).toBeInTheDocument();
+    expect(accountRow.getByText("QR")).toBeInTheDocument();
+    expect(accountRow.getByText("0.07%")).toBeInTheDocument();
+    expect(accountRow.getByText("$1,234.56")).toBeInTheDocument();
+    expect(accountRow.getByText("Inactive")).toBeInTheDocument();
   });
 
   it.each([
@@ -77,47 +86,30 @@ describe("FeesTable", () => {
     expect(screen.getByText("No fees match these filters.")).toBeInTheDocument();
   });
 
-  it("links each active fee to its edit page and offers no edit for inactive fees", () => {
+  it("shows no actions button for an inactive fee that cannot be reactivated", () => {
     render(
       <FeesTable
         fees={[
-          fee({ id: "fee-active", customer_email: "ana@valorepay.test" }),
-          fee({ id: "fee-inactive", customer_email: "bruno@valorepay.test", active: false }),
-        ]}
-        filtered={false}
-        reactivateAction={vi.fn()}
-      />,
-    );
-
-    expect(within(rowOf("ana@valorepay.test")).getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/fees/fee-active/edit");
-    expect(within(rowOf("bruno@valorepay.test")).queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
-  });
-
-  it("offers Reactivate on inactive default fees and inactive fees of active customers only", () => {
-    render(
-      <FeesTable
-        fees={[
-          fee({ id: "fee-default-inactive", type: "WDW", active: false }),
+          fee({ id: "fee-default-inactive", active: false }),
           fee({ id: "fee-active-customer", customer_id: "customer-ana", customer_email: "ana@valorepay.test", customer_active: true, active: false }),
           fee({ id: "fee-inactive-customer", customer_id: "customer-bruno", customer_email: "bruno@valorepay.test", customer_active: false, active: false }),
-          fee({ id: "fee-active", customer_id: "customer-carla", customer_email: "carla@valorepay.test", customer_active: true }),
         ]}
         filtered={false}
         reactivateAction={vi.fn()}
       />,
     );
 
-    expect(within(rowOf("Default")).getByRole("button", { name: "Reactivate" })).toBeInTheDocument();
-    expect(within(rowOf("ana@valorepay.test")).getByRole("button", { name: "Reactivate" })).toBeInTheDocument();
-    expect(within(rowOf("bruno@valorepay.test")).queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
-    expect(within(rowOf("carla@valorepay.test")).queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
+    expect(within(rowOf("— (Default global)")).getByRole("button", { name: "Fee actions" })).toBeInTheDocument();
+    expect(within(rowOf("ana@valorepay.test")).getByRole("button", { name: "Fee actions" })).toBeInTheDocument();
+    expect(within(rowOf("bruno@valorepay.test")).queryByRole("button", { name: "Fee actions" })).not.toBeInTheDocument();
   });
 
   it("sends the fee id when Reactivate is confirmed", async () => {
     const reactivateAction = vi.fn().mockResolvedValue({ result: "reactivated" });
     render(<FeesTable fees={[fee({ id: "fee-9", active: false })]} filtered={false} reactivateAction={reactivateAction} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Reactivate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fee actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Reactivate fee" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Reactivate" }));
 
     await vi.waitFor(() => expect(reactivateAction).toHaveBeenCalledTimes(1));
@@ -125,28 +117,8 @@ describe("FeesTable", () => {
   });
 });
 
-describe("FeesTable status pill and edit icon", () => {
-  it("shows Active and Inactive as pills with a hidden dot and Edit as an icon link to the edit page", () => {
-    render(<FeesTable fees={[fee(), fee({ id: "fee-2", active: false, type: "WDW" })]} filtered={false} reactivateAction={vi.fn()} />);
-
-    const active = screen.getByText("Active");
-    const inactive = screen.getByText("Inactive");
-    expect(active.closest("span")?.querySelector("[aria-hidden='true']")).not.toBeNull();
-    expect(inactive.closest("span")?.querySelector("[aria-hidden='true']")).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/fees/fee-1/edit");
-    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("title", "Edit");
-  });
-});
-
-describe("FeesTable account", () => {
-  it("shows the CVU number of an account fee in the Account column", () => {
-    render(<FeesTable fees={[fee({ customer_id: "customer-1", customer_email: "ana@valorepay.test", customer_active: true, cvu_id: "cvu-1", cvu: "0000123400000000000011" })]} filtered={false} reactivateAction={vi.fn()} />);
-
-    expect(screen.getByRole("columnheader", { name: "Account" })).toBeInTheDocument();
-    expect(screen.getByRole("cell", { name: "0000123400000000000011" })).toBeInTheDocument();
-  });
-
-  it("shows the level column and hides reactivate without an action", () => {
+describe("FeesTable level", () => {
+  it("shows the level column and no actions without a reactivate action", () => {
     render(
       <FeesTable
         fees={[
@@ -163,7 +135,6 @@ describe("FeesTable account", () => {
     expect(screen.getByRole("cell", { name: "Default" })).toBeInTheDocument();
     expect(screen.getAllByRole("cell", { name: "Customer" })).toHaveLength(1);
     expect(screen.getByRole("cell", { name: "Account" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /reactivate/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Fee actions" })).not.toBeInTheDocument();
   });
 });

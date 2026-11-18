@@ -3,12 +3,42 @@
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { withAdminSession } from "@/app/requireAdminSession";
+import type { DeactivateFeeState } from "@/components/DeactivateFeeButton";
 import type { ReactivateFeeState } from "@/components/ReactivateFeeButton";
 import { ApiError } from "@/services/apiClient";
 import { listCustomers } from "@/services/customers";
 import { listCustomerCvus } from "@/services/cvus";
-import { reactivateFee } from "@/services/fees";
+import { deactivateFee, reactivateFee } from "@/services/fees";
 import type { components } from "@/types/api";
+
+export async function deactivateFeeAction(
+  _prev: DeactivateFeeState,
+  formData: FormData,
+): Promise<DeactivateFeeState> {
+  const feeId = formData.get("id");
+  const id = typeof feeId === "string" ? feeId : "";
+  const code = String(formData.get("code") ?? "");
+
+  try {
+    await withAdminSession((token) => deactivateFee(token, id, { code }));
+    revalidatePath("/fees", "layout");
+    return { result: "deactivated" };
+  } catch (error) {
+    unstable_rethrow(error);
+
+    if (error instanceof ApiError && (
+      error.code === "INVALID_TWO_FACTOR_CODE" ||
+      error.code === "TOO_MANY_TWO_FACTOR_ATTEMPTS" ||
+      error.code === "FEE_ALREADY_INACTIVE" ||
+      error.code === "FEE_NOT_FOUND" ||
+      error.code === "VALIDATION_ERROR"
+    )) {
+      return { result: error.code };
+    }
+
+    return { result: "error" };
+  }
+}
 
 export async function reactivateFeeAction(
   _prev: ReactivateFeeState,
