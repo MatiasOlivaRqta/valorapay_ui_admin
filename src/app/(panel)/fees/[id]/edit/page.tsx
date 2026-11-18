@@ -4,11 +4,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { withAdminSession } from "@/app/requireAdminSession";
 import { EditFeeForm } from "@/components/EditFeeForm";
-import { DeactivateFeeForm } from "@/components/DeactivateFeeForm";
 import { RemountOnHide } from "@/components/RemountOnHide";
 import { ApiError } from "@/services/apiClient";
 import { getFee } from "@/services/fees";
-import { deactivateFeeAction, updateFeeAction } from "./actions";
+import { updateFeeAction } from "./actions";
 import { searchActiveCustomersAction, searchCustomerActiveCvusAction } from "../../actions";
 
 export const metadata: Metadata = {
@@ -61,7 +60,6 @@ async function FeeEditor({ params }: EditFeePageProps) {
         searchAction={searchActiveCustomersAction}
         cvusAction={searchCustomerActiveCvusAction}
       />
-      <DeactivateFeeForm action={deactivateFeeAction.bind(null, id)} />
     </RemountOnHide>
   );
 }

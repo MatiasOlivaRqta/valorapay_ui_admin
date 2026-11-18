@@ -1,12 +1,13 @@
 "use client";
 
-import { ConfirmActionButton } from "./ConfirmActionButton";
+import { ActionDialog } from "./ActionDialog";
 
 export type ReactivateFeeState = {
   result?: "reactivated" | "FEE_NOT_FOUND" | "FEE_ALREADY_ACTIVE" | "ACTIVE_FEE_ALREADY_EXISTS" | "CUSTOMER_NOT_ELIGIBLE" | "error";
 };
 
 type ReactivateFeeButtonProps = {
+  asMenuItem?: boolean;
   feeId: string;
   action: (
     prevState: ReactivateFeeState,
@@ -22,17 +23,21 @@ const RESULT_MESSAGES = {
   error: { role: "alert", message: "Something went wrong. Please try again." },
 } as const;
 
-export function ReactivateFeeButton({ feeId, action }: ReactivateFeeButtonProps) {
+export function ReactivateFeeButton({ feeId, action, asMenuItem = false }: ReactivateFeeButtonProps) {
   return (
-    <ConfirmActionButton<ReactivateFeeState>
-      targetId={feeId}
+    <ActionDialog<ReactivateFeeState>
+      triggerStyle={asMenuItem ? "menuitem" : "default"}
       action={action}
-      label="Reactivate"
-      triggerIcon="reactivate"
+      triggerLabel={asMenuItem ? "Reactivate fee" : "Reactivate"}
+      triggerIcon={<svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11a9 9 0 1 1 2.6 7.4" /><path d="M3 4v7h7" /></svg>}
+      submitLabel="Reactivate"
+      appearance="confirmation"
       pendingLabel="Reactivating…"
-      confirmation="Reactivate this fee? It will apply again."
+      title="Reactivate this fee? It will apply again."
       successResult="reactivated"
       messages={RESULT_MESSAGES}
-    />
+    >
+      {() => <input type="hidden" name="id" value={feeId} />}
+    </ActionDialog>
   );
 }
