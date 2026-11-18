@@ -65,3 +65,21 @@ describe("CustomerForm", () => {
     });
   });
 });
+
+describe("CustomerForm read-only", () => {
+  it("shows the customer data locked and without a save button when read-only", () => {
+    render(
+      <CustomerForm
+        action={action}
+        readOnly
+        initialValues={{ type: "C", email: "ada@example.com", first_name: "Ada", last_name: "Lovelace" }}
+        submitLabel="Save changes"
+      />,
+    );
+
+    expect(screen.getByLabelText("First name")).toHaveValue("Ada");
+    expect(screen.getByLabelText("First name")).toBeDisabled();
+    expect(screen.getByLabelText("Last name")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+  });
+});

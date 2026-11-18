@@ -1,9 +1,9 @@
 import type { components } from "@/types/api";
 import { StatusPill } from "./StatusPill";
-import { IconButton } from "./IconButton";
-import { DeactivateCustomerButton, type DeactivateCustomerState } from "./DeactivateCustomerButton";
-import { ReactivateCustomerButton, type ReactivateCustomerState } from "./ReactivateCustomerButton";
-import { ResendVerificationEmailButton, type ResendVerificationEmailState } from "./ResendVerificationEmailButton";
+import { CustomerActionsMenu } from "./CustomerActionsMenu";
+import { type DeactivateCustomerState } from "./DeactivateCustomerButton";
+import { type ReactivateCustomerState } from "./ReactivateCustomerButton";
+import { type ResendVerificationEmailState } from "./ResendVerificationEmailButton";
 
 type CustomersTableProps = {
   customers: components["schemas"]["CustomerListResource"][];
@@ -89,25 +89,14 @@ export function CustomersTable({ customers, total, search, filtered, resendActio
                     {customer.transfer ? "Yes" : "No"}
                   </td>
                   <td className="px-6 py-4">
-                    <div className="flex flex-nowrap items-center gap-1">
-                      {!customer.deleted_at && (
-                        <IconButton label="View" href={`/customers/${customer.id}/edit`} icon={
-                          <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                            <circle cx="12" cy="12" r="3" />
-                          </svg>
-                        } />
-                      )}
-                      {customer.deleted_at && (
-                        <ReactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={reactivateAction} />
-                      )}
-                      {!customer.active && !customer.deleted_at && (
-                        <ResendVerificationEmailButton customerId={customer.id} action={resendAction} />
-                      )}
-                      {customer.active && !customer.deleted_at && (
-                        <DeactivateCustomerButton customerId={customer.id} customerName={getCustomerName(customer) ?? ""} action={deactivateAction} />
-                      )}
-                    </div>
+                    <CustomerActionsMenu
+                      customerId={customer.id}
+                      customerName={getCustomerName(customer) ?? ""}
+                      status={customer.deleted_at ? "deactivated" : customer.active ? "active" : "pending"}
+                      deactivateAction={deactivateAction}
+                      reactivateAction={reactivateAction}
+                      resendAction={resendAction}
+                    />
                   </td>
                 </tr>
               ))}

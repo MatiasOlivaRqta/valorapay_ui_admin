@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { createPortal } from "react-dom";
 import { IconButton } from "./IconButton";
 
 export type ResendVerificationEmailState = {
@@ -8,6 +9,7 @@ export type ResendVerificationEmailState = {
 };
 
 type ResendVerificationEmailButtonProps = {
+  asMenuItem?: boolean;
   customerId: string;
   action: (
     prevState: ResendVerificationEmailState,
@@ -25,14 +27,17 @@ const RESULT_MESSAGES = {
   error: { role: "alert", message: "Something went wrong. Please try again." },
 } as const;
 
-export function ResendVerificationEmailButton({ customerId, action }: ResendVerificationEmailButtonProps) {
+export function ResendVerificationEmailButton({ customerId, action, asMenuItem = false }: ResendVerificationEmailButtonProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const feedback = state.result ? RESULT_MESSAGES[state.result] : undefined;
+  const feedbackMessage = feedback && <p role={feedback.role} className={asMenuItem ? "fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl border border-border bg-card p-4 text-sm text-foreground shadow-lg" : undefined}>{feedback.message}</p>;
 
   return (
     <form action={formAction}>
       <input type="hidden" name="customer_id" value={customerId} />
-      <IconButton
+      {asMenuItem ? (
+        <button type="submit" role="menuitem" tabIndex={-1} disabled={pending} aria-busy={pending} className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait">Resend verification email</button>
+      ) : <IconButton
         type="submit"
         disabled={pending}
         aria-busy={pending}
@@ -43,8 +48,8 @@ export function ResendVerificationEmailButton({ customerId, action }: ResendVeri
             <path d="m3 6 9 7 9-7" />
           </svg>
         }
-      />
-      {feedback && <p role={feedback.role}>{feedback.message}</p>}
+      />}
+      {asMenuItem && feedbackMessage ? createPortal(feedbackMessage, document.body) : feedbackMessage}
     </form>
   );
 }
