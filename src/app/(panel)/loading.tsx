@@ -2,7 +2,7 @@ export default function PanelLoading() {
   return (
     <div aria-busy="true" className="bg-background">
       <span role="status" className="sr-only">
-        Loading...
+        Loading
       </span>
       <div aria-hidden="true" className="motion-safe:animate-pulse">
         <div className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-12 sm:py-16">

@@ -41,7 +41,7 @@ export function FeeFilters({ pathname = "/fees", cvuOptions }: FeeFiltersProps =
   }
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4 [&_select]:h-11 [&_select]:py-0">
+    <div className="grid min-w-0 grid-cols-1 gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-flow-col lg:auto-cols-fr">
       {cvuOptions && <FilterSelect label="CVU" value={searchParams.get("cvu_id") ?? ""} options={[{ value: "", label: "All" }, ...cvuOptions]} onChange={(value) => changeFilter("cvu_id", value)} />}
       <FilterSelect label="Type" value={searchParams.get("type") ?? ""} options={typeOptions} onChange={(value) => changeFilter("type", value)} />
       <FilterSelect label="Method" value={searchParams.get("method") ?? ""} options={methodOptions} onChange={(value) => changeFilter("method", value)} />

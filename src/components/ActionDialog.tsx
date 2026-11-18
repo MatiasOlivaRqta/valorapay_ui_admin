@@ -117,7 +117,7 @@ export function ActionDialog<State extends { result?: string }>(props: ActionDia
     setOpen(true);
   };
   const closeDialog = () => setOpen(false);
-  const heading = <h2 id={headingId} className={editor ? "font-display text-2xl font-bold" : "font-display text-2xl font-semibold"}>{props.title}</h2>;
+  const heading = <h2 id={headingId} className="font-display text-2xl font-medium">{props.title}</h2>;
   const description = props.description && <p id={descriptionId} className={editor ? "text-sm leading-relaxed text-muted-foreground" : "mt-2 text-sm text-muted-foreground"}>{props.description}</p>;
 
   return (

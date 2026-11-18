@@ -181,13 +181,13 @@ describe("FeeForm account", () => {
     expect(formData.get("cvu_id") ?? "").toBe("");
   });
 
-  it("shows No accounts match. when nothing matches", async () => {
+  it("shows No accounts match when nothing matches", async () => {
     render(<FeeForm action={vi.fn()} cvusAction={vi.fn().mockResolvedValue([])} searchAction={searchAna()} />);
 
     await pickCustomer("ana@valorepay.test");
     await searchAccount("9999");
 
-    expect(await screen.findByText("No accounts match.")).toBeInTheDocument();
+    expect(await screen.findByText("No accounts match")).toBeInTheDocument();
   });
 
   it("shows the search error and still allows creating without an account", async () => {

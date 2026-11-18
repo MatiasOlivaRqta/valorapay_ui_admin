@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ type EditFeePageProps = {
 function FormSkeleton() {
   return (
     <div aria-busy="true" className="space-y-6">
-      <span role="status" className="sr-only">Loading...</span>
+      <span role="status" className="sr-only">Loading</span>
       <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className="space-y-2">
@@ -79,9 +80,7 @@ export default function EditFeePage({ params }: EditFeePageProps) {
           Back to fees
         </Link>
         <div className="relative mt-8 w-full min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-8">
-          <h1 className="mb-2 pr-14 font-display text-4xl sm:text-[44px] leading-tight font-semibold break-words">
-            Edit fee
-          </h1>
+          <PageHeader title="Edit fee" />
           <p className="mt-2 text-sm text-muted-foreground">Configure transaction commission rules for deposits or withdrawals.</p>
           <Suspense fallback={<FormSkeleton />}>
             <FeeEditor params={params} />

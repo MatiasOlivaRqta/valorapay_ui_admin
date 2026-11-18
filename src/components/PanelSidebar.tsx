@@ -4,6 +4,7 @@ import { useId, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOutForm } from "@/components/LogOutForm";
+import { Wordmark } from "@/components/Wordmark";
 
 type PanelSidebarProps = {
   email: string;
@@ -22,10 +23,10 @@ export function PanelSidebar({ email, logOutAction }: PanelSidebarProps) {
 
   return (
     <aside className="min-w-0 border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0">
-      <div className="flex items-center justify-between gap-4 px-6 py-5 lg:px-7 lg:py-8">
+      <div className="flex items-center justify-between gap-4 px-6 py-6 lg:px-7">
         <div className="min-w-0">
-          <Link href="/" onClick={() => setOpen(false)} className="rounded-sm font-display text-2xl font-semibold tracking-tight text-accent focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card">
-            ValorePay
+          <Link href="/" onClick={() => setOpen(false)} className="rounded-sm focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card">
+            <Wordmark className="text-2xl" />
           </Link>
           <p className="mt-1 text-xs text-muted-foreground">Administration</p>
         </div>
@@ -35,7 +36,7 @@ export function PanelSidebar({ email, logOutAction }: PanelSidebarProps) {
           aria-controls={menuId}
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen(!open)}
-          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border text-accent transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none lg:hidden"
+          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none lg:hidden"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5">
             <path d={open ? "M6 6l12 12M6 18 18 6" : "M4 6h16M4 12h16M4 18h16"} />
@@ -43,7 +44,7 @@ export function PanelSidebar({ email, logOutAction }: PanelSidebarProps) {
         </button>
       </div>
       <div id={menuId} className={`${open ? "flex" : "hidden"} min-h-0 flex-col lg:flex lg:flex-1 lg:overflow-y-auto`}>
-        <nav aria-label="Main navigation" className="space-y-2 px-4 pb-6 lg:pt-4">
+        <nav aria-label="Main navigation" className="space-y-1 px-4 pb-6 lg:pt-4">
           {sections.map(({ href, label, icon }) => {
             const current = pathname === href || pathname.startsWith(`${href}/`);
 
@@ -53,7 +54,7 @@ export function PanelSidebar({ email, logOutAction }: PanelSidebarProps) {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none ${current ? "bg-accent/10 text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                className={`flex h-9 items-center gap-3 rounded-lg px-4 text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none ${current ? "bg-accent/10 text-accent" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0">
                   {href === "/customers" && <circle cx="9" cy="7" r="4" />}
@@ -65,7 +66,7 @@ export function PanelSidebar({ email, logOutAction }: PanelSidebarProps) {
           })}
         </nav>
         <div className="mt-auto flex items-center gap-3 border-t border-border p-4">
-          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary uppercase">{email.charAt(0)}</span>
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground uppercase">{email.charAt(0)}</span>
           <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground" title={email}>{email}</p>
           <LogOutForm action={logOutAction} />
         </div>

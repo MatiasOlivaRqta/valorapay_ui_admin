@@ -12,7 +12,7 @@ export async function PanelSession() {
 export function SidebarSkeleton() {
   return (
     <div aria-busy="true" className="min-w-0 border-b border-border bg-card lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
-      <span role="status" className="sr-only">Loading...</span>
+      <span role="status" className="sr-only">Loading</span>
       <div aria-hidden="true" className="flex items-center justify-between gap-4 px-6 py-5 motion-safe:animate-pulse lg:px-7 lg:py-8">
         <div className="shrink-0 space-y-2">
           <div className="h-8 w-28 rounded bg-muted" />

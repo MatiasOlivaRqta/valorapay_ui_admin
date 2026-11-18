@@ -35,9 +35,9 @@ function getCustomerName(customer: components["schemas"]["CustomerListResource"]
 }
 
 function getEmptyMessage(search?: string, filtered?: boolean) {
-  if (search) return `No customers match "${search}".`;
-  if (filtered) return "No customers match these filters.";
-  return "No customers yet.";
+  if (search) return `No customers match "${search}"`;
+  if (filtered) return "No customers match these filters";
+  return "No customers yet";
 }
 
 export function CustomersTable({ customers, total, search, filtered, resendAction, deactivateAction, reactivateAction }: CustomersTableProps) {

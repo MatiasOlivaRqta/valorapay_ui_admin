@@ -81,7 +81,7 @@ export function FeeTargetFields({ initialValues, fieldErrors, searchAction, cvus
               value={account}
               onSelect={setAccount}
               disabled={!customerId}
-              emptyMessage="No accounts match."
+              emptyMessage="No accounts match"
               errorMessage="Could not search accounts. Please try again."
             />
             <span aria-hidden="true" className="pointer-events-none absolute left-4 top-7 flex h-11 items-center text-muted-foreground">

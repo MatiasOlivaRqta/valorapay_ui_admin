@@ -57,7 +57,7 @@ export function CustomerForm({ action, initialValues, hiddenFields, submitLabel,
         />
 
         <section className="min-w-0 space-y-4" aria-labelledby="contact-heading">
-          <h2 id="contact-heading" className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Contact</h2>
+          <h2 id="contact-heading" className="text-xs font-medium text-muted-foreground">Contact</h2>
           <TextInput
             label="Email"
             error={state.fieldErrors?.email?.join(" ")}
@@ -75,7 +75,7 @@ export function CustomerForm({ action, initialValues, hiddenFields, submitLabel,
         {type === "C" ? (
           <>
             <section className="min-w-0 space-y-4" aria-labelledby="personal-heading">
-              <h2 id="personal-heading" className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Personal data</h2>
+              <h2 id="personal-heading" className="text-xs font-medium text-muted-foreground">Personal data</h2>
               <div className="grid min-w-0 gap-4 sm:grid-cols-2">
                 <TextInput
                   label="First name"
@@ -138,7 +138,7 @@ export function CustomerForm({ action, initialValues, hiddenFields, submitLabel,
               </div>
             </section>
             <section className="min-w-0 space-y-4" aria-labelledby="compliance-heading">
-              <h2 id="compliance-heading" className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Compliance</h2>
+              <h2 id="compliance-heading" className="text-xs font-medium text-muted-foreground">Compliance</h2>
               <div className="min-w-0 space-y-2">
                 <label htmlFor="is_pep" className="flex min-h-11 items-center gap-3 text-sm font-medium text-foreground">
                   <input
@@ -165,7 +165,7 @@ export function CustomerForm({ action, initialValues, hiddenFields, submitLabel,
           </>
         ) : (
           <section className="min-w-0 space-y-4" aria-labelledby="business-heading">
-            <h2 id="business-heading" className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Business data</h2>
+            <h2 id="business-heading" className="text-xs font-medium text-muted-foreground">Business data</h2>
             <TextInput
               label="Nick"
               placeholder="How the business shows in the panel"

@@ -40,7 +40,7 @@ describe("CustomersTable", () => {
   it("shows the empty state when there are no customers", () => {
     render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} />);
 
-    expect(screen.getByText("No customers yet.")).toBeInTheDocument();
+    expect(screen.getByText("No customers yet")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });
@@ -49,8 +49,8 @@ describe("CustomersTable with a search", () => {
   it("shows the no-results message with the searched text", () => {
     render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} search="zzz" />);
 
-    expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
-    expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
+    expect(screen.getByText('No customers match "zzz"')).toBeInTheDocument();
+    expect(screen.queryByText("No customers yet")).not.toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });
@@ -134,14 +134,14 @@ describe("CustomersTable with filters", () => {
   it("shows the no-results message for filters", () => {
     render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} filtered />);
 
-    expect(screen.getByText("No customers match these filters.")).toBeInTheDocument();
-    expect(screen.queryByText("No customers yet.")).not.toBeInTheDocument();
+    expect(screen.getByText("No customers match these filters")).toBeInTheDocument();
+    expect(screen.queryByText("No customers yet")).not.toBeInTheDocument();
   });
 
   it("prefers the search message when there is a search", () => {
     render(<CustomersTable resendAction={resendAction} deactivateAction={deactivateAction} reactivateAction={reactivateAction} customers={[]} total={0} search="zzz" filtered />);
 
-    expect(screen.getByText('No customers match "zzz".')).toBeInTheDocument();
+    expect(screen.getByText('No customers match "zzz"')).toBeInTheDocument();
   });
 });
 

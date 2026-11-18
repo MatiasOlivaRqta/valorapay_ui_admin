@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CustomerFilters } from "./CustomerFilters";
 import { resetCustomerListNavigation } from "./customerListNavigation";
@@ -12,9 +12,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 function choose(label: string, option: string) {
-  const select = screen.getByRole("combobox", { name: label });
-  const value = within(select).getByRole<HTMLOptionElement>("option", { name: option }).value;
-  fireEvent.change(select, { target: { value } });
+  fireEvent.click(screen.getByRole("combobox", { name: label }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
 describe("CustomerFilters", () => {
@@ -27,8 +26,8 @@ describe("CustomerFilters", () => {
   it("shows a single Status filter with All, Active, Pending and Deactivated", () => {
     render(<CustomerFilters />);
 
-    const status = screen.getByRole("combobox", { name: "Status" });
-    expect(within(status).getAllByRole("option").map((option) => option.textContent)).toEqual(["All", "Active", "Pending", "Deactivated"]);
+    fireEvent.click(screen.getByRole("combobox", { name: "Status" }));
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["All", "Active", "Pending", "Deactivated"]);
     expect(screen.queryByRole("combobox", { name: "Deleted" })).not.toBeInTheDocument();
   });
 

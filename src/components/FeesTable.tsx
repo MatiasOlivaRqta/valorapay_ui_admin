@@ -38,7 +38,7 @@ export function FeesTable({ fees, filtered, showLevel, reactivateAction, deactiv
     <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
       {fees.length === 0 ? (
         <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-          {filtered ? "No fees match these filters." : "No fees yet."}
+          {filtered ? "No fees match these filters" : "No fees yet"}
         </p>
       ) : (
         <div className="max-w-full overflow-x-auto">
@@ -60,7 +60,7 @@ export function FeesTable({ fees, filtered, showLevel, reactivateAction, deactiv
                   {showLevel && <td className="px-6 py-4">{fee.level ? levelLabels[fee.level] : "—"}</td>}
                   <td className="px-6 py-4">
                     <p className="font-medium">{fee.customer_email ?? "— (Default global)"}</p>
-                    <p className="mt-1 font-mono text-xs text-muted-foreground">{fee.cvu ? `Acc: ${fee.cvu}` : "Global default (all accounts)"}</p>
+                    <p className="mt-1 font-mono tabular-nums text-xs text-muted-foreground">{fee.cvu ? `Acc: ${fee.cvu}` : "Global default (all accounts)"}</p>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2 whitespace-nowrap">
@@ -71,9 +71,9 @@ export function FeesTable({ fees, filtered, showLevel, reactivateAction, deactiv
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2 whitespace-nowrap">
-                      <span className="font-mono font-semibold text-primary">{formatPercentage(fee.fee_percentage)}</span>
+                      <span className="font-mono tabular-nums font-semibold text-foreground">{formatPercentage(fee.fee_percentage)}</span>
                       <span className="text-muted-foreground">+</span>
-                      <span className="font-mono">{formatAmount(fee.fee_fix)}</span>
+                      <span className="font-mono tabular-nums">{formatAmount(fee.fee_fix)}</span>
                     </div>
                   </td>
                   <td className="px-6 py-4">

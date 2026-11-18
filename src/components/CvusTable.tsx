@@ -28,7 +28,7 @@ export function CvusTable({ cvus, customerId, action, deactivateAction, reactiva
     return (
       <div className="mt-8 min-w-0 max-w-full overflow-hidden rounded-3xl border border-border bg-card">
         <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-          {filtered ? "No CVUs match these filters." : "This customer has no CVUs yet"}
+          {filtered ? "No CVUs match these filters" : "This customer has no CVUs yet"}
           {filtered && clearHref && (
             <Link href={clearHref} className="ml-2 underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary">
               Clear filters
@@ -58,10 +58,10 @@ export function CvusTable({ cvus, customerId, action, deactivateAction, reactiva
           <tbody className="divide-y divide-border">
             {cvus.map((cvu) => (
               <tr key={cvu.id}>
-                <td className="px-6 py-4">{cvu.cvu}</td>
-                <td className="px-6 py-4">{cvu.alias || "No alias"}</td>
+                <td className="px-6 py-4 font-mono tabular-nums">{cvu.cvu}</td>
+                <td className="px-6 py-4 font-mono tabular-nums">{cvu.alias || "No alias"}</td>
                 <td className="px-6 py-4">{cvu.provider === "A" ? "Bank A" : "Bank B"}</td>
-                <td className="px-6 py-4">{currencyFormatter.format(cvu.balance / 100)}</td>
+                <td className="px-6 py-4 font-mono tabular-nums">{currencyFormatter.format(cvu.balance / 100)}</td>
                 <td className="px-6 py-4">
                   <StatusPill tone={!cvu.closed_at && cvu.active ? "success" : "neutral"}>
                     {cvu.closed_at ? "Closed" : cvu.active ? "Active" : "Inactive"}
