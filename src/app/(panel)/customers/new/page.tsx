@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CustomerForm } from "@/components/CustomerForm";
@@ -21,9 +22,7 @@ export default function NewCustomerPage() {
           </svg>
           Back to customers
         </Link>
-        <h1 className="mt-4 font-display text-4xl sm:text-[44px] leading-tight font-semibold break-words">
-          New customer
-        </h1>
+        <PageHeader title="New customer" />
         <div className="mt-8 w-full min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-8">
           <CustomerForm action={createCustomerAction} />
         </div>

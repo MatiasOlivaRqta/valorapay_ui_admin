@@ -1,3 +1,4 @@
+import { Notice } from "@/components/Notice";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { withAdminSession } from "@/app/requireAdminSession";
 import { FeeFilters } from "@/components/FeeFilters";
@@ -43,11 +44,11 @@ export async function CustomerFeesList({ params, searchParams }: CustomerFeesLis
   });
 
   if (result === "not-found") {
-    return <h2 className="mt-4 font-display text-3xl font-semibold">Customer not found</h2>;
+    return <h2 className="mt-4 font-display text-3xl font-medium">Customer not found</h2>;
   }
 
   if (!result) {
-    return <p role="alert" className="mt-8 rounded-3xl border border-border bg-card px-4 py-3 text-sm">The fees could not be loaded. Please try again.</p>;
+    return <div className="mt-8"><Notice variant="error">The fees could not be loaded. Please try again.</Notice></div>;
   }
 
   const { fees, customer, cvus, id, page, type, method, active, cvu_id } = result;

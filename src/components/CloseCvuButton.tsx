@@ -55,7 +55,7 @@ export function CloseCvuButton({ customerId, cvuId, cvuNumber, action, asMenuIte
       description={
         <>
           <span className="mt-6 block rounded-2xl border border-destructive/35 bg-destructive/5 p-4 text-sm leading-relaxed text-destructive">
-            <strong className="block font-bold">Closing is permanent and cannot be undone.</strong>
+            <strong className="block font-medium">Closing is permanent and cannot be undone.</strong>
             <span className="mt-1 block">The CVU {cvuNumber} will be closed with the bank.</span>
           </span>
           <span className="mt-4 block">Enter the 6-digit code from your authenticator app.</span>

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FeeForm } from "@/components/FeeForm";
@@ -23,9 +24,7 @@ export default function NewFeePage() {
           </svg>
           Back to fees
         </Link>
-        <h1 className="mt-4 font-display text-4xl sm:text-[44px] leading-tight font-semibold break-words">
-          New fee
-        </h1>
+        <PageHeader title="New fee" />
         <p className="mt-2 text-sm text-muted-foreground">Configure transaction commission rules for deposits or withdrawals.</p>
         <div className="mt-8 w-full min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-8">
           <RemountOnHide>

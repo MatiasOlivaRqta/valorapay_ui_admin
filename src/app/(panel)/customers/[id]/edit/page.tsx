@@ -1,3 +1,5 @@
+import { Notice } from "@/components/Notice";
+import { PageHeader } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
@@ -17,7 +19,7 @@ type EditCustomerPageProps = {
 function FormSkeleton() {
   return (
     <div aria-busy="true" className="mt-8 space-y-6 rounded-3xl border border-border bg-card p-4 sm:p-8">
-      <span role="status" className="sr-only">Loading...</span>
+      <span role="status" className="sr-only">Loading</span>
       <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className="space-y-2">
@@ -38,11 +40,11 @@ async function CustomerEditor({ params }: EditCustomerPageProps) {
   });
 
   if (customer === "not-found") {
-    return <h1 className="mt-4 font-display text-3xl font-semibold">Customer not found</h1>;
+    return <PageHeader title="Customer not found" />;
   }
 
   if (!customer) {
-    return <p role="alert" className="mt-8 rounded-3xl border border-border bg-card px-4 py-3 text-sm">The customer could not be loaded. Please try again.</p>;
+    return <div className="mt-8"><Notice variant="error">The customer could not be loaded. Please try again.</Notice></div>;
   }
 
   return (
@@ -54,7 +56,7 @@ async function CustomerEditor({ params }: EditCustomerPageProps) {
             : `${customer.first_name?.charAt(0) ?? ""}${customer.last_name?.charAt(0) ?? ""}`.toUpperCase()}
         </span>
         <div className="min-w-0 space-y-2">
-          <h1 className="font-display text-4xl leading-tight font-semibold break-words sm:text-[44px]">Edit customer</h1>
+          <PageHeader title="Edit customer" />
           <p className="text-sm break-words text-muted-foreground">{customer.email}</p>
           <StatusPill tone={customer.deleted_at ? "destructive" : customer.active ? "success" : "neutral"}>
             {customer.deleted_at ? "Deactivated" : customer.active ? "Active" : "Pending"}

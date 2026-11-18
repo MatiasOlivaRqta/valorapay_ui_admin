@@ -77,13 +77,13 @@ describe("FeesTable", () => {
   it("shows the empty state when there are no fees", () => {
     render(<FeesTable fees={[]} filtered={false} reactivateAction={vi.fn()} />);
 
-    expect(screen.getByText("No fees yet.")).toBeInTheDocument();
+    expect(screen.getByText("No fees yet")).toBeInTheDocument();
   });
 
   it("shows the filtered empty state when no fee matches", () => {
     render(<FeesTable fees={[]} filtered reactivateAction={vi.fn()} />);
 
-    expect(screen.getByText("No fees match these filters.")).toBeInTheDocument();
+    expect(screen.getByText("No fees match these filters")).toBeInTheDocument();
   });
 
   it("shows no actions button for an inactive fee that cannot be reactivated", () => {

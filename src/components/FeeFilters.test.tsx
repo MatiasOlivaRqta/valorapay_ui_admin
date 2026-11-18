@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FeeFilters } from "./FeeFilters";
 
@@ -11,9 +11,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 function choose(label: string, option: string) {
-  const select = screen.getByRole("combobox", { name: label });
-  const value = within(select).getByRole<HTMLOptionElement>("option", { name: option }).value;
-  fireEvent.change(select, { target: { value } });
+  fireEvent.click(screen.getByRole("combobox", { name: label }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
 describe("FeeFilters", () => {
@@ -57,9 +56,9 @@ describe("FeeFilters", () => {
     currentParams.value = "type=WDW&method=qr&active=false";
     render(<FeeFilters />);
 
-    expect(screen.getByRole("combobox", { name: "Type" })).toHaveValue("WDW");
-    expect(screen.getByRole("combobox", { name: "Method" })).toHaveValue("qr");
-    expect(screen.getByRole("combobox", { name: "Status" })).toHaveValue("false");
+    expect(screen.getByRole("combobox", { name: "Type" })).toHaveTextContent("Withdrawal");
+    expect(screen.getByRole("combobox", { name: "Method" })).toHaveTextContent("QR");
+    expect(screen.getByRole("combobox", { name: "Status" })).toHaveTextContent("Inactive");
   });
 
   it("shows the CVU filter and sets cvu_id in the URL", () => {

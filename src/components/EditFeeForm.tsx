@@ -108,7 +108,7 @@ function EditFeeFormBody({ fee, action, searchAction, cvusAction }: EditFeeFormP
       >
         <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-border sm:hidden" />
         <div className="flex items-center justify-between gap-4">
-          <h2 id={headingId} className="font-display text-2xl font-semibold">Confirm changes</h2>
+          <h2 id={headingId} className="font-display text-2xl font-medium">Confirm changes</h2>
           <IconButton label="Cancel" onClick={() => setOpen(false)} icon={
             <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="m18 6-12 12M6 6l12 12" />

@@ -33,6 +33,9 @@
   --color-ink-accent: #f5a524;
   --font-sans: var(--font-jakarta), sans-serif;
   --font-display: var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+  --color-error-background: color-mix(in srgb, var(--destructive) 10%, transparent);
+  --color-error-border: color-mix(in srgb, var(--destructive) 40%, transparent);
 }
 
 body {

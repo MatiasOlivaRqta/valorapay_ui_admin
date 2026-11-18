@@ -12,8 +12,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(currentParams.value),
 }));
 
-function choose(label: string, value: string) {
-  fireEvent.change(screen.getByRole("combobox", { name: label }), { target: { value } });
+function choose(label: string, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: label }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
 function controls() {
@@ -40,8 +41,8 @@ describe("customer list navigation", () => {
   it("keeps the first filter when the second changes before the URL updates", () => {
     render(controls());
 
-    choose("Status", "deactivated");
-    choose("Transfers", "false");
+    choose("Status", "Deactivated");
+    choose("Transfers", "No");
 
     expect(replace).toHaveBeenLastCalledWith("/customers?transfer=false&status=deactivated");
   });
@@ -55,7 +56,7 @@ describe("customer list navigation", () => {
     act(() => {
       vi.advanceTimersByTime(300);
     });
-    choose("Transfers", "false");
+    choose("Transfers", "No");
 
     expect(replace).toHaveBeenLastCalledWith("/customers?search=ana&transfer=false");
   });
@@ -66,7 +67,7 @@ describe("customer list navigation", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search customers" }), {
       target: { value: "ana" },
     });
-    choose("Status", "deactivated");
+    choose("Status", "Deactivated");
     act(() => {
       vi.advanceTimersByTime(300);
     });
@@ -77,10 +78,10 @@ describe("customer list navigation", () => {
   it("uses the URL again once the navigation finished", () => {
     const { rerender } = render(controls());
 
-    choose("Status", "deactivated");
+    choose("Status", "Deactivated");
     currentParams.value = "transfer=true";
     rerender(controls());
-    choose("Status", "pending");
+    choose("Status", "Pending");
 
     expect(replace).toHaveBeenLastCalledWith("/customers?transfer=true&status=pending");
   });

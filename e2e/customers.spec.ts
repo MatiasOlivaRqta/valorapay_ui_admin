@@ -93,24 +93,26 @@ test("the Customers link clears the search field", async ({ page }) => {
 test("choosing Deleted changes the URL and shows the empty state", async ({ page }) => {
   await page.goto("/customers");
 
-  await page.getByRole("combobox", { name: "Deleted" }).selectOption({ label: "Deleted" });
+  await page.getByRole("combobox", { name: "Deleted" }).click();
+  await page.getByRole("option", { name: "Deleted" }).click();
 
   await expect(page).toHaveURL(/\/customers\?deleted=only$/);
-  await expect(page.getByText("No customers match these filters.")).toBeVisible();
+  await expect(page.getByText("No customers match these filters")).toBeVisible();
 });
 
 test("the transfers filter and a search are kept while paginating", async ({ page }) => {
   await page.goto("/customers?search=valorepay.test");
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 
-  await page.getByRole("combobox", { name: "Transfers" }).selectOption({ label: "No" });
+  await page.getByRole("combobox", { name: "Transfers" }).click();
+  await page.getByRole("option", { name: "No" }).click();
   await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&transfer=false$/);
 
   await page.getByRole("link", { name: "Next" }).click();
 
   await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&transfer=false&page=2$/);
   await expect(page.getByText("Page 2 of 3")).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Transfers" })).toHaveValue("false");
+  await expect(page.getByRole("combobox", { name: "Transfers" })).toContainText("No");
   await expect(page.getByRole("searchbox", { name: "Search customers" })).toHaveValue("valorepay.test");
 });
 
@@ -118,7 +120,8 @@ test("changing a filter goes back to the first page", async ({ page }) => {
   await page.goto("/customers?page=2");
   await expect(page.getByText("Page 2 of 3")).toBeVisible();
 
-  await page.getByRole("combobox", { name: "Transfers" }).selectOption({ label: "No" });
+  await page.getByRole("combobox", { name: "Transfers" }).click();
+  await page.getByRole("option", { name: "No" }).click();
 
   await expect(page).toHaveURL(/\/customers\?transfer=false$/);
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
@@ -136,11 +139,12 @@ test("the status filter and a search are kept while paginating", async ({ page }
 
   await page.getByRole("searchbox", { name: "Search customers" }).fill("valorepay.test");
   await expect(page).toHaveURL(/\/customers\?search=valorepay\.test$/);
-  await page.getByRole("combobox", { name: "Status" }).selectOption("true");
+  await page.getByRole("combobox", { name: "Status" }).click();
+  await page.getByRole("option", { name: "Active" }).click();
   await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&active=true$/);
 
   await page.getByRole("link", { name: "Next" }).click();
 
   await expect(page).toHaveURL(/\/customers\?search=valorepay\.test&active=true&page=2$/);
-  await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("true");
+  await expect(page.getByRole("combobox", { name: "Status" })).toContainText("Active");
 });
