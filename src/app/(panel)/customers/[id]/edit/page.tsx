@@ -62,25 +62,25 @@ async function CustomerEditor({ params }: EditCustomerPageProps) {
         </div>
       </header>
       <div className="mt-8 w-full min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-8">
-        {customer.deleted_at ? (
-          <p role="status" className="text-sm">This customer is deactivated.</p>
-        ) : (
-          <CustomerForm
-            action={updateCustomerAction}
-            initialValues={{
-              type: customer.type,
-              email: customer.email,
-              nick: customer.nick ?? "",
-              first_name: customer.first_name ?? "",
-              last_name: customer.last_name ?? "",
-              dob: customer.dob ?? "",
-              gender: customer.gender ?? "",
-              is_pep: customer.is_pep ? "on" : "",
-            }}
-            hiddenFields={{ customer_id: customer.id }}
-            submitLabel="Save changes"
-          />
+        {customer.deleted_at && (
+          <p role="status" className="mb-6 text-sm">This customer is deactivated.</p>
         )}
+        <CustomerForm
+          action={updateCustomerAction}
+          readOnly={Boolean(customer.deleted_at)}
+          initialValues={{
+            type: customer.type,
+            email: customer.email,
+            nick: customer.nick ?? "",
+            first_name: customer.first_name ?? "",
+            last_name: customer.last_name ?? "",
+            dob: customer.dob ?? "",
+            gender: customer.gender ?? "",
+            is_pep: customer.is_pep ? "on" : "",
+          }}
+          hiddenFields={{ customer_id: customer.id }}
+          submitLabel="Save changes"
+        />
       </div>
     </>
   );

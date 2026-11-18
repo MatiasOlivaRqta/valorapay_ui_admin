@@ -2,17 +2,17 @@
 
 :root {
   color-scheme: dark;
-  --background: #14171F;
-  --card: #1B1F29;
-  --foreground: #ECEEF3;
-  --muted-foreground: #A9AFBD;
-  --border: #262B38;
-  --primary: #FFC98A;
-  --on-primary: #14171F;
-  --accent: #FFC98A;
-  --destructive: #FFAFA3;
-  --success: #A8E6A1;
-  --muted: #232836;
+  --background: #0b0e14;
+  --card: #131823;
+  --foreground: #e6e9ef;
+  --muted-foreground: #9aa4b6;
+  --border: #232a38;
+  --primary: #f5a524;
+  --on-primary: #111111;
+  --accent: #f5a524;
+  --destructive: #fb7185;
+  --success: #34d399;
+  --muted: #1a2130;
 }
 
 @theme inline {
@@ -27,10 +27,10 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-muted: var(--muted);
-  --color-ink: #1B1F29;
-  --color-on-ink: #ECEEF3;
-  --color-ink-muted: #A9AFBD;
-  --color-ink-accent: #FFC98A;
+  --color-ink: #131823;
+  --color-on-ink: #e6e9ef;
+  --color-ink-muted: #9aa4b6;
+  --color-ink-accent: #f5a524;
   --font-sans: var(--font-jakarta), sans-serif;
   --font-display: var(--font-jakarta), sans-serif;
 }

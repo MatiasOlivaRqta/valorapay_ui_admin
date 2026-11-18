@@ -14,10 +14,13 @@ describe("ReactivateCustomerButton", () => {
 
     const dialog = openConfirmation();
 
-    expect(dialog).toHaveTextContent("Reactivate Acme? They will recover access.");
+    expect(within(dialog).getByRole("heading", { name: "Reactivate customer: Acme" })).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("The customer will recover full access to the portal and services.");
+    expect(dialog).toHaveTextContent("Re-enabled: Outgoing transfers, withdrawals and login access.");
+    expect(dialog).toHaveTextContent("Their CVUs will be operational again immediately.");
     expect(action).not.toHaveBeenCalled();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate customer now" }));
 
     await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     const formData = action.mock.calls[0][1] as FormData;
@@ -42,7 +45,7 @@ describe("ReactivateCustomerButton", () => {
     const action = vi.fn().mockResolvedValue({ result });
     render(<ReactivateCustomerButton customerId="customer-1" customerName="Acme" action={action} />);
 
-    fireEvent.click(within(openConfirmation()).getByRole("button", { name: "Reactivate" }));
+    fireEvent.click(within(openConfirmation()).getByRole("button", { name: "Reactivate customer now" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
@@ -53,7 +56,7 @@ describe("ReactivateCustomerButton reopening", () => {
     const action = vi.fn().mockResolvedValue({ result: "error" });
     render(<ReactivateCustomerButton customerId="customer-1" customerName="Acme" action={action} />);
     const dialog = openConfirmation();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate customer now" }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
 
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
